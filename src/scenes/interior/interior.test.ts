@@ -14,10 +14,10 @@ import { INTERIOR } from '../../systems/interiorData';
 import { ToyField } from '../../systems/noise';
 import { WakeMeter } from '../../systems/wakeMeter';
 import { buildInterior } from './interiorBuilder';
-import cottage from '../../data/rooms/cottage_small.json';
+import cottage from '../../data/rooms/cottage_medium.json';
 import assetsJson from '../../data/assets.json';
 
-const T = parseRoom(cottage, 'cottage_small.json');
+const T = parseRoom(cottage, 'cottage_medium.json');
 const assets = () => new AssetRegistry(parseAssets(assetsJson), FACTORIES, null);
 
 function parentOn(seed: string) {
@@ -34,13 +34,13 @@ function parentOn(seed: string) {
 describe('interior build', () => {
   it('builds floors, three wall heights, fixtures, furniture, toys, cookies and lights', () => {
     const plan = planRoom(T, 'r1_village:h1');
-    const b = buildInterior(plan, INTERIOR, assets(), 3);
+    const b = buildInterior(plan, INTERIOR, assets(), 3, [-1, 1.2, -1.2]);
     const names = new Set<string>();
     b.root.traverse((o) => names.add(o.name));
     for (const n of ['floor:wood', 'floor:carpet', 'walls:back', 'walls:front', 'walls:inner', 'caps:front']) expect(names.has(n)).toBe(true);
     expect(b.toys.size).toBe(plan.toys.length);
     expect(b.cookies).not.toBeNull();
-    expect(b.lights.length).toBeGreaterThanOrEqual(2); // fire + lamp
+    expect(b.lights.length).toBeGreaterThanOrEqual(3); // fire + lamp + nightlight
     const box = (name: string) => new THREE.Box3().setFromObject(b.root.getObjectByName(name)!);
     expect(box('walls:front').max.y).toBeCloseTo(INTERIOR.walls.frontHeight);
     expect(box('walls:back').max.y).toBeCloseTo(INTERIOR.walls.backHeight);

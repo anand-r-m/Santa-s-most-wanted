@@ -33,6 +33,8 @@ export interface GameEvents {
   'delivery:complete': { houseId: string };
   /** Santa is down the chimney: the exterior pushes the interior scene. */
   'interior:enter': { houseId: string };
+  /** Santa read the kid's letter (required before the gift can go under the tree). M7 builds the gift choice on it. */
+  'interior:letterRead': { houseId: string; letterId: string };
   'interior:giftPlaced': { houseId: string };
   /** Santa climbed out (the interior pops; the exterior plays the climb-out, then delivery:complete). */
   'interior:exit': { houseId: string };

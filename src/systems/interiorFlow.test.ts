@@ -32,6 +32,7 @@ describe('InteriorFlow', () => {
     expect(f.phase).toBe('sneak');
     expect(f.fade).toBe(0);
     expect(f.controllable).toBe(true);
+    expect(f.readLetter()).toBe(true);
     expect(f.placeGift()).toBe(true);
     expect(f.controllable).toBe(false);
     step((dt) => f.update(dt), C.flow.placeSeconds + 0.05);
@@ -45,12 +46,29 @@ describe('InteriorFlow', () => {
     expect(log).toEqual(['interior:giftPlaced', 'interior:exit']);
   });
 
+  it("the kid's letter must be read before the gift can be placed (objective chain read → place → escape)", () => {
+    const f = new InteriorFlow(new EventBus(), 'h1', C.flow);
+    step((dt) => f.update(dt), C.flow.dropSeconds + 0.05);
+    expect(f.objective).toBe('read');
+    expect(f.canPlaceGift).toBe(false);
+    expect(f.placeGift()).toBe(false);
+    expect(f.phase).toBe('sneak');
+    expect(f.readLetter()).toBe(true);
+    expect(f.readLetter()).toBe(false); // only once
+    expect(f.objective).toBe('place');
+    expect(f.canPlaceGift).toBe(true);
+    f.placeGift();
+    step((dt) => f.update(dt), C.flow.placeSeconds + 0.05);
+    expect(f.objective).toBe('escape');
+  });
+
   it('the exit is closed until the gift is placed; the gift is placed only once', () => {
     const f = new InteriorFlow(new EventBus(), 'h1', C.flow);
     expect(f.climb()).toBe(false); // still dropping in
     step((dt) => f.update(dt), C.flow.dropSeconds + 0.05);
     expect(f.exitActive).toBe(false);
     expect(f.climb()).toBe(false);
+    f.readLetter();
     f.placeGift();
     expect(f.placeGift()).toBe(false);
     step((dt) => f.update(dt), C.flow.placeSeconds + 0.05);
@@ -129,6 +147,7 @@ describe('outside → inside → outside (one bus)', () => {
     expect(flow).not.toBeNull();
     const f = flow as unknown as InteriorFlow;
     step(frame, C.flow.dropSeconds + 0.1);
+    expect(f.readLetter()).toBe(true);
     expect(f.placeGift()).toBe(true);
     step(frame, C.flow.placeSeconds + 0.1);
     const before = sys.dawn.secondsLeft;

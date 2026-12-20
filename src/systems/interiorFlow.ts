@@ -1,12 +1,16 @@
 /**
  * The interior half of a delivery. Pure logic + bus:
- *   drop (down the flue, fade in) → sneak → [placeGift at the tree] placing → ready (exit active)
+ *   drop (down the flue, fade in) → sneak → [readLetter at the bedside table] → [placeGift at the tree]
+ *   placing → ready (exit active)
  *   → [climb at the fireplace] climb (fade out) → out [emits interior:exit]
  *   caught (arrested): the flow stops; the arrest screen takes over.
- * The kid's letter + gift choice (M7) will sit between sneak and placing.
+ * The letter is required before the gift can be placed; M7 adds the gift choice after reading it.
  */
 import type { EventBus } from '../core/events';
 import type { FlowTiming } from './interiorConfig';
+
+/** Where the player is in the objective chain: read the letter → place the gift → escape. */
+export type Objective = 'read' | 'place' | 'escape';
 
 export type FlowPhase = 'drop' | 'sneak' | 'placing' | 'ready' | 'climb' | 'out' | 'caught';
 
@@ -16,6 +20,7 @@ export class InteriorFlow {
   phase: FlowPhase = 'drop';
   t = 0;
   giftPlaced = false;
+  letterRead = false;
 
   constructor(private bus: EventBus, readonly houseId: string, readonly timing: FlowTiming) {}
 
@@ -29,8 +34,18 @@ export class InteriorFlow {
     return this.phase === 'ready';
   }
 
+  get canReadLetter(): boolean {
+    return this.phase === 'sneak' && !this.letterRead;
+  }
+
+  /** The gift can only go under the tree once the letter has been read. */
   get canPlaceGift(): boolean {
-    return this.phase === 'sneak';
+    return this.phase === 'sneak' && this.letterRead;
+  }
+
+  get objective(): Objective {
+    if (!this.letterRead) return 'read';
+    return this.giftPlaced ? 'escape' : 'place';
   }
 
   private duration(): number {
@@ -56,6 +71,12 @@ export class InteriorFlow {
     if (this.phase === 'climb') return clamp01((this.t - (this.timing.climbSeconds - f)) / f);
     if (this.phase === 'out') return 1;
     return 0;
+  }
+
+  readLetter(): boolean {
+    if (!this.canReadLetter) return false;
+    this.letterRead = true;
+    return true;
   }
 
   placeGift(): boolean {

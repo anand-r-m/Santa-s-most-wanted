@@ -4,10 +4,10 @@ import { pickTemplate, planRoom } from './roomPlan';
 import { findPath } from './pathfinding';
 import { hashString, mulberry32, seededRng } from '../core/rng';
 import { parseAssets } from '../core/assets/parse';
-import cottage from '../data/rooms/cottage_small.json';
+import cottage from '../data/rooms/cottage_medium.json';
 import assetsJson from '../data/assets.json';
 
-const T = parseRoom(cottage, 'cottage_small.json');
+const T = parseRoom(cottage, 'cottage_medium.json');
 const tile = (p: { x: number; z: number }): [number, number] => [Math.floor(p.x), Math.floor(p.z)];
 
 describe('seeded rng', () => {
@@ -26,15 +26,16 @@ describe('seeded rng', () => {
   });
 });
 
-describe('room template: cottage_small', () => {
+describe('room template: cottage_medium', () => {
   it('parses; camera-facing walls are the +x / +z edges', () => {
-    expect(T.w).toBe(15);
-    expect(T.h).toBe(10);
-    expect(wallKind(T, 14, 5)).toBe('front');
-    expect(wallKind(T, 5, 9)).toBe('front');
+    expect(T.w).toBe(21);
+    expect(T.h).toBe(13);
+    expect(wallKind(T, 20, 5)).toBe('front');
+    expect(wallKind(T, 5, 12)).toBe('front');
     expect(wallKind(T, 0, 5)).toBe('back');
     expect(wallKind(T, 5, 0)).toBe('back');
-    expect(wallKind(T, 9, 3)).toBe('inner');
+    expect(wallKind(T, 10, 3)).toBe('inner');
+    expect(wallKind(T, 3, 8)).toBe('inner');
   });
 
   it('every model it names exists in assets.json', () => {
@@ -71,8 +72,9 @@ describe('seeded variation', () => {
   it('toy count stays in range, toys sit on distinct spots, cookies are on the table', () => {
     for (let i = 0; i < 30; i++) {
       const p = planRoom(T, `seed${i}`);
-      expect(p.toys.length).toBeGreaterThanOrEqual(T.toys.count[0]);
-      expect(p.toys.length).toBeLessThanOrEqual(T.toys.count[1]);
+      const extra = p.toys.length - T.toys.always.length;
+      expect(extra).toBeGreaterThanOrEqual(T.toys.count[0]);
+      expect(extra).toBeLessThanOrEqual(T.toys.count[1]);
       expect(new Set(p.toys.map((t) => `${Math.floor(t.x)},${Math.floor(t.z)}`)).size).toBe(p.toys.length);
       expect(p.cookies).not.toBeNull();
       expect(p.cookies!.y).toBeGreaterThan(0);
@@ -96,11 +98,11 @@ describe('seeded variation', () => {
   });
 
   it('pickTemplate: the house names its room, otherwise a seeded pick', () => {
-    const rooms: Record<string, RoomTemplate> = { cottage_small: T, other: { ...T, id: 'other' } };
-    expect(pickTemplate(rooms, 'other', 's', 'cottage_small').id).toBe('other');
-    const picks = new Set(Array.from({ length: 20 }, (_, i) => pickTemplate(rooms, undefined, `h${i}`, 'cottage_small').id));
+    const rooms: Record<string, RoomTemplate> = { cottage_medium: T, other: { ...T, id: 'other' } };
+    expect(pickTemplate(rooms, 'other', 's', 'cottage_medium').id).toBe('other');
+    const picks = new Set(Array.from({ length: 20 }, (_, i) => pickTemplate(rooms, undefined, `h${i}`, 'cottage_medium').id));
     expect(picks.size).toBe(2);
-    expect(pickTemplate(rooms, undefined, 'h1', 'cottage_small').id).toBe(pickTemplate(rooms, undefined, 'h1', 'cottage_small').id);
-    expect(() => pickTemplate(rooms, 'nope', 's', 'cottage_small')).toThrow(/Unknown room template/);
+    expect(pickTemplate(rooms, undefined, 'h1', 'cottage_medium').id).toBe(pickTemplate(rooms, undefined, 'h1', 'cottage_medium').id);
+    expect(() => pickTemplate(rooms, 'nope', 's', 'cottage_medium')).toThrow(/Unknown room template/);
   });
 });

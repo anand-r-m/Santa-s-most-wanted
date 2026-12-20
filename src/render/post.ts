@@ -14,9 +14,12 @@ export class Post {
   private bloom: UnrealBloomPass;
   private offResize: () => void;
   bloomEnabled = true;
+  /** Strength from settings (restore with setBloomStrength(post.baseBloomStrength)). */
+  readonly baseBloomStrength: number;
 
   constructor(readonly view: View, bloom: { strength: number; radius: number; threshold: number }) {
     const r = view.renderer;
+    this.baseBloomStrength = bloom.strength;
     this.composer = new EffectComposer(r);
     this.renderPass = new RenderPass(new THREE.Scene(), new THREE.Camera());
     this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), bloom.strength, bloom.radius, bloom.threshold);
@@ -24,6 +27,10 @@ export class Post {
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.offResize = view.onResize(() => this.resize());
+  }
+
+  setBloomStrength(s: number): void {
+    this.bloom.strength = s;
   }
 
   private resize(): void {

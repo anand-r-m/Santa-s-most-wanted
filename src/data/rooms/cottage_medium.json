@@ -1,0 +1,75 @@
+{
+  "id": "cottage_medium",
+  "name": "Cottage: living room + hallway/kitchen + kid's bedroom",
+  "_note": "x → right-down on screen, z → left-down. The camera sits at +x +z, so row z=12 and column x=20 are the cut-away front walls. Living room x1-9 (west), bedroom x11-19 (east), hallway + kitchen nook z9-11 along the front; doorways at x5-6 (living) and x15-16 (bedroom) in the z=8 partition. Slot rotY / option rotY are degrees (0 = model faces +z). Options: model id, null (empty) or {model, rotY, top, scale}; 'top' = surface height for cookies/letter. Slots flagged 'hide' (never empty) are hiding spots: tiptoe next to them and the parent cannot see you; the tree is always one. 'opaque' blocks sight. 'windows' = moonlight panes on the back walls (wall 'z' = the z=0 wall, 'at' = x; wall 'x' = the x=0 wall, 'at' = z). toys.always = spots that always hold a toy (on the way to the bed).",
+  "floors": { "wood": "#5E4A3A", "hall": "#4A4A58", "carpet": "#2C5A5E" },
+  "legend": {
+    "W": { "floor": "wood", "wall": true },
+    "l": { "floor": "wood" },
+    "h": { "floor": "hall" },
+    "d": { "floor": "hall" },
+    "b": { "floor": "carpet" }
+  },
+  "tiles": [
+    "WWWWWWWWWWWWWWWWWWWWW",
+    "WlllllllllWbbbbbbbbbW",
+    "WlllllllllWbbbbbbbbbW",
+    "WlllllllllWbbbbbbbbbW",
+    "WlllllllllWbbbbbbbbbW",
+    "WlllllllllWbbbbbbbbbW",
+    "WlllllllllWbbbbbbbbbW",
+    "WlllllllllWbbbbbbbbbW",
+    "WWWWWddWWWWWWWWddWWWW",
+    "WhhhhhhhhhhhhhhhhhhhW",
+    "WhhhhhhhhhhhhhhhhhhhW",
+    "WhhhhhhhhhhhhhhhhhhhW",
+    "WWWWWWWWWWWWWWWWWWWWW"
+  ],
+  "windows": [
+    { "wall": "z", "at": 5.5 },
+    { "wall": "z", "at": 15.5 },
+    { "wall": "x", "at": 3.5 },
+    { "wall": "x", "at": 9.5 }
+  ],
+  "fireplace": { "tile": [2, 1], "size": [2, 1], "model": "fireplace" },
+  "spawn": [3, 2],
+  "tree": { "tile": [8, 1], "model": "hol_tree_decorated", "scale": 0.55, "drop": [8, 2] },
+  "bed": { "tile": [12, 1], "size": [1, 2], "model": "fur_bed_single" },
+  "kidSearch": [14, 4],
+  "slots": [
+    { "id": "sofa", "tile": [3, 5], "size": [2, 1], "rotY": 180, "opaque": true, "hide": true, "options": ["fur_lounge_sofa"] },
+    { "id": "coffee_table", "tile": [3, 3], "options": [{ "model": "fur_table_coffee", "top": 0.46 }, null] },
+    { "id": "armchair", "tile": [9, 4], "rotY": 270, "options": ["fur_lounge_chair", "fur_lounge_chair_relax", null] },
+    { "id": "cookie_table", "tile": [7, 6], "rotY": 180, "cookies": true,
+      "options": [{ "model": "fur_side_table", "top": 0.76 }, { "model": "fur_table_coffee", "top": 0.46 }] },
+    { "id": "bookcase", "tile": [1, 4], "rotY": 90, "opaque": true, "options": ["fur_bookcase_open", "fur_bookcase_closed", "fur_bookcase_closed_doors"] },
+    { "id": "lamp", "tile": [6, 1], "light": true, "options": ["fur_lamp_round_floor"] },
+    { "id": "rug", "tile": [4, 2], "size": [3, 2], "solid": false, "options": ["fur_rug_rectangle", "fur_rug_round", null] },
+    { "id": "plant", "tile": [9, 7], "options": ["fur_potted_plant", null] },
+    { "id": "tv", "tile": [1, 6], "size": [1, 2], "rotY": 90, "options": ["fur_cabinet_television", null] },
+
+    { "id": "nightstand", "tile": [13, 1], "letter": true, "light": true, "options": [{ "model": "fur_cabinet_bed", "top": 0.5 }] },
+    { "id": "desk", "tile": [15, 1], "size": [2, 1], "options": ["fur_desk", "fur_bookcase_open"] },
+    { "id": "wardrobe", "tile": [18, 1], "opaque": true, "hide": true, "options": ["fur_bookcase_closed_doors"] },
+    { "id": "toy_box", "tile": [19, 4], "rotY": 270, "options": ["fur_cardboard_box_closed", "fur_bookcase_closed", null] },
+    { "id": "corner", "tile": [19, 7], "rotY": 270, "options": ["fur_potted_plant", "fur_bookcase_closed", null] },
+    { "id": "kid_rug", "tile": [14, 4], "size": [2, 2], "solid": false, "options": ["fur_rug_round", null] },
+
+    { "id": "fridge", "tile": [1, 9], "options": ["fur_kitchen_fridge_large", "fur_kitchen_fridge"] },
+    { "id": "counter", "tile": [2, 9], "options": ["fur_kitchen_cabinet"] },
+    { "id": "stove", "tile": [3, 9], "options": ["fur_kitchen_stove"] },
+    { "id": "sink", "tile": [4, 9], "options": ["fur_kitchen_sink", "fur_kitchen_cabinet"] },
+    { "id": "kitchen_table", "tile": [8, 10], "size": [2, 1], "opaque": true, "hide": true, "options": ["fur_table_cloth"] },
+    { "id": "coat_rack", "tile": [19, 9], "options": ["fur_coat_rack", null] },
+    { "id": "hall_plant", "tile": [12, 9], "options": ["fur_plant_small1", "fur_potted_plant", null] }
+  ],
+  "toys": {
+    "spots": [[2, 3], [5, 3], [7, 4], [4, 7], [6, 9], [11, 10], [17, 10], [12, 5], [18, 5], [15, 3], [17, 6], [11, 7]],
+    "always": [[14, 5], [16, 6], [13, 3]],
+    "count": [2, 4],
+    "models": ["toy_train", "toy_duck", "toy_blocks"]
+  },
+  "patrols": [
+    [[16, 10], [10, 10], [6, 5], [7, 3]]
+  ]
+}

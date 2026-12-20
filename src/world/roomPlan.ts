@@ -27,6 +27,15 @@ export interface PlacedToy {
   rotY: number;
 }
 
+/** A hiding spot's footprint (tile units, [x0,x1) × [z0,z1)). */
+export interface HideRect {
+  id: string;
+  x0: number;
+  z0: number;
+  x1: number;
+  z1: number;
+}
+
 export interface RoomPlan {
   template: RoomTemplate;
   seed: string;
@@ -36,10 +45,15 @@ export interface RoomPlan {
   patrol: { x: number; z: number }[];
   /** Milk & cookies position (on top of the cookies slot), or null if the template has none. */
   cookies: { x: number; y: number; z: number } | null;
+  /** The kid's letter, on top of the bedside table. */
+  letter: { x: number; y: number; z: number };
+  /** Hiding spots (hide-flagged furniture + the tree). */
+  hides: HideRect[];
   grid: Grid;
 }
 
 const DEG = Math.PI / 180;
+const rect = (id: string, f: { tile: [number, number]; size: [number, number] }): HideRect => ({ id, x0: f.tile[0], z0: f.tile[1], x1: f.tile[0] + f.size[0], z1: f.tile[1] + f.size[1] });
 const centre = (t: [number, number]) => ({ x: t[0] + 0.5, z: t[1] + 0.5 });
 
 /** The house's own `room` if it names one; otherwise a seeded pick among all templates. */
@@ -60,16 +74,22 @@ export function planRoom(t: RoomTemplate, seed: string): RoomPlan {
   for (const s of t.slots) chosen.set(s, pickOne(s.options, rng));
   const furniture: PlacedFurniture[] = [];
   let cookies: RoomPlan['cookies'] = null;
+  let letter: RoomPlan['letter'] | null = null;
+  const hides: HideRect[] = [rect('tree', t.tree)];
   for (const s of t.slots) {
     const op = chosen.get(s)!;
     if (!op.model) continue;
     const c = footprintCentre(s);
     furniture.push({ slotId: s.id, model: op.model, x: c.x, z: c.z, rotY: (s.rotY + op.rotY) * DEG, scale: op.scale, top: op.top, light: s.light });
     if (s.cookies) cookies = { x: c.x, y: op.top, z: c.z };
+    if (s.letter) letter = { x: c.x, y: op.top, z: c.z };
+    if (s.hide) hides.push(rect(s.id, s));
   }
   const [lo, hi] = t.toys.count;
   const n = lo + Math.floor(rng() * (hi - lo + 1));
-  const toys = shuffled(t.toys.spots, rng).slice(0, n).map((sp, i): PlacedToy => ({
+  const alwaysKey = new Set(t.toys.always.map((a) => `${a[0]},${a[1]}`));
+  const drawn = shuffled(t.toys.spots.filter((sp) => !alwaysKey.has(`${sp[0]},${sp[1]}`)), rng).slice(0, n);
+  const toys = [...t.toys.always, ...drawn].map((sp, i): PlacedToy => ({
     id: `toy${i}`,
     model: pickOne(t.toys.models, rng),
     // A little offset inside the tile so they don't sit on a perfect grid.
@@ -79,5 +99,6 @@ export function planRoom(t: RoomTemplate, seed: string): RoomPlan {
   }));
   const patrol = pickOne(t.patrols, rng).map(centre);
   const grid = roomGrid(t, (s) => chosen.get(s)?.model != null);
-  return { template: t, seed, furniture, toys, patrol, cookies, grid };
+  if (!letter) throw new Error(`Room "${t.id}" has no letter slot`);
+  return { template: t, seed, furniture, toys, patrol, cookies, letter, hides, grid };
 }

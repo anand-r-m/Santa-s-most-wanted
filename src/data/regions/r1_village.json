@@ -107,7 +107,7 @@
     1
    ],
    "lock": "riddle",
-   "room": "cottage_small"
+   "room": "cottage_medium"
   },
   {
    "id": "h2",
@@ -146,7 +146,7 @@
     1
    ],
    "lock": "riddle",
-   "room": "cottage_small"
+   "room": "cottage_medium"
   },
   {
    "id": "h4",
@@ -166,7 +166,7 @@
     1
    ],
    "lock": "trap",
-   "room": "cottage_small"
+   "room": "cottage_medium"
   },
   {
    "id": "h5",
@@ -186,7 +186,7 @@
     1
    ],
    "lock": "riddle",
-   "room": "cottage_small"
+   "room": "cottage_medium"
   },
   {
    "id": "h6",
@@ -244,7 +244,7 @@
     1
    ],
    "lock": "riddle",
-   "room": "cottage_small"
+   "room": "cottage_medium"
   }
  ],
  "props": [

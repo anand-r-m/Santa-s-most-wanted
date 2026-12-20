@@ -41,12 +41,13 @@
     "snow": true
   },
   "interior": {
-    "background": "#2A1C14",
+    "background": "#10142A",
     "exposure": 3.0,
-    "hemi": { "sky": "#FFB547", "ground": "#2A1C14", "intensity": 0.4 },
-    "moon": { "color": "#FFB547", "intensity": 0.25, "dir": [-1, 2, 1], "shadow": false },
-    "fill": { "color": "#FF7A2F", "intensity": 0.1 },
-    "window": { "color": "#FFB547", "intensity": 1.6 },
+    "toneMapping": "neutral",
+    "hemi": { "sky": "#9DB5FF", "ground": "#3A3048", "intensity": 0.5 },
+    "moon": { "color": "#8FB2FF", "intensity": 1.0, "dir": [-1, 1.2, -1.2], "shadow": false },
+    "fill": { "color": "#FFD2A0", "intensity": 0.08 },
+    "window": { "color": "#BFD4FF", "intensity": 1.0 },
     "snow": false
   }
 }

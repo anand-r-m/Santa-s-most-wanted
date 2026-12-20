@@ -1,0 +1,17 @@
+{
+  "_note": "The kid's letter to Santa (read on the bedside table). `from` = signature, `wants` = the gift the kid hopes for (M7 turns it into the gift choice). Placeholder tone: funny, kid logic.",
+  "letters": [
+    { "id": "dragon", "from": "Mabel, age 6", "wants": "dragon_plush",
+      "text": "Dear Santa, please bring me a dragon. A small one. It can live in the bathtub. I will feed it only broccoli (the dragon, not me)." },
+    { "id": "socks", "from": "Theo, age 8", "wants": "robot_kit",
+      "text": "Dear Santa, I was very good this year, except for the thing with the cat and the glitter. Please bring a robot that does my homework. Not socks. Last year was socks." },
+    { "id": "cookies", "from": "Priya, age 7", "wants": "art_set",
+      "text": "Dear Santa, I left you 4 cookies. I ate 3 to make sure they are safe. Can I have paints? PS: your reindeer can have the carrots, I am not a fan." },
+    { "id": "rules", "from": "Oskar, age 5", "wants": "toy_train",
+      "text": "Dear Santa, the rule is one train for me and one train for the dog. The dog cannot read so tell him yourself. I am sleeping. Do not wake me. Or the dog." },
+    { "id": "beard", "from": "Lena, age 9", "wants": "telescope",
+      "text": "Dear Santa, is the beard real? Asking for science. If you say yes I want a telescope, so I can check from far away. If you say no I still want a telescope." },
+    { "id": "deal", "from": "Jonas, age 6", "wants": "puzzle_box",
+      "text": "Dear Santa, my sister says you are not real. I told her to wait and see. Please be real, or at least leave a puzzle. I will be asleep. Totally asleep. Very very." }
+  ]
+}

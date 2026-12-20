@@ -30,7 +30,17 @@ export interface FurnitureSlot {
   cookies: boolean;
   /** A real point light (lamps). */
   light: boolean;
+  /** The kid's letter lies on top of this slot. */
+  letter: boolean;
+  /** A hiding spot: tiptoe next to it and watchers can't see you. Never empty. */
+  hide: boolean;
   options: FurnitureOption[];
+}
+
+/** A moonlit window pane on a back wall: wall 'z' = the z=0 wall (`at` = x), 'x' = the x=0 wall (`at` = z). */
+export interface RoomWindow {
+  wall: 'x' | 'z';
+  at: number;
 }
 
 export interface Fixture {
@@ -58,7 +68,9 @@ export interface RoomTemplate {
   /** Where the parent goes to look when the kid wakes. */
   kidSearch: Tile;
   slots: FurnitureSlot[];
-  toys: { spots: Tile[]; count: [number, number]; models: string[] };
+  windows: RoomWindow[];
+  /** `always` spots hold a toy every visit (the way to the bed); `count` more are drawn from `spots`. */
+  toys: { spots: Tile[]; always: Tile[]; count: [number, number]; models: string[] };
   patrols: Tile[][];
 }
 
@@ -110,15 +122,26 @@ export function parseRoom(raw: Json, file = 'room'): RoomTemplate {
     const slot: FurnitureSlot = {
       id: v.str(so.id, `${p}.id`), tile: t, size: size(so.size, `${p}.size`, t), rotY: v.optNum(so.rotY, `${p}.rotY`, 0),
       solid: v.optBool(so.solid, `${p}.solid`, true), opaque: v.optBool(so.opaque, `${p}.opaque`, false),
-      cookies: v.optBool(so.cookies, `${p}.cookies`, false), light: v.optBool(so.light, `${p}.light`, false), options,
+      cookies: v.optBool(so.cookies, `${p}.cookies`, false), light: v.optBool(so.light, `${p}.light`, false),
+      letter: v.optBool(so.letter, `${p}.letter`, false), hide: v.optBool(so.hide, `${p}.hide`, false), options,
     };
-    if (slot.cookies && options.some((op) => op.model === null)) v.fail(`${p}.options`, 'a cookies slot cannot have an empty option');
+    for (const k of ['cookies', 'letter', 'hide'] as const) {
+      if (slot[k] && options.some((op) => op.model === null)) v.fail(`${p}.options`, `a ${k} slot cannot have an empty option`);
+    }
     return slot;
   });
   if (slots.filter((s) => s.cookies).length > 1) v.fail('slots', 'at most one slot can hold the cookies');
+  if (slots.filter((s) => s.letter).length !== 1) v.fail('slots', "exactly one slot must hold the kid's letter (letter: true)");
+  const windows = v.arr(o.windows ?? [], 'windows').map((wr, i): RoomWindow => {
+    const wo = v.obj(wr, `windows[${i}]`);
+    const wall = v.str(wo.wall, `windows[${i}].wall`);
+    if (wall !== 'x' && wall !== 'z') v.fail(`windows[${i}].wall`, 'must be "x" or "z"');
+    return { wall: wall as 'x' | 'z', at: v.num(wo.at, `windows[${i}].at`, 1, (wall === 'z' ? w : h) - 1) };
+  });
   const tr = v.obj(o.toys, 'toys');
   const count = v.vec2(tr.count, 'toys.count');
   const spots = v.arr(tr.spots, 'toys.spots').map((t, i) => tile(t, `toys.spots[${i}]`));
+  const always = v.arr(tr.always ?? [], 'toys.always').map((t, i) => tile(t, `toys.always[${i}]`));
   if (count[0] < 0 || count[1] < count[0] || count[1] > spots.length) v.fail('toys.count', `must be [min, max] with 0 ≤ min ≤ max ≤ ${spots.length} spots`);
   const patrols = v.arr(o.patrols, 'patrols').map((r, i) => v.arr(r, `patrols[${i}]`).map((t, j) => tile(t, `patrols[${i}][${j}]`)));
   if (patrols.length === 0 || patrols.some((r) => r.length < 2)) v.fail('patrols', 'needs at least one route of 2+ points');
@@ -130,8 +153,8 @@ export function parseRoom(raw: Json, file = 'room'): RoomTemplate {
     tree: { ...tree, drop: tile(v.obj(o.tree, 'tree').drop, 'tree.drop') },
     bed: fixture(o.bed, 'bed'),
     kidSearch: tile(o.kidSearch, 'kidSearch'),
-    slots,
-    toys: { spots, count: [count[0], count[1]], models: v.arr(tr.models, 'toys.models').map((m, i) => v.str(m, `toys.models[${i}]`)) },
+    slots, windows,
+    toys: { spots, always, count: [count[0], count[1]], models: v.arr(tr.models, 'toys.models').map((m, i) => v.str(m, `toys.models[${i}]`)) },
     patrols,
   };
   if (room.toys.models.length === 0) v.fail('toys.models', 'needs at least one model');
@@ -142,6 +165,7 @@ export function parseRoom(raw: Json, file = 'room'): RoomTemplate {
   walk(room.tree.drop, 'tree.drop');
   walk(room.kidSearch, 'kidSearch');
   spots.forEach((t, i) => walk(t, `toys.spots[${i}]`));
+  always.forEach((t, i) => walk(t, `toys.always[${i}]`));
   patrols.forEach((r, i) => r.forEach((t, j) => walk(t, `patrols[${i}][${j}]`)));
   return room;
 }

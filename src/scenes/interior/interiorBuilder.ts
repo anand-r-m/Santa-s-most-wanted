@@ -1,13 +1,14 @@
 /**
  * Builds the dollhouse interior from a RoomPlan: instanced floor tiles, walls cut by kind (back walls
  * full height, camera-facing and inner walls low with a light cap so the cut reads), fixtures
- * (fireplace, tree, bed), seeded furniture and toys, and the warm point lights.
+ * (fireplace, tree, bed), seeded furniture and toys, the warm point lights and the moonlit windows.
  */
 import * as THREE from 'three';
 import type { AssetRegistry, ModelInstance } from '../../core/assets/registry';
 import type { RoomPlan } from '../../world/roomPlan';
 import { footprintCentre, wallKind, type Fixture, type WallKind } from '../../world/roomTemplate';
 import type { InteriorConfig, PointLightDef } from '../../systems/interiorConfig';
+import { buildMoonlight } from './interiorMoonlight';
 
 export interface FlickerLight {
   light: THREE.PointLight;
@@ -21,6 +22,8 @@ export interface BuiltInterior {
   animated: ModelInstance[];
   updaters: THREE.Object3D[];
   lights: FlickerLight[];
+  /** Faint neutral-warm light that follows Santa so he reads against the dark room. */
+  santaLight: THREE.PointLight;
   toys: Map<string, THREE.Object3D>;
   cookies: THREE.Object3D | null;
   /** World centres. */
@@ -50,7 +53,7 @@ function pointLight(d: PointLightDef, x: number, z: number, exposure: number): F
   return { light, base: d.intensity * exposure, flicker: d.flicker, phase: Math.random() * 10 };
 }
 
-export function buildInterior(plan: RoomPlan, cfg: InteriorConfig, assets: AssetRegistry, exposure: number): BuiltInterior {
+export function buildInterior(plan: RoomPlan, cfg: InteriorConfig, assets: AssetRegistry, exposure: number, moonDir: readonly [number, number, number]): BuiltInterior {
   const t = plan.template;
   const root = new THREE.Group();
   root.name = `interior:${t.id}`;
@@ -127,10 +130,15 @@ export function buildInterior(plan: RoomPlan, cfg: InteriorConfig, assets: Asset
   const lights: FlickerLight[] = [pointLight(cfg.lights.fire, fire.x, fire.z + 0.9, exposure)];
   for (const f of plan.furniture) if (f.light) lights.push(pointLight(cfg.lights.lamp, f.x, f.z, exposure));
   for (const l of lights) root.add(l.light);
+  const sd = cfg.lights.santa;
+  const santaLight = new THREE.PointLight(sd.color, sd.intensity * exposure, sd.distance, sd.decay);
+  santaLight.position.set(0, sd.height, 0);
+  root.add(santaLight);
+  buildMoonlight(root, t.windows, cfg.moonlight, moonDir, own);
 
   const drop = { x: t.tree.drop[0] + 0.5, z: t.tree.drop[1] + 0.5 };
   return {
-    root, animated, updaters, lights, toys, cookies,
+    root, animated, updaters, lights, santaLight, toys, cookies,
     fire, tree, drop,
     bed: { ...bedC, rotY: t.bed.rotY * DEG },
     dispose() {

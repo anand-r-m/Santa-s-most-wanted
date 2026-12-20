@@ -9,6 +9,10 @@ import { clampAxis } from '../entities/cameraFollow';
 import { seededRng } from '../core/rng';
 import { pickTemplate, planRoom, type RoomPlan } from '../world/roomPlan';
 import { InteriorFlow } from '../systems/interiorFlow';
+import { fitZoom } from '../render/cameraFit';
+import { pickLetter, type Letter } from '../systems/letters';
+import { mountObjectives } from '../ui/objectives';
+import { mountLetterCard } from '../ui/letterCard';
 import { INTERIOR } from '../systems/interiorData';
 import { buildInterior, updateLights, type BuiltInterior } from './interior/interiorBuilder';
 import { InteriorStealth } from './interior/interiorStealth';
@@ -19,7 +23,7 @@ import { WakeMeterUi, WorldPops, mountHintToast } from '../ui/worldTags';
 import { setFade } from '../ui/fade';
 import lightingJson from '../data/lighting.json';
 
-type Spot = 'gift' | 'cookies' | 'exit';
+type Spot = 'gift' | 'cookies' | 'exit' | 'letter';
 
 /** What the exterior passes on scene:push. */
 export interface InteriorParams {
@@ -51,6 +55,15 @@ export class InteriorScene implements Scene {
   private wakeUi!: WakeMeterUi;
   private pops!: WorldPops;
   private hint!: ReturnType<typeof mountHintToast>;
+  private objectives!: ReturnType<typeof mountObjectives>;
+  private letterCard!: ReturnType<typeof mountLetterCard>;
+  private letter!: Letter;
+  private objective = '';
+  private nag = 0;
+  private hiddenIn: string | null = null;
+  /** The whole house fits on screen: the camera stays centred instead of following Santa. */
+  private wholeHouse = false;
+  private prevTone: THREE.ToneMapping = THREE.NoToneMapping;
   private debugView: ReturnType<typeof mountInteriorDebug> | null = null;
   private spawn = { x: 0, z: 0 };
   private climbFrom = { x: 0, z: 0 };
@@ -73,14 +86,18 @@ export class InteriorScene implements Scene {
     this.plan = planRoom(pickTemplate(ROOMS, p.room, seed, C.defaultRoom), seed);
     const t = this.plan.template;
     const preset = parseLighting(lightingJson).interior!;
+    this.letter = pickLetter(seed);
     await ctx.assets.preload([
       t.fireplace.model, t.tree.model, t.bed.model, ...this.plan.furniture.map((f) => f.model), ...this.plan.toys.map((x) => x.model),
       'milk_cookies', 'santa', 'kid_sleeping', 'parent', C.gift.model,
     ]);
     this.rig = new CameraRig({ ...ctx.config.camera, zoom: C.camera.zoom }, ctx.mobile);
-    this.cleanups.push(ctx.view.onResize((w, h) => this.rig.resize(w, h)));
+    this.cleanups.push(ctx.view.onResize((w, h) => this.fitCamera(w, h)));
+    this.prevTone = ctx.view.renderer.toneMapping;
+    if (preset.toneMapping === 'neutral') ctx.view.renderer.toneMapping = THREE.NeutralToneMapping;
+    ctx.post.setBloomStrength(C.render.bloomStrength);
     applyLighting(this.three, preset, { camDistance: this.rig.distance, shadows: false, shadowMapSize: ctx.config.render.shadowMapSize });
-    this.built = buildInterior(this.plan, C, ctx.assets, preset.exposure);
+    this.built = buildInterior(this.plan, C, ctx.assets, preset.exposure, preset.moon.dir);
     this.three.add(this.built.root);
     this.spawn = { x: t.spawn[0] + 0.5, z: t.spawn[1] + 0.5 };
     this.puffs = new Puffs();
@@ -88,14 +105,16 @@ export class InteriorScene implements Scene {
     this.player = new Player(ctx.config.player, this.plan.grid, ctx.assets, ctx.bus, this.puffs, this.spawn.x, this.spawn.z);
     this.player.tiptoeFraction = C.player.tiptoeFraction;
     this.three.add(this.player.root);
-    this.rig.snap(this.spawn.x, this.spawn.z);
+    this.rig.snap(this.wholeHouse ? t.w / 2 : this.spawn.x, this.wholeHouse ? t.h / 2 : this.spawn.z);
     this.flow = new InteriorFlow(ctx.bus, p.houseId, C.flow);
     const bed = this.built.bed;
-    this.stealth = new InteriorStealth(ctx, this.three, this.plan, C, { ...this.p, bed: { x: bed.x, y: 0.5, z: bed.z, rotY: bed.rotY } }, seededRng(`${seed}:ai`));
+    this.stealth = new InteriorStealth(ctx, this.three, this.plan, C, { ...this.p, tiptoeSpeed: ctx.config.player.runSpeed * C.player.tiptoeFraction, bed: { x: bed.x, y: 0.5, z: bed.z, rotY: bed.rotY } }, seededRng(`${seed}:ai`));
     this.props = new InteriorProps(this.three, this.built, this.plan, C, ctx.assets, this.spawn);
     this.wakeUi = new WakeMeterUi(ctx.ui, C.text.wake);
     this.pops = new WorldPops(ctx.ui);
     this.hint = mountHintToast(ctx.ui);
+    this.objectives = mountObjectives(ctx.ui, C.text.objectives);
+    this.letterCard = mountLetterCard(ctx.ui, C.text.letterCard);
     this.hint.show(ctx.inputMode.kind === 'touch' ? C.text.hintTouch : C.text.hintKeys, 5);
     const bus = ctx.bus;
     this.cleanups.push(
@@ -117,6 +136,7 @@ export class InteriorScene implements Scene {
     const { x, z } = this.player, r = INTERIOR.interact.range;
     const d = (p: { x: number; z: number }) => Math.hypot(p.x - x, p.z - z);
     const cands: [Spot, number][] = [];
+    if (this.flow.canReadLetter) cands.push(['letter', d(this.plan.letter)]);
     if (this.flow.canPlaceGift) cands.push(['gift', d(this.built.drop)]);
     if (this.flow.exitActive) cands.push(['exit', d(this.spawn)]);
     const c = this.plan.cookies;
@@ -134,7 +154,11 @@ export class InteriorScene implements Scene {
   private interact(): void {
     if (!this.flow.controllable || this.stealth.locked || !this.spot) return;
     const pl = this.player, bus = this.ctx.bus;
-    if (this.spot === 'gift' && this.flow.placeGift()) {
+    if (this.spot === 'letter' && this.flow.readLetter()) {
+      this.props.letterRead();
+      this.letterCard.show(this.letter.text, this.letter.from, INTERIOR.letter.showSeconds);
+      bus.emit('interior:letterRead', { houseId: this.p.houseId, letterId: this.letter.id });
+    } else if (this.spot === 'gift' && this.flow.placeGift()) {
       const dr = this.built.drop;
       pl.motion.facing = Math.atan2(dr.x - pl.x, dr.z - pl.z);
       this.props.startPlace(pl.x, pl.z);
@@ -149,6 +173,35 @@ export class InteriorScene implements Scene {
       this.sooted = false;
     }
     this.setSpot(null);
+  }
+
+  /** Zoom out far enough to show the whole house (phone included); closer when it already fits. */
+  private fitCamera(w: number, h: number): void {
+    const cam = this.ctx.config.camera, C = INTERIOR.camera, t = this.plan.template;
+    const base = this.ctx.mobile ? cam.viewHeightMobile : cam.viewHeight;
+    const z = fitZoom({ w: t.w, h: t.h, wallHeight: INTERIOR.walls.backHeight, pitchDeg: cam.pitchDeg, yawDeg: cam.yawDeg, viewHeight: base, aspect: w / h, margin: C.fitMargin }, C.zoom);
+    this.wholeHouse = z < C.zoom - 1e-6;
+    this.rig.setViewHeight(base / z, w, h);
+  }
+
+  /** Objective chain, the "Hidden" pop, and the nudge when Santa reaches the tree without the letter. */
+  private updateGuidance(dt: number): void {
+    const f = this.flow, st = this.stealth, T = INTERIOR.text;
+    if (f.objective !== this.objective) {
+      this.objective = f.objective;
+      this.objectives.set(f.objective);
+    }
+    if (st.hiddenIn !== this.hiddenIn) {
+      this.hiddenIn = st.hiddenIn;
+      this.props.setHidden(st.hiddenIn);
+      if (st.hiddenIn) this.pops.show(T.hidden, this.player.x, 1.7, this.player.z);
+    }
+    this.nag = Math.max(0, this.nag - dt);
+    const d = this.built.drop;
+    if (f.phase === 'sneak' && !f.letterRead && this.nag <= 0 && Math.hypot(d.x - this.player.x, d.z - this.player.z) <= INTERIOR.interact.range) {
+      this.nag = 6;
+      this.hint.show(T.letterFirst, 3);
+    }
   }
 
   /** Visual-only Santa pose for the drop in and the climb out. */
@@ -202,12 +255,15 @@ export class InteriorScene implements Scene {
       if (toy) this.props.squeak(toy.id);
     }
     this.props.update(dt, t, { px: this.player.x, pz: this.player.z, canPlace: f.canPlaceGift, exitActive: f.exitActive, placeU: f.phase === 'placing' ? f.u : 1 });
+    this.updateGuidance(dt);
+    this.built.santaLight.position.set(this.player.x, INTERIOR.lights.santa.height, this.player.z);
     this.setSpot(controlled ? this.nearest() : null);
     const bed = this.built.bed, w = st.wake;
     this.wakeUi.update(w.value, w.state, bed.x, INTERIOR.wake.markHeight, bed.z, this.rig.camera);
     this.pops.update(dt, this.rig.camera);
     const g = this.plan.grid, m = INTERIOR.camera.boundsMargin;
-    this.rig.follow(clampAxis(this.player.x, g.w, m), clampAxis(this.player.z, g.h, m));
+    if (this.wholeHouse) this.rig.follow(g.w / 2, g.h / 2);
+    else this.rig.follow(clampAxis(this.player.x, g.w, m), clampAxis(this.player.z, g.h, m));
     this.rig.update(dt);
     updateLights(this.built.lights, t);
     for (const a of this.built.animated) a.update(dt);
@@ -226,6 +282,10 @@ export class InteriorScene implements Scene {
     this.wakeUi.dispose();
     this.pops.dispose();
     this.hint.dispose();
+    this.objectives.dispose();
+    this.letterCard.dispose();
+    this.ctx.view.renderer.toneMapping = this.prevTone;
+    this.ctx.post.setBloomStrength(this.ctx.post.baseBloomStrength);
     this.puffs.dispose();
     this.built.dispose();
     disposeObject(this.three);

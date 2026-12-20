@@ -16,6 +16,7 @@ import { ENEMIES } from '../exterior/stealthLoop';
 import { SleepingKid } from '../../entities/sleepingKid';
 import { FootstepNoise, ToyField } from '../../systems/noise';
 import { WakeMeter } from '../../systems/wakeMeter';
+import { hideSpotAt, isTiptoeing } from '../../systems/hiding';
 import { EnemyMarks, mountSpottedToast, showBusted, type MarkKind } from '../../ui/enemyMarks';
 import { showArrest } from '../../ui/arrest';
 import { chargeFor, locationFor, nightClock, parseArrest } from '../../ui/arrestData';
@@ -28,6 +29,8 @@ export interface StealthSetup {
   levelId: string;
   levelName: string;
   nightProgress: () => number;
+  /** Santa's top speed while tiptoeing (m/s): at or below it near a hiding spot = hidden. */
+  tiptoeSpeed: number;
   /** Mattress height for the kid. */
   bed: { x: number; y: number; z: number; rotY: number };
 }
@@ -41,6 +44,8 @@ export class InteriorStealth {
   readonly toys: ToyField;
   /** Debug: Santa can't be seen, heard or caught. */
   undetectable = false;
+  /** The hiding spot Santa is tiptoeing in (id), or null. Hidden = watchers can't see him (never during a chase). */
+  hiddenIn: string | null = null;
   /** Noises this frame (the scene's props view squeaks toys, debug draws rings). */
   readonly heard: Noise[] = [];
   private marks: EnemyMarks;
@@ -98,15 +103,17 @@ export class InteriorStealth {
     this.kid.update(dt);
     if (this.busted) return this.updateBusted(dt, camera);
     const bus = this.ctx.bus;
+    const m = player.motion;
     if (detectable) {
-      const m = player.motion;
       const step = this.steps.update(dt, m.x, m.z, m.speed, m.dashing);
       if (step) bus.emit('noise:emitted', step);
       for (const toy of this.toys.update(dt, m.x, m.z)) bus.emit('noise:emitted', this.toys.noise(toy));
     }
     this.wake.update(dt);
     if (this.wake.takeWoke()) bus.emit('interior:kidWoke', { houseId: this.s.houseId });
-    const visible = detectable && !this.undetectable;
+    const spot = detectable && this.parent.state !== 'chase' && !m.dashing ? hideSpotAt(this.plan.hides, m.x, m.z, this.cfg.hide.range) : null;
+    this.hiddenIn = spot && isTiptoeing(m.speed, this.s.tiptoeSpeed) ? spot.id : null;
+    const visible = detectable && !this.undetectable && this.hiddenIn === null;
     this.detection.update(dt, { x: player.x, z: player.z, detectable: visible });
     const p = this.parent;
     for (const ev of p.update(dt, t)) {
