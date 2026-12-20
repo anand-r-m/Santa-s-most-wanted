@@ -19,6 +19,8 @@ export interface CameraConfig {
 export interface RenderConfig {
   maxDpr: number;
   shadowMapSize: number;
+  /** cap on procedural emissive intensity (small lights) */
+  glowMax: number;
   bloom: { strength: number; radius: number; threshold: number };
   snowCount: number;
   snowCountMobile: number;
@@ -56,6 +58,7 @@ export function parseSettings(raw: Json, file = 'settings.json'): GameConfig {
     render: {
       maxDpr: v.num(r.maxDpr, 'render.maxDpr', 0.5, 4),
       shadowMapSize: v.num(r.shadowMapSize, 'render.shadowMapSize', 256, 8192),
+      glowMax: v.optNum(r.glowMax, 'render.glowMax', 1, 0),
       bloom: {
         strength: v.num(b.strength, 'render.bloom.strength', 0),
         radius: v.num(b.radius, 'render.bloom.radius', 0),

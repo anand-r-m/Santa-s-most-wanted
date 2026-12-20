@@ -50,7 +50,7 @@ function phone(p: Record<string, unknown>) {
 /** Ring light halo with a small cyan spotter cone (it counts as a spotter). */
 function ringLight(p: Record<string, unknown>) {
   const s = S(p);
-  const ring = mesh(new THREE.TorusGeometry(0.16 * s, 0.03 * s, 5, 16), glow(PAL.snow, 1.8), 0, 0, 0);
+  const ring = mesh(new THREE.TorusGeometry(0.16 * s, 0.03 * s, 5, 16), glow(PAL.snow, 0.8), 0, 0, 0);
   const pole = cyl(0.012 * s, 0.012 * s, 0.4 * s, mat(PAL.ink), 5, 0, -0.55 * s, 0);
   const c = mesh(new THREE.ConeGeometry(0.35 * s, 0.9 * s, 12, 1, true).rotateX(-Math.PI / 2), additive(PAL.dangerCyan, 0.14), 0, 0, 0.45 * s);
   c.name = 'cone';

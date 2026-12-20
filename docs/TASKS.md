@@ -48,6 +48,7 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - No CC0 Kerala/city-rooftop/boss music, and no Kerala architecture pack: see docs/ASSETS_TODO.md. Kerala buildings use procedural props.
 
 ## Session log
+- 2026-12-20: A2b: gallery uses the real CameraRig (WASD pans, 'Orbit cam' toggle), Santa centred first, roles 3 m apart, labels follow each head bone, props sections laid out below in screen space. Ground = #B9C8E8 (was near-white → overexposed). New `render.glowMax` (settings.json) caps procedural emissives in gallery and game; ring light 0.8.
 - 2026-12-20: A2: pixel filter removed everywhere (code, settings, docs). Gallery: 10 roles in one screen-horizontal row, base models collapsed behind a panel toggle. 10 per-role atlases, per-role scales (santa 1.15×, elite 1.1×, kids 0.8×, elf 0.7×), accessories enlarged 1.3–2.8×.
 - 2026-12-20: M1: grid + level loader (regions/r1_village.json, 40×30), instanced builder, iso camera (40°, from board 08), R1 lighting/fog/snow, bloom, grid overlay (G), debug fly (WASD). Next: M2 player.
 - 2026-12-20: A1: 13 Kenney packs + 8 OGA CC0 tracks (18 MB), 343 model ids (10 cast roles with accessories, 74 procedural), gallery at ?gallery=1. Inventory in docs/ASSETS_INVENTORY.md.

@@ -24,8 +24,16 @@ export function mat(color: number, opts: { transparent?: boolean; opacity?: numb
   return m;
 }
 
-/** Emissive material (blooms). intensity ~1.2–2 for lamps/lanterns/windows. */
-export function glow(color: number, intensity = 1.6): THREE.MeshLambertMaterial {
+let glowMax = 1;
+/** Global cap on procedural emissive intensity (settings.json render.glowMax). Set once at boot, before any model is built. */
+export function setGlowCap(max: number): void {
+  glowMax = max;
+  matCache.clear();
+}
+
+/** Emissive material (blooms). Requested intensity is clamped to the global glow cap so small lights never wash out nearby models. */
+export function glow(color: number, requested = 1.6): THREE.MeshLambertMaterial {
+  const intensity = Math.min(requested, glowMax);
   const key = `g:${color}:${intensity}`;
   let m = matCache.get(key) as THREE.MeshLambertMaterial | undefined;
   if (!m) {

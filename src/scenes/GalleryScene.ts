@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { GameContext, Scene } from './Scene';
 import type { ModelInstance } from '../core/assets/registry';
 import { ANIM_NAMES, type AnimName } from '../core/assets/types';
 import { applyLighting, parseLighting, type LightRig } from '../render/lighting';
 import { disposeObject } from '../render/renderer';
-import { layoutGallery, roleRow, sectionOf, type LayoutItem, type Placed } from './gallery/layout';
+import { layoutGallery, sectionOf, type LayoutItem } from './gallery/layout';
 import { GalleryPanel } from './gallery/panel';
+import { GalleryCameras } from './gallery/cameras';
 import lightingJson from '../data/lighting.json';
 
 interface Entry {
@@ -19,27 +19,33 @@ interface Entry {
   animIdx: number;
   /** 'role' labels show just the id; 'base' entries are hidden until the panel toggle is on. */
   kind: 'role' | 'base' | 'other';
+  /** roles: label follows this bone each frame */
+  head?: THREE.Object3D;
+  lift?: number;
 }
 
 const ANIM_CYCLE_S = 2.5;
 /** Game roles in display order (the 10 cast roles); any other character-section id follows. */
 const ROLE_ORDER = ['santa', 'tax_agent', 'elite_agent', 'youtuber_kid', 'camera_dad', 'aunty', 'parent', 'kid_sleeping', 'grandpa', 'elf'];
-const ROLE_PITCH = 3.2;
-const ROLE_CENTER = { x: 16, z: 0 };
-const PANEL_PX = 360;
+/** Roles stand 3 tiles apart (1 tile = 1 m) on the camera's screen-right axis. */
+const ROLE_PITCH = 3;
+const ROLE_START = { x: 16, z: 0 };
+/** Gap (m, screen-down) between the roles row and the props sections. */
+const SECTION_GAP = 9;
 
 /** ?gallery=1 — every registered asset in a labelled grid under the R1 night lighting. */
 export class GalleryScene implements Scene {
   readonly id = 'gallery' as const;
   readonly three = new THREE.Scene();
-  readonly camera = new THREE.OrthographicCamera();
+  get camera(): THREE.Camera {
+    return this.cams.active;
+  }
   private ctx!: GameContext;
-  private controls!: OrbitControls;
+  private cams!: GalleryCameras;
   private rig!: LightRig;
   private entries: Entry[] = [];
   private labelLayer!: HTMLDivElement;
   private panel!: GalleryPanel;
-  private offResize: (() => void) | null = null;
   private animTimer = 0;
   private showLabels = true;
   private showBase = false;
@@ -75,11 +81,18 @@ export class GalleryScene implements Scene {
 
     const roleIds = items.filter((i) => i.section === 'character').map((i) => i.id);
     roleIds.sort((a, b) => (ROLE_ORDER.indexOf(a) + 1 || 99) - (ROLE_ORDER.indexOf(b) + 1 || 99));
-    const yawRad = THREE.MathUtils.degToRad(ctx.config.camera.yawDeg);
-    const roles: Placed[] = roleRow(roleIds.length, ROLE_PITCH, yawRad, ROLE_CENTER.x, ROLE_CENTER.z).map((p, i) => ({ ...p, id: roleIds[i]! }));
-    const rest = layoutGallery(items.filter((i) => i.section !== 'character'), 34, 1.2, 3, 16);
-    const { headers, depth } = rest;
-    const placed = [...roles, ...rest.placed];
+    const yaw = THREE.MathUtils.degToRad(ctx.config.camera.yawDeg);
+    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    const down = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+    const start = new THREE.Vector3(ROLE_START.x, 0, ROLE_START.z);
+    // Props sections are laid out in screen space (x = right, z = down) below the roles row.
+    const origin = start.clone().addScaledVector(down, SECTION_GAP);
+    const toWorld = (lx: number, lz: number) => origin.clone().addScaledVector(right, lx).addScaledVector(down, lz);
+    const rest = layoutGallery(items.filter((i) => i.section !== 'character'), 34, 1.2, 3);
+    const placed = [
+      ...roleIds.map((id, i) => ({ id, ...(({ x, z }) => ({ x, z }))(start.clone().addScaledVector(right, i * ROLE_PITCH)) })),
+      ...rest.placed.map((p) => ({ id: p.id, ...(({ x, z }) => ({ x, z }))(toWorld(p.x, p.z)) })),
+    ];
     this.labelLayer = ctx.ui.layer('gallery-labels');
     for (const p of placed) {
       const b = built.get(p.id)!;
@@ -95,57 +108,36 @@ export class GalleryScene implements Scene {
       const kind = roleIds.includes(p.id) ? 'role' : ctx.assets.def(p.id)?.tags.includes('base') ? 'base' : 'other';
       if (kind === 'role') label.classList.add('gallery-role');
       if (kind === 'base') b.obj.visible = false;
-      this.entries.push({ id: p.id, inst: b.inst, obj: b.obj, label, anchor: new THREE.Vector3(p.x, b.size.y + 0.3, p.z), anims, animIdx: 0, kind });
+      const entry: Entry = { id: p.id, inst: b.inst, obj: b.obj, label, anchor: new THREE.Vector3(p.x, b.size.y + 0.3, p.z), anims, animIdx: 0, kind };
+      if (kind === 'role') {
+        // Label rides on the model's own head bone, lifted just above the headgear.
+        b.obj.updateMatrixWorld(true);
+        const head = b.obj.getObjectByName('head');
+        if (head) {
+          const hy = head.getWorldPosition(new THREE.Vector3()).y;
+          const sc = ctx.assets.def(p.id)?.scale ?? 2;
+          entry.head = head;
+          entry.lift = THREE.MathUtils.clamp(b.size.y - hy, 0.45 * sc, 1.3 * sc) + 0.1;
+        }
+      }
+      this.entries.push(entry);
     }
-    for (const h of headers) {
+    for (const h of rest.headers) {
       const el = document.createElement('div');
       el.className = 'gallery-label gallery-header';
       el.textContent = h.section.toUpperCase();
       this.labelLayer.appendChild(el);
-      this.entries.push({ id: `#${h.section}`, inst: null, obj: new THREE.Object3D(), label: el, anchor: new THREE.Vector3(h.x - 1, 0, h.z + 0.5), anims: [], animIdx: 0, kind: h.section === 'base' ? 'base' : 'other' });
+      const w = toWorld(h.x - 1, h.z + 0.5);
+      this.entries.push({ id: `#${h.section}`, inst: null, obj: new THREE.Object3D(), label: el, anchor: w, anims: [], animIdx: 0, kind: h.section === 'base' ? 'base' : 'other' });
     }
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, depth + 20).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#E8F0FF' }));
-    ground.scale.set(1, 1, (depth + 40) / (depth + 20));
-    ground.position.set(17, -0.01, (depth - 14) / 2);
+    // Same snow-shadow tile the game uses; a near-white ground blows out under the night rig + bloom.
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#B9C8E8' }));
+    ground.position.set(origin.x, -0.01, origin.z);
     ground.receiveShadow = true;
     this.three.add(ground);
 
-    const c = ctx.config.camera;
-    const pitch = THREE.MathUtils.degToRad(c.pitchDeg);
-    const yaw = THREE.MathUtils.degToRad(c.yawDeg);
-    const target = new THREE.Vector3(ROLE_CENTER.x, 0, ROLE_CENTER.z);
-    this.camera.position.set(
-      target.x + Math.sin(yaw) * Math.cos(pitch) * camDist,
-      target.y + Math.sin(pitch) * camDist,
-      target.z + Math.cos(yaw) * Math.cos(pitch) * camDist,
-    );
-    this.controls = new OrbitControls(this.camera, ctx.view.canvas);
-    this.controls.target.copy(target);
-    this.controls.enableDamping = true;
-    this.controls.screenSpacePanning = false;
-    this.controls.maxPolarAngle = Math.PI / 2 - 0.05;
-    this.controls.minZoom = 0.25;
-    this.controls.maxZoom = 6;
-    this.controls.update();
-    let fitted = false;
-    this.offResize = ctx.view.onResize((w, h) => {
-      const vh = 14;
-      Object.assign(this.camera, { left: (-vh * w) / h / 2, right: (vh * w) / h / 2, top: vh / 2, bottom: -vh / 2, near: 0.1, far: 400 });
-      if (!fitted) {
-        // First frame: fit the role row into the part of the screen not covered by the side panel.
-        fitted = true;
-        const usable = w > 800 ? w - PANEL_PX : w;
-        const rowLen = (roleIds.length - 1) * ROLE_PITCH + 5;
-        this.camera.zoom = Math.min(1.3, ((vh * usable) / h) / rowLen);
-        const shiftM = ((w - usable) / 2) * (vh / (this.camera.zoom * h));
-        const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(shiftM);
-        this.controls.target.add(right);
-        this.camera.position.add(right);
-        this.controls.update();
-      }
-      this.camera.updateProjectionMatrix();
-    });
+    this.cams = new GalleryCameras(ctx, start);
 
     const fallbacks = ctx.assets.ids().filter((id) => ctx.assets.resolve(id) === 'fallback');
     this.panel = new GalleryPanel(ctx, {
@@ -157,6 +149,7 @@ export class GalleryScene implements Scene {
         this.showLabels = on;
         this.labelLayer.style.display = on ? '' : 'none';
       },
+      onCamera: (orbit) => this.cams.setMode(orbit ? 'orbit' : 'game'),
       baseCount: this.entries.filter((e) => e.kind === 'base' && !e.id.startsWith('#')).length,
       onBase: (on) => {
         this.showBase = on;
@@ -169,8 +162,8 @@ export class GalleryScene implements Scene {
   }
 
   update(dt: number, t: number): void {
-    this.controls.update();
-    this.rig.follow(this.controls.target);
+    this.cams.update(dt);
+    this.rig.follow(this.cams.focus);
     this.animTimer += dt;
     const cycle = this.animTimer >= ANIM_CYCLE_S;
     if (cycle) this.animTimer = 0;
@@ -193,7 +186,9 @@ export class GalleryScene implements Scene {
     const w = this.ctx.view.width;
     const h = this.ctx.view.height;
     for (const e of this.entries) {
-      this.tmp.copy(e.anchor).project(this.camera);
+      if (e.head) this.tmp.setFromMatrixPosition(e.head.matrixWorld).y += e.lift ?? 1;
+      else this.tmp.copy(e.anchor);
+      this.tmp.project(this.cams.active);
       const hiddenBase = e.kind === 'base' && !this.showBase;
       const visible = !hiddenBase && this.tmp.x > -1.1 && this.tmp.x < 1.1 && this.tmp.y > -1.1 && this.tmp.y < 1.1;
       e.label.style.display = visible ? '' : 'none';
@@ -208,8 +203,7 @@ export class GalleryScene implements Scene {
   }
 
   exit(): void {
-    this.offResize?.();
-    this.controls.dispose();
+    this.cams.dispose();
     this.panel.dispose();
     this.labelLayer.remove();
     disposeObject(this.three);

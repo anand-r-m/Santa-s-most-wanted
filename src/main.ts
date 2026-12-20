@@ -23,6 +23,7 @@ import { AudioManager } from './core/audio';
 import { View } from './render/renderer';
 import { Post } from './render/post';
 import { FACTORIES } from './render/procedural';
+import { setGlowCap } from './render/procedural/kit';
 import { DebugOverlay } from './debug/overlay';
 import { UIRoot } from './ui/root';
 import { SceneManager } from './scenes/SceneManager';
@@ -49,6 +50,7 @@ async function boot(): Promise<void> {
   view.renderer.shadowMap.enabled = !mobile;
   view.renderer.shadowMap.type = THREE.PCFShadowMap;
   const r = config.render;
+  setGlowCap(r.glowMax);
   const post = new Post(view, r.bloom);
   const ui = new UIRoot(document.getElementById('ui')!);
   const debug = params.has('debug') ? new DebugOverlay(document.body) : null;

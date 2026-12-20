@@ -10,6 +10,8 @@ export interface PanelOpts {
   baseCount: number;
   onBase(on: boolean): void;
   onLabels(on: boolean): void;
+  /** true = free orbit camera, false = the real gameplay camera */
+  onCamera(orbit: boolean): void;
   onFog(on: boolean): void;
 }
 
@@ -23,7 +25,7 @@ export class GalleryPanel {
     panel.append(
       h('div', { class: 'gp-title' }, 'Asset gallery'),
       h('div', { class: 'gp-line' }, `${o.total} models · ${o.vfx} vfx · ${Object.keys(ctx.assets.data.audio).length} sounds`),
-      h('div', { class: 'gp-line gp-help' }, 'Drag = rotate · right-drag / two fingers = pan · wheel / pinch = zoom'),
+      h('div', { class: 'gp-line gp-help' }, 'Game cam: WASD / arrows pan · Orbit cam: drag = rotate, right-drag = pan, wheel = zoom'),
     );
     const toggles = h('div', { class: 'gp-row' });
     const toggle = (label: string, init: boolean, fn: (on: boolean) => void) => {
@@ -36,6 +38,7 @@ export class GalleryPanel {
       });
       toggles.append(b);
     };
+    toggle('Orbit cam', false, o.onCamera);
     toggle('Labels', true, o.onLabels);
     toggle('Fog', true, o.onFog);
     if (o.baseCount) toggle(`Base models (${o.baseCount})`, false, o.onBase);

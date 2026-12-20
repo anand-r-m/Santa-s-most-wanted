@@ -15,6 +15,7 @@
   "render": {
     "maxDpr": 2,
     "shadowMapSize": 2048,
+    "glowMax": 1.0,
     "bloom": { "strength": 0.9, "radius": 0.5, "threshold": 0.82 },
     "snowCount": 400,
     "snowCountMobile": 150
