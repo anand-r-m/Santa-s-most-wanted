@@ -89,6 +89,10 @@ export class Progress {
     d.upgrades = [];
     d.abilities = [...this.o.starters];
     d.loadout = [...this.o.starters];
+    // In place: the Tutorial holds this object. A reset replays the tips.
+    d.tutorial.seen.length = 0;
+    d.tutorial.skipped = false;
+    d.tutorial.done = false;
     this.normalise();
     this.persist();
   }

@@ -3,7 +3,7 @@ import type { Settings } from './settings';
 import { RATING_ORDER, type RatingId } from '../systems/rating';
 
 export const SAVE_KEY = 'smw.save';
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 export interface SaveData {
   version: number;
@@ -16,6 +16,14 @@ export interface SaveData {
   abilities: string[];
   /** The 3 equipped duel abilities. */
   loadout: string[];
+  /** Region-1 tutorial hint chips: ids already shown, skipped by the player, or finished with the first run. */
+  tutorial: TutorialSave;
+}
+
+export interface TutorialSave {
+  seen: string[];
+  skipped: boolean;
+  done: boolean;
 }
 
 export interface StorageLike {
@@ -33,7 +41,7 @@ function defaultStorage(): StorageLike | null {
 }
 
 export function freshSave(settings: Settings, starters: readonly string[] = []): SaveData {
-  return { version: SAVE_VERSION, settings: { ...settings }, completed: {}, upgrades: [], abilities: [...starters], loadout: [...starters].slice(0, 3) };
+  return { version: SAVE_VERSION, settings: { ...settings }, completed: {}, upgrades: [], abilities: [...starters], loadout: [...starters].slice(0, 3), tutorial: { seen: [], skipped: false, done: false } };
 }
 
 const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
@@ -45,6 +53,11 @@ function parseCompleted(x: unknown): Record<string, RatingId> {
     for (const [k, v] of Object.entries(x)) if (RATING_ORDER.includes(v as RatingId)) out[k] = v as RatingId;
   }
   return out;
+}
+
+function parseTutorial(x: unknown): TutorialSave {
+  const o = typeof x === 'object' && x !== null ? (x as Record<string, unknown>) : {};
+  return { seen: uniq(strings(o.seen)), skipped: o.skipped === true, done: o.done === true };
 }
 
 /**
@@ -66,6 +79,7 @@ export function migrateSave(raw: unknown, defaults: Settings, starters: readonly
     upgrades: uniq(strings(p.upgrades)),
     abilities,
     loadout: uniq(loadout).length === 3 ? uniq(loadout) : [...starters].slice(0, 3),
+    tutorial: parseTutorial(p.tutorial),
   };
 }
 

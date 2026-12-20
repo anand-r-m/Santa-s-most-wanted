@@ -49,6 +49,12 @@
    "solid": true,
    "model": "fence_tile",
    "opaque": false
+  },
+  "h": {
+   "floor": "snow",
+   "solid": true,
+   "model": "nat_plant_bush_large",
+   "jitter": true
   }
  },
  "chimneyModels": {
@@ -57,41 +63,82 @@
   "none": "chimney_brick"
  },
  "tiles": [
-  "TTTTTTTTTTTTTYTTTYTTYTYTTTTYTTTTTTTTTTTT",
-  "TTYTTTTYYTYTTYTTTTYTYTTTTTYYTTTYTYYTTTTT",
-  "TT.................==.................TY",
-  "TT.................==.................TY",
-  "TT.................==.................TY",
-  "YY.................==.................TT",
-  "TY.................==.................YT",
-  "TT....=.....=......==....=......=.....TT",
-  "TT....=.....=......==....=......=.....TT",
-  "TT....=.....=..Y...==....=......=.....YT",
-  "TT....=.....=...T..==....=..T...=.T...TT",
-  "YY....=.....=..T...==....=...T..=.....YY",
-  "TT....=.....=......==....=......=.....TT",
-  "TT..L.=...L.=...L..==.L..=..L...=.L...TT",
-  "TT====================================TT",
-  "TT====================================TY",
-  "TT....=L..=.=L.....==...=L.....L.....LTT",
-  "TT....=...=.=......==...=.............YY",
-  "TT....=...=........==...#############.TT",
-  "TT....=...=........==........~~~......YT",
-  "TY....=...=........==......~~~~~~~....TT",
-  "TT........=........==.....~~~~~~~~~...TY",
-  "YT........=........==.....~~~~~~~~~...TT",
-  "TY........=......T.==.....~~~~~~~~~...TY",
-  "TT.................==......~~~~~~~....YY",
-  "YY...........T.....==....T...~~~......YY",
-  "TT............T....==...T..........T..TT",
-  "TT.................==.................TT",
-  "YTYYYTTTTTTYYTTYTTYYYTTYTYYTTYYTTTYYTYYT",
-  "TTTTYTTYTYYTTTTTTTTYTTTYTYTTTTTTTYTTYTTT"
+  "YTYTYYTTTTTTTTTYYYYTYTTTYTTTTTTYTYTTTTYT",
+  "TTTTTTYYTYTYTTYTTTYTYTYYTYYYYTTYTYYTTTTY",
+  "TT.TTT...TTT.T.........YTT.Y..Y...YTT.TT",
+  "TT.....................................T",
+  "TYT..............======...............TT",
+  "YYT..............======...............TT",
+  "YT................L==L................YY",
+  "TTY===================================.T",
+  "TT.===================================.Y",
+  "TTY.L.h..==.....Lhh==........L==.h.L..YT",
+  "TTT......==.......L==L........==......YT",
+  "TTT......==........==.........==......YT",
+  "YYY......==......======.......==......TT",
+  "TY....##.==.....========......==.##....Y",
+  "YT====================================.T",
+  "YT====================================TT",
+  "TT.L.....==.L...========..L.......L.h.YT",
+  "TTT......==......======.............hYYY",
+  "YT.......==.......L==................YTT",
+  "TTh......==........==L......~~~~~~...YTY",
+  "TTh......==........==......~~~~~~~~...TT",
+  "TY.========================~~~~~~~~~..YT",
+  "YT.========================~~~~~~~~~.TTT",
+  "YT..L.....L.....L..==.L...~~~~~~~~~~.TTT",
+  "TTT................==......~~~~~~~~...TT",
+  "TTT...............L==.......~~~~~~....TT",
+  "TT.................==L................TY",
+  "TT.TTTYTTTY........==T......T.YT.T.YY.TY",
+  "TTTTTYYTTTTY....YTTYTY....TYTTTYYTYYTYTT",
+  "TYTYYTTTYTYTTTTTTYTTYTTTTTTTTTTTTTTTTTYT"
  ],
  "houses": [
   {
    "id": "h1",
-   "model": "city_building_type_a",
+   "cottage": "cottage_green",
+   "tile": [
+    12,
+    9
+   ],
+   "size": [
+    4,
+    3
+   ],
+   "rotY": 0,
+   "target": true,
+   "lock": "none",
+   "chimney": [
+    2,
+    1
+   ],
+   "room": "cabin_small",
+   "easy": true
+  },
+  {
+   "id": "h2",
+   "cottage": "cabin_red",
+   "tile": [
+    24,
+    9
+   ],
+   "size": [
+    4,
+    3
+   ],
+   "rotY": 0,
+   "target": true,
+   "lock": "none",
+   "chimney": [
+    1,
+    1
+   ],
+   "room": "cottage_medium"
+  },
+  {
+   "id": "h3",
+   "cottage": "cabin_red",
    "tile": [
     5,
     4
@@ -102,75 +149,36 @@
    ],
    "rotY": 0,
    "target": true,
-   "chimney": [
-    1,
-    1
-   ],
    "lock": "riddle",
-   "room": "cottage_medium"
-  },
-  {
-   "id": "h2",
-   "model": "city_building_type_c",
-   "tile": [
-    11,
-    4
-   ],
-   "size": [
-    4,
-    3
-   ],
-   "rotY": 0,
-   "target": false,
    "chimney": [
     1,
     1
    ],
-   "lock": "none"
-  },
-  {
-   "id": "h3",
-   "model": "city_building_type_e",
-   "tile": [
-    24,
-    4
-   ],
-   "size": [
-    4,
-    3
-   ],
-   "rotY": 0,
-   "target": true,
-   "chimney": [
-    1,
-    1
-   ],
-   "lock": "riddle",
-   "room": "cottage_medium"
+   "room": "cabin_small"
   },
   {
    "id": "h4",
-   "model": "city_building_type_b",
+   "cottage": "farmhouse",
    "tile": [
-    31,
+    30,
     4
    ],
    "size": [
-    4,
+    8,
     3
    ],
    "rotY": 0,
    "target": true,
+   "lock": "riddle",
    "chimney": [
     1,
     1
    ],
-   "lock": "trap",
-   "room": "cottage_medium"
+   "room": "farmhouse_long"
   },
   {
    "id": "h5",
-   "model": "city_building_type_d",
+   "cottage": "cottage_green",
    "tile": [
     5,
     18
@@ -179,75 +187,167 @@
     4,
     3
    ],
-   "rotY": 180,
+   "rotY": 0,
    "target": true,
+   "lock": "riddle",
    "chimney": [
-    1,
+    2,
     1
    ],
-   "lock": "riddle",
    "room": "cottage_medium"
   },
   {
    "id": "h6",
-   "model": "city_building_type_h",
+   "cottage": "lodge_blue",
+   "tile": [
+    11,
+    4
+   ],
+   "size": [
+    6,
+    3
+   ],
+   "rotY": 0,
+   "target": false,
+   "lock": "none"
+  },
+  {
+   "id": "h7",
+   "cottage": "lodge_blue",
+   "tile": [
+    23,
+    4
+   ],
+   "size": [
+    6,
+    3
+   ],
+   "rotY": 0,
+   "target": false,
+   "lock": "none"
+  },
+  {
+   "id": "h8",
+   "cottage": "lodge_blue",
    "tile": [
     11,
     18
    ],
    "size": [
-    4,
+    6,
     3
    ],
-   "rotY": 180,
+   "rotY": 0,
    "target": false,
-   "chimney": [
-    1,
-    1
-   ],
    "lock": "none"
   },
   {
-   "id": "h7",
-   "model": "city_building_type_f",
+   "id": "h9",
+   "cottage": "cabin_red",
    "tile": [
-    23,
+    22,
     18
    ],
    "size": [
     4,
     3
    ],
-   "rotY": 180,
+   "rotY": 0,
    "target": false,
-   "chimney": [
-    1,
-    1
-   ],
    "lock": "none"
   },
   {
-   "id": "h8",
-   "model": "city_building_type_g",
+   "id": "s1",
+   "cottage": "shed",
    "tile": [
-    9,
+    3,
+    10
+   ],
+   "size": [
+    2,
+    3
+   ],
+   "rotY": 0,
+   "target": false,
+   "lock": "none",
+   "windows": false
+  },
+  {
+   "id": "s2",
+   "cottage": "shed",
+   "tile": [
+    36,
+    10
+   ],
+   "size": [
+    2,
+    3
+   ],
+   "rotY": 0,
+   "target": false,
+   "lock": "none",
+   "windows": false
+  },
+  {
+   "id": "s3",
+   "cottage": "shed",
+   "tile": [
+    23,
     24
    ],
    "size": [
-    4,
+    2,
     3
    ],
-   "rotY": 180,
-   "target": true,
-   "chimney": [
-    1,
-    1
-   ],
+   "rotY": 0,
+   "target": false,
    "lock": "none",
-   "room": "cottage_medium"
+   "windows": false
+  },
+  {
+   "id": "s4",
+   "cottage": "shed",
+   "tile": [
+    13,
+    24
+   ],
+   "size": [
+    2,
+    3
+   ],
+   "rotY": 0,
+   "target": false,
+   "lock": "none",
+   "windows": false
   }
  ],
  "props": [
+  {
+   "model": "village_chapel",
+   "tile": [
+    17,
+    2
+   ],
+   "solid": true,
+   "opaque": true,
+   "size": [
+    6,
+    2
+   ]
+  },
+  {
+   "model": "clock_tower",
+   "tile": [
+    34,
+    11
+   ],
+   "solid": true,
+   "opaque": true,
+   "size": [
+    2,
+    2
+   ]
+  },
   {
    "model": "hol_tree_decorated_snow",
    "tile": [
@@ -279,36 +379,122 @@
    ]
   },
   {
-   "model": "hol_snowman_hat",
+   "model": "market_stall",
    "tile": [
-    16,
-    7
+    13,
+    16
    ],
    "solid": true,
-   "rotY": 30
+   "size": [
+    3,
+    2
+   ]
+  },
+  {
+   "model": "market_stall",
+   "tile": [
+    22,
+    16
+   ],
+   "solid": true,
+   "size": [
+    3,
+    2
+   ]
+  },
+  {
+   "model": "crate_stack",
+   "tile": [
+    16,
+    17
+   ],
+   "solid": true,
+   "opaque": true
+  },
+  {
+   "model": "crate_stack",
+   "tile": [
+    25,
+    17
+   ],
+   "solid": true,
+   "opaque": true
+  },
+  {
+   "model": "crate_stack",
+   "tile": [
+    8,
+    13
+   ],
+   "solid": true,
+   "opaque": true
+  },
+  {
+   "model": "crate_stack",
+   "tile": [
+    31,
+    16
+   ],
+   "solid": true,
+   "opaque": true
+  },
+  {
+   "model": "crate_stack",
+   "tile": [
+    14,
+    12
+   ],
+   "solid": true,
+   "opaque": true
+  },
+  {
+   "model": "hol_snowman_hat",
+   "tile": [
+    17,
+    13
+   ],
+   "rotY": 30,
+   "solid": true
   },
   {
    "model": "hol_snowman",
    "tile": [
-    33,
-    12
+    28,
+    13
    ],
-   "solid": true,
-   "rotY": -20
+   "rotY": -20,
+   "solid": true
+  },
+  {
+   "model": "hol_snowman",
+   "tile": [
+    25,
+    23
+   ],
+   "rotY": 140,
+   "solid": true
+  },
+  {
+   "model": "hol_snowman_hat",
+   "tile": [
+    7,
+    10
+   ],
+   "rotY": -40,
+   "solid": true
   },
   {
    "model": "wanted_poster_post",
    "tile": [
     18,
     13
-   ],
-   "rotY": 0
+   ]
   },
   {
    "model": "wanted_poster_post",
    "tile": [
     21,
-    16
+    17
    ],
    "rotY": 180
   },
@@ -331,32 +517,50 @@
   {
    "model": "hol_bench",
    "tile": [
+    26,
+    20
+   ],
+   "rotY": 90,
+   "solid": true
+  },
+  {
+   "model": "hol_bench",
+   "tile": [
     9,
     12
    ],
    "solid": true
   },
   {
+   "model": "hol_bench",
+   "tile": [
+    20,
+    18
+   ],
+   "solid": true
+  },
+  {
    "model": "hol_sled",
    "tile": [
-    27,
+    30,
     16
-   ]
+   ],
+   "rotY": 20
   },
   {
    "model": "hol_reindeer",
    "tile": [
-    36,
-    8
+    32,
+    13
    ],
-   "solid": true,
-   "rotY": -60
+   "rotY": -60,
+   "solid": true
   },
   {
    "model": "snow_pile_big",
    "tile": [
     3,
-    12
+    15
    ]
   },
   {
@@ -374,6 +578,13 @@
    ]
   },
   {
+   "model": "snow_pile",
+   "tile": [
+    27,
+    26
+   ]
+  },
+  {
    "model": "hol_rocks_medium",
    "tile": [
     34,
@@ -382,29 +593,74 @@
    "solid": true
   },
   {
-   "model": "hol_lights_colored",
+   "model": "hol_rocks_small",
    "tile": [
-    13,
-    13
+    27,
+    24
    ],
-   "rotY": 0
+   "solid": true
   },
   {
-   "model": "hol_festivus_pole",
+   "model": "hol_rocks_small",
    "tile": [
-    26,
-    13
+    35,
+    19
    ],
    "solid": true
   },
   {
    "model": "nat_log_stack",
    "tile": [
-    9,
-    8
+    3,
+    13
    ],
    "solid": true,
-   "scale": 1
+   "opaque": true
+  },
+  {
+   "model": "nat_log_stack",
+   "tile": [
+    37,
+    13
+   ],
+   "solid": true,
+   "opaque": true
+  },
+  {
+   "model": "hol_lights_colored",
+   "tile": [
+    17,
+    12
+   ]
+  },
+  {
+   "model": "hol_lights_colored",
+   "tile": [
+    23,
+    17
+   ]
+  },
+  {
+   "model": "hol_festivus_pole",
+   "tile": [
+    4,
+    16
+   ],
+   "solid": true
+  },
+  {
+   "model": "hol_candy_cane_red",
+   "tile": [
+    18,
+    16
+   ]
+  },
+  {
+   "model": "hol_candy_cane_green",
+   "tile": [
+    21,
+    11
+   ]
   }
  ],
  "spawns": {
@@ -417,103 +673,103 @@
     "type": "tax_agent",
     "tile": [
      3,
-     3
+     8
     ],
     "patrol": [
      [
       3,
-      3
+      8
      ],
      [
       17,
-      3
+      8
      ],
      [
       17,
-      9
+      10
      ],
      [
-      3,
-      9
+      9,
+      8
      ]
     ]
    },
    {
     "type": "tax_agent",
     "tile": [
-     36,
-     10
+     37,
+     8
     ],
     "patrol": [
      [
-      29,
-      10
-     ],
-     [
-      36,
-      10
-     ],
-     [
-      36,
-      16
+      37,
+      8
      ],
      [
       29,
-      16
+      8
+     ],
+     [
+      29,
+      13
+     ],
+     [
+      37,
+      14
      ]
     ]
    },
    {
     "type": "tax_agent",
     "tile": [
-     16,
-     27
+     3,
+     23
     ],
     "patrol": [
      [
       3,
-      22
+      23
      ],
      [
-      16,
-      22
+      17,
+      23
      ],
      [
-      16,
-      27
+      17,
+      26
      ],
      [
       3,
-      27
+      26
      ]
     ]
    },
    {
     "type": "youtuber_kid",
     "tile": [
-     28,
-     12
+     7,
+     15
     ],
-    "facing": 180
+    "facing": 90
    },
    {
     "type": "youtuber_kid",
     "tile": [
-     23,
-     2
+     33,
+     16
     ],
-    "facing": 0
+    "facing": 270
    },
    {
     "type": "camera_trap",
     "tile": [
-     36,
-     7
+     37,
+     9
     ],
-    "facing": -90,
+    "facing": 180,
     "house": "h4",
     "door": [
-     33,
+     35,
      7
     ]
    },
@@ -521,13 +777,13 @@
     "type": "camera_trap",
     "tile": [
      2,
-     17
+     21
     ],
     "facing": 90,
     "house": "h5",
     "door": [
      7,
-     17
+     21
     ]
    }
   ]
@@ -544,7 +800,7 @@
    ],
    [
     19,
-    2
+    5
    ],
    [
     19,

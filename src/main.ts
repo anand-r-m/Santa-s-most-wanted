@@ -61,6 +61,10 @@ import settingsJson from './data/settings.json';
 import assetsJson from './data/assets.json';
 import playerJson from './data/player.json';
 import uiJson from './data/ui.json';
+import tutorialJson from './data/tutorial.json';
+import { Tutorial, parseTutorial } from './systems/tutorial';
+import { linkTutorial } from './systems/tutorialLink';
+import { mountHintChip } from './ui/hintChip';
 
 const BASE = import.meta.env.BASE_URL; // "/Santa-s-most-wanted/"
 
@@ -97,8 +101,11 @@ async function boot(): Promise<void> {
   const audio = new AudioManager(assetsData.audio, `${BASE}assets/`, bus);
   audio.applySettings(settings);
 
+  const tutorial = new Tutorial(parseTutorial(tutorialJson), save.tutorial, () => progress.persist(), () => inputMode.kind === 'touch');
+  linkTutorial(bus, tutorial);
+  mountHintChip(tutorial);
   const ctx: GameContext = {
-    bus, input, view, post, config, save, progress, ui, debug, assets, audio, params,
+    tutorial, bus, input, view, post, config, save, progress, ui, debug, assets, audio, params,
     mobile, pause, inputMode, fullscreen,
     settings: () => settings,
   };
@@ -141,6 +148,7 @@ async function boot(): Promise<void> {
   const loop = new Loop((dt, elapsed) => {
     if (input.pressed('fullscreen')) fullscreen.toggle();
     if (input.pressed('pause') && !pause.has('orientation')) pause.toggle('menu');
+    if (!pause.paused) tutorial.update(dt);
     scenes.frame(dt, elapsed);
     debug?.frame(dt);
     input.endFrame();

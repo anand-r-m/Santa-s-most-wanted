@@ -68,7 +68,10 @@ export function pickTemplate(templates: Record<string, RoomTemplate>, roomId: st
   return templates[pickOne(ids, seededRng(`${seed}:template`))] ?? templates[fallback]!;
 }
 
-export function planRoom(t: RoomTemplate, seed: string): RoomPlan {
+/** Tutorial-easy houses: fewer toys on the path, a shorter parent route. */
+export interface EasyPlan { toys: number; patrolPoints: number }
+
+export function planRoom(t: RoomTemplate, seed: string, easy?: EasyPlan): RoomPlan {
   const rng = seededRng(`${t.id}:${seed}`);
   const chosen = new Map<FurnitureSlot, FurnitureSlot['options'][number]>();
   for (const s of t.slots) chosen.set(s, pickOne(s.options, rng));
@@ -86,10 +89,10 @@ export function planRoom(t: RoomTemplate, seed: string): RoomPlan {
     if (s.hide) hides.push(rect(s.id, s));
   }
   const [lo, hi] = t.toys.count;
-  const n = lo + Math.floor(rng() * (hi - lo + 1));
+  const n = easy ? 0 : lo + Math.floor(rng() * (hi - lo + 1));
   const alwaysKey = new Set(t.toys.always.map((a) => `${a[0]},${a[1]}`));
   const drawn = shuffled(t.toys.spots.filter((sp) => !alwaysKey.has(`${sp[0]},${sp[1]}`)), rng).slice(0, n);
-  const toys = [...t.toys.always, ...drawn].map((sp, i): PlacedToy => ({
+  const toys = [...(easy ? t.toys.always.slice(0, easy.toys) : t.toys.always), ...drawn].map((sp, i): PlacedToy => ({
     id: `toy${i}`,
     model: pickOne(t.toys.models, rng),
     // A little offset inside the tile so they don't sit on a perfect grid.
@@ -97,7 +100,8 @@ export function planRoom(t: RoomTemplate, seed: string): RoomPlan {
     z: sp[1] + 0.3 + rng() * 0.4,
     rotY: rng() * Math.PI * 2,
   }));
-  const patrol = pickOne(t.patrols, rng).map(centre);
+  const route = pickOne(t.patrols, rng);
+  const patrol = (easy ? route.slice(0, Math.max(2, easy.patrolPoints)) : route).map(centre);
   const grid = roomGrid(t, (s) => chosen.get(s)?.model != null);
   if (!letter) throw new Error(`Room "${t.id}" has no letter slot`);
   return { template: t, seed, furniture, toys, patrol, cookies, letter, hides, grid };

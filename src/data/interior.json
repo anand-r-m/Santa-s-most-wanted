@@ -1,5 +1,5 @@
 {
-  "_note": "Interior (M5) tunables. Noise radii are metres; a listener hears a noise when distance <= noise radius + its hearing radius. Wake amounts are fractions of the meter (1 = awake) per heard noise, scaled down to farFactor at the edge of hearing. Lights: the preset's exposure multiplies every light (also these point lights), so keep the sums low: the renderer has no tone mapping except the interior's neutral one (render/lighting preset 'toneMapping'), which only softens highlights above ~0.8. Camera: zoom = follow zoom (1.25 = the exterior's); the intro shows the whole house for introSeconds, hold Tab / MAP for the same view. walls.fade: alpha of wall sections between the camera and Santa.",
+  "_note": "Interior (M5) tunables. Noise radii are metres; a listener hears a noise when distance <= noise radius + its hearing radius. Wake amounts are fractions of the meter (1 = awake) per heard noise, scaled down to farFactor at the edge of hearing. Lights: the preset's exposure multiplies every light (also these point lights), so keep the sums low: the renderer has no tone mapping except the interior's neutral one (render/lighting preset 'toneMapping'), which only softens highlights above ~0.8. Camera: zoom = follow zoom (1.25 = the exterior's); the intro shows the whole house for introSeconds, hold Tab / MAP for the same view. walls.fade: alpha of wall sections between the camera and Santa. easy = houses flagged `easy` in the region JSON (the tutorial house): the wake meter fills wakeMul\u00d7 as fast, only `toys` toy sits on the path (and no random ones), and the parent walks just the first `patrolPoints` points of his route.",
   "defaultRoom": "cottage_medium",
   "camera": {
     "zoom": 1.25,
@@ -144,8 +144,8 @@
       "awake": "AWAKE!",
       "woke": "!!"
     },
-    "hintKeys": "Shhh… toys squeak. Hold C to tiptoe, hide behind furniture, hold Tab for the map",
-    "hintTouch": "Shhh… toys squeak. Push the stick gently to tiptoe, hide behind furniture, hold MAP to see the house",
+    "hintKeys": "Shhh\u2026 toys squeak. Hold C to tiptoe, hide behind furniture, hold Tab for the map",
+    "hintTouch": "Shhh\u2026 toys squeak. Push the stick gently to tiptoe, hide behind furniture, hold MAP to see the house",
     "exitReady": "Gift placed! Back up the chimney",
     "letterFirst": "Read the kid's letter first (bedside table)",
     "hidden": "Hidden",
@@ -168,8 +168,8 @@
     "kidTalk": {
       "wake": "!",
       "scream": "MOOOM!",
-      "success": "Zzz…",
-      "okay": "Zzz… (light sleeper)"
+      "success": "Zzz\u2026",
+      "okay": "Zzz\u2026 (light sleeper)"
     }
   },
   "moonlight": {
@@ -211,5 +211,10 @@
     "okayWake": 0.7,
     "delaySeconds": 0.8,
     "pool": "kid"
+  },
+  "easy": {
+    "wakeMul": 0.5,
+    "toys": 1,
+    "patrolPoints": 2
   }
 }

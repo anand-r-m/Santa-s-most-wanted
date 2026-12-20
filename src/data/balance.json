@@ -1,0 +1,12 @@
+{
+  "_note": "Inputs for systems/routeEstimate.ts (the R1 route-time estimate shown by `npm run test -- routeEstimate`). They model a CAREFUL first-time player: they walk most of the way, stop to let patrols pass and read everything. Change a number, re-run the test, read the printed estimate. Seconds unless noted.",
+  "exteriorSpeedFactor": 0.78,
+  "waitSecondsPerHouse": 10,
+  "interiorSpeedFactor": 0.75,
+  "readLetterSeconds": 7,
+  "pickGiftSeconds": 5,
+  "kidTalkSecondsPerHouse": 0,
+  "riddleSeconds": 14,
+  "pathWiggle": 1.12,
+  "targetFraction": [0.78, 0.95]
+}

@@ -67,3 +67,18 @@
 }
 .peek-btn.down { background: var(--window-amber); color: var(--night-navy); }
 .wake-meter.docked { opacity: 0.92; }
+
+/* Tutorial chip (data/tutorial.json): pointer-events none except the skip button, so it never blocks play. */
+.hint-chip-layer { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+.hint-chip {
+  position: absolute; left: 50%; bottom: calc(var(--safe-bottom, 0px) + 22px); transform: translate(-50%, 12px); opacity: 0; transition: opacity 0.25s, transform 0.25s;
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(520px, calc(100vw - var(--safe-left, 0px) - var(--safe-right, 0px) - 260px));
+  padding: 8px 12px 8px 16px; border-radius: 3px; background: var(--paper); color: var(--ink-black); box-shadow: 0 5px 0 #B9B4A4;
+  font-family: var(--font-mono); font-weight: 700; font-size: 15px; line-height: 1.25;
+}
+.hint-chip.on { opacity: 1; transform: translate(-50%, 0); }
+.hint-chip-skip {
+  pointer-events: none; flex: none; border: 0; border-radius: 999px; padding: 4px 10px; background: var(--dusk-blue); color: var(--snow); font: 900 11px var(--font-body, sans-serif); cursor: pointer;
+}
+.hint-chip.on .hint-chip-skip { pointer-events: auto; }
+@media (max-height: 500px) { .hint-chip { font-size: 12px; padding: 5px 8px 5px 12px; bottom: calc(var(--safe-bottom, 0px) + 8px); } }

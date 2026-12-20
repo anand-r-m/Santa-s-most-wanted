@@ -46,10 +46,10 @@ describe('R1 enemies (integration)', () => {
     const w = world();
     const agent = w.enemies.find((e) => e.id === 'tax_agent#1')!;
     let spotted = false;
-    const t = sim(w, { x: 10.5, z: 3.5 }, 40, (e, ev) => {
+    const t = sim(w, { x: 10.5, z: 8.5 }, 40, (e, ev) => {
       if (e !== agent) return false;
       if (ev.includes('spotted')) spotted = true;
-      return e.state === 'chase' && Math.hypot(e.x - 10.5, e.z - 3.5) <= cfg.catchRadius;
+      return e.state === 'chase' && Math.hypot(e.x - 10.5, e.z - 8.5) <= cfg.catchRadius;
     });
     expect(spotted).toBe(true);
     expect(t).toBeLessThan(40);
@@ -70,12 +70,12 @@ describe('R1 enemies (integration)', () => {
 
   it('a camera trap triggers, and its dad comes out of the house to search', () => {
     const w = world();
-    const link = w.traps.find((l) => l.door[0] === 33)!;
+    const link = w.traps.find((l) => l.door[0] === 35)!;
     expect(link.responder?.active).toBe(false);
-    // Trap at (36,7) looks west along row 7.
-    const t = sim(w, { x: 33.5, z: 7.5 }, 5, (e, ev) => e === link.trap && ev.includes('trigger'));
+    // Trap at (37,9) looks north along column 37.
+    const t = sim(w, { x: 37.5, z: 7.5 }, 5, (e, ev) => e === link.trap && ev.includes('trigger'));
     expect(t).toBeLessThan(5);
-    link.responder!.dispatchFrom(link.door[0] + 0.5, link.door[1] + 0.5, 33.5, 7.5);
+    link.responder!.dispatchFrom(link.door[0] + 0.5, link.door[1] + 0.5, 37.5, 7.5);
     expect(link.responder!.active).toBe(true);
     expect(link.responder!.state).toBe('search');
   });

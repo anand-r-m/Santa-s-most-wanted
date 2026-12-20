@@ -34,6 +34,8 @@ export interface StealthSetup {
   tiptoeSpeed: number;
   /** Mattress height for the kid. */
   bed: { x: number; y: number; z: number; rotY: number };
+  /** Multiplies how fast noise fills the wake meter (tutorial-easy houses < 1). */
+  wakeMul?: number;
 }
 
 export class InteriorStealth {
@@ -67,7 +69,7 @@ export class InteriorStealth {
     scene.add(this.kid.root);
     const mods = ctx.progress.mods;
     // Upgrades: Deep Sleeper Dust slows the fill, Soft Boots quiets the footsteps.
-    const amounts = Object.fromEntries(Object.entries(cfg.wake.amounts).map(([k, a]) => [k, mods.get('wake.fill', a)]));
+    const amounts = Object.fromEntries(Object.entries(cfg.wake.amounts).map(([k, a]) => [k, mods.get('wake.fill', a) * (s.wakeMul ?? 1)]));
     this.wake = new WakeMeter({ ...cfg.wake, amounts }, s.bed.x, s.bed.z);
     this.steps = new FootstepNoise({ ...cfg.noise, walk: { ...cfg.noise.walk, radius: mods.get('noise.footstep', cfg.noise.walk.radius) }, run: { ...cfg.noise.run, radius: mods.get('noise.footstep', cfg.noise.run.radius) } });
     this.toys = new ToyField(plan.toys.map((t) => ({ id: t.id, x: t.x, z: t.z })), cfg.noise.toy);

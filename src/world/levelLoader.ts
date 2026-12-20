@@ -23,7 +23,10 @@ export type LockKind = 'riddle' | 'trap' | 'none';
 
 export interface HouseDef {
   id: string;
+  /** Prebuilt model id (empty when the house is a kit `cottage`). */
   model: string;
+  /** A variant of data/cottages.json: the house is built from cabin-kit pieces. */
+  cottage?: string;
   tile: [number, number];
   size: [number, number];
   rotY: number;
@@ -32,6 +35,8 @@ export interface HouseDef {
   chimney: [number, number];
   lock: LockKind;
   room?: string;
+  /** Tutorial-easy interior (gentler parent and wake meter, see interior.json `easy`). */
+  easy: boolean;
   /** Add glowing window panes (default true). */
   windows: boolean;
 }
@@ -44,6 +49,8 @@ export interface PropDef {
   /** Blocks line of sight (default false: props are small). */
   opaque: boolean;
   scale: number;
+  /** Footprint in tiles (the model is centred on it; solid / opaque fill all of it). */
+  size: [number, number];
 }
 
 export interface EnemySpawn {
@@ -152,7 +159,8 @@ export function loadLevel(raw: Json, file = 'level'): Level {
     if (!LOCKS.includes(lock)) v.fail(`${p}.lock`, `must be ${LOCKS.join('/')}`);
     const house: HouseDef = {
       id: v.str(ho.id, `${p}.id`),
-      model: v.str(ho.model, `${p}.model`),
+      model: ho.cottage === undefined ? v.str(ho.model, `${p}.model`) : v.optStr(ho.model, `${p}.model`) ?? '',
+      cottage: v.optStr(ho.cottage, `${p}.cottage`),
       tile: t,
       size,
       rotY: v.optNum(ho.rotY, `${p}.rotY`, 0),
@@ -160,6 +168,7 @@ export function loadLevel(raw: Json, file = 'level'): Level {
       chimney: ho.chimney === undefined ? [0, 0] : v.vec2(ho.chimney, `${p}.chimney`),
       lock,
       room: v.optStr(ho.room, `${p}.room`),
+      easy: v.optBool(ho.easy, `${p}.easy`, false),
       windows: v.optBool(ho.windows, `${p}.windows`, true),
     };
     grid.fillSolid(t[0], t[1], size[0], size[1]);
@@ -182,9 +191,12 @@ export function loadLevel(raw: Json, file = 'level'): Level {
       solid: v.optBool(po.solid, `${p}.solid`, false),
       opaque: v.optBool(po.opaque, `${p}.opaque`, false),
       scale: v.optNum(po.scale, `${p}.scale`, 1, 0),
+      size: po.size === undefined ? [1, 1] : v.vec2(po.size, `${p}.size`),
     };
-    if (prop.solid) grid.setSolid(prop.tile[0], prop.tile[1]);
-    if (prop.opaque) grid.setOpaque(prop.tile[0], prop.tile[1]);
+    const t0 = prop.tile;
+    if (!grid.inBounds(t0[0] + prop.size[0] - 1, t0[1] + prop.size[1] - 1)) v.fail(`${p}.size`, 'prop footprint leaves the map');
+    if (prop.solid) grid.fillSolid(t0[0], t0[1], prop.size[0], prop.size[1]);
+    if (prop.opaque) grid.fillOpaque(t0[0], t0[1], prop.size[0], prop.size[1]);
     return prop;
   });
 

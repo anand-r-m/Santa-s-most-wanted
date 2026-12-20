@@ -1,0 +1,136 @@
+{
+  "_note": "Cabin-kit cottages (Holiday Kit pieces, merged into one mesh each). width = pieces across (1 piece = 2 m = 2 tiles, so the footprint is [2*width, 3] tiles, swapped when the house is rotated 90\u00b0). front/back = piece per slot along the camera side (+z at rotY 0): window_a window_b window_large door wall wreath_wall. left/right = the end walls. roof = snow | plain. roofTint / wallTint multiply the shared atlas (vertex colours): #FFFFFF = as painted. porch = low cabin fences either side of the door. lights = string-light bulb colours along the eave (null = none). Edit freely; ids are used by regions/*.json houses (`cottage`). glow = the warm window panes in front of window pieces (out = metres off the wall plane, y = height, size = w,h) \u2014 tune these if the panes float or hide.",
+  "unit": 2,
+  "variants": {
+    "cabin_red": {
+      "width": 2,
+      "front": [
+        "window_a",
+        "door"
+      ],
+      "back": [
+        "wall",
+        "wall"
+      ],
+      "left": "window_b",
+      "right": "wall",
+      "roof": "snow",
+      "roofTint": "#FFFFFF",
+      "wallTint": "#FFFFFF",
+      "porch": false,
+      "wreath": true,
+      "lantern": true,
+      "lights": [
+        "#D6342E",
+        "#F2C94C",
+        "#3F9C5A",
+        "#FFB547"
+      ]
+    },
+    "lodge_blue": {
+      "width": 3,
+      "front": [
+        "window_a",
+        "door",
+        "window_large"
+      ],
+      "back": [
+        "wall",
+        "wall",
+        "wall"
+      ],
+      "left": "window_b",
+      "right": "window_b",
+      "roof": "snow",
+      "roofTint": "#8FB4E8",
+      "wallTint": "#E6EEFF",
+      "porch": true,
+      "wreath": true,
+      "lantern": true,
+      "lights": [
+        "#9FF3FF",
+        "#FFFFFF",
+        "#8FA8D8"
+      ]
+    },
+    "cottage_green": {
+      "width": 2,
+      "front": [
+        "door",
+        "window_large"
+      ],
+      "back": [
+        "wall",
+        "wall"
+      ],
+      "left": "wall",
+      "right": "window_b",
+      "roof": "plain",
+      "roofTint": "#7FC48F",
+      "wallTint": "#FFE8C8",
+      "porch": true,
+      "wreath": false,
+      "lantern": false,
+      "lights": [
+        "#F2C94C",
+        "#FFB547",
+        "#FFFFFF"
+      ]
+    },
+    "farmhouse": {
+      "width": 4,
+      "front": [
+        "window_a",
+        "window_large",
+        "door",
+        "window_a"
+      ],
+      "back": [
+        "wall",
+        "wall",
+        "wall",
+        "wall"
+      ],
+      "left": "window_b",
+      "right": "wall",
+      "roof": "snow",
+      "roofTint": "#C98A6A",
+      "wallTint": "#F2DDB8",
+      "porch": true,
+      "wreath": true,
+      "lantern": true,
+      "lights": [
+        "#D6342E",
+        "#3F9C5A",
+        "#F2C94C",
+        "#FFFFFF"
+      ]
+    },
+    "shed": {
+      "width": 1,
+      "front": [
+        "wall"
+      ],
+      "back": [
+        "wall"
+      ],
+      "left": "wall",
+      "right": "wall",
+      "roof": "plain",
+      "roofTint": "#8A6A52",
+      "wallTint": "#C9A98A",
+      "porch": false,
+      "wreath": false,
+      "lantern": false,
+      "lights": null
+    }
+  },
+  "glow": {
+    "out": 0.36,
+    "y": 1.0,
+    "size": [
+      0.55,
+      0.6
+    ]
+  }
+}

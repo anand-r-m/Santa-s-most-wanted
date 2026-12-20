@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadLevel } from './levelLoader';
+import { cottageAssetIds } from './cottages';
 import { parseAssets } from '../core/assets/parse';
 import { parseLighting } from '../render/lighting';
 import assetsJson from '../data/assets.json';
@@ -18,7 +19,8 @@ describe('shipped levels', () => {
       expect(lighting[l.lighting], `lighting ${l.lighting}`).toBeDefined();
       const ids = [
         ...Object.values(l.legend).flatMap((e) => (e.model ? [e.model] : [])),
-        ...l.houses.map((h) => h.model),
+        ...l.houses.filter((h) => h.model).map((h) => h.model),
+        ...cottageAssetIds(l),
         ...l.props.map((p) => p.model),
         ...Object.values(l.chimneyModels ?? {}),
       ];

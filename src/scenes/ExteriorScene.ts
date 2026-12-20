@@ -5,6 +5,7 @@ import { CameraRig } from '../render/cameraRig';
 import { applyLighting, parseLighting, type LightRig } from '../render/lighting';
 import { Snow } from '../render/particles/snow';
 import { loadLevel, type Level } from '../world/levelLoader';
+import { cottageAssetIds } from '../world/cottages';
 import { buildLevel, type BuiltLevel } from '../world/levelBuilder';
 import { Puffs } from '../render/particles/puffs';
 import { Player } from '../entities/player';
@@ -81,7 +82,8 @@ export class ExteriorScene implements Scene {
     const l = this.level;
     await ctx.assets.preload([
       ...Object.values(l.legend).flatMap((e) => (e.model ? [e.model] : [])),
-      ...l.houses.map((h) => h.model),
+      ...l.houses.filter((h) => h.model).map((h) => h.model),
+      ...cottageAssetIds(l),
       ...l.props.map((p) => p.model),
       ...Object.values(l.chimneyModels ?? {}),
       ...stealthModels(l),
@@ -108,13 +110,14 @@ export class ExteriorScene implements Scene {
     this.riddle = new RiddleLink(ctx, this.level, this.built, this.three, this.player, this.region.system.lockedCount);
     const debugDuel = ctx.params.get('duel');
     if (debugDuel) queueMicrotask(() => this.duels.start(this.stealth.spawn(debugDuel, this.player.x + 2, this.player.z)));
+    ctx.tutorial.begin((params?.regionId as string | undefined) ?? id);
     this.mountControls();
     setFade(ctx.ui, 0);
     this.cleanups.push(
       ctx.inputMode.onChange(() => this.mountControls()),
       ctx.bus.on('interior:enter', ({ houseId }) => {
         const house = this.level.houses.find((h) => h.id === houseId);
-        const params: InteriorParams = { houseId, levelId: this.level.id, levelName: this.level.name, room: house?.room, nightProgress: () => 1 - dawn.secondsLeft / dawn.total };
+        const params: InteriorParams = { houseId, levelId: this.level.id, levelName: this.level.name, room: house?.room, easy: house?.easy, nightProgress: () => 1 - dawn.secondsLeft / dawn.total };
         ctx.bus.emit('scene:push', { to: 'interior', params: params as unknown as Record<string, unknown> });
       }),
     );
@@ -137,6 +140,16 @@ export class ExteriorScene implements Scene {
         d.button('bloom', () => (ctx.post.bloomEnabled = !ctx.post.bloomEnabled)),
         d.button('gallery', () => (location.search = '?gallery=1&debug=1')),
       );
+    }
+  }
+
+  /** Tutorial: the first time a watcher is near, explain the cones. */
+  private watchEnemies(): void {
+    const tut = this.ctx.tutorial;
+    if (!tut.wants('cones')) return;
+    const r2 = tut.cfg.enemyNearTiles ** 2;
+    for (const e of this.stealth.enemies) {
+      if ((e.x - this.player.x) ** 2 + (e.z - this.player.z) ** 2 < r2) return tut.fire('enemyNear');
     }
   }
 
@@ -189,6 +202,7 @@ export class ExteriorScene implements Scene {
     this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked);
     this.hints?.update(dt);
     this.puffs.update(dt);
+    this.watchEnemies();
     if (this.freeCam) {
       // Debug free camera: WASD flies the focus; Santa stands still.
       const a = input.axis();
@@ -225,6 +239,7 @@ export class ExteriorScene implements Scene {
   }
 
   exit(): void {
+    this.ctx.tutorial.end();
     for (const c of this.cleanups) c();
     this.cleanups = [];
     this.region.dispose();

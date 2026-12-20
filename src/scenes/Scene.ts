@@ -15,6 +15,8 @@ import type { Progress } from '../core/progress';
 import type { FullscreenControl } from '../ui/fullscreen';
 
 /** Everything a scene may use. Passed in on enter. */
+import type { Tutorial } from '../systems/tutorial';
+
 export interface GameContext {
   bus: EventBus;
   input: Input;
@@ -34,6 +36,8 @@ export interface GameContext {
   pause: Pause;
   inputMode: InputMode;
   fullscreen: FullscreenControl;
+  /** Region-1 tutorial chips. */
+  tutorial: Tutorial;
 }
 
 export interface Scene {

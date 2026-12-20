@@ -3573,6 +3573,38 @@
     "r1",
     "tile"
    ]
+  },
+  "crate_stack": {
+   "factory": "crateStack",
+   "tags": [
+    "prop",
+    "r1",
+    "procedural"
+   ]
+  },
+  "market_stall": {
+   "factory": "marketStall",
+   "tags": [
+    "prop",
+    "r1",
+    "procedural"
+   ]
+  },
+  "clock_tower": {
+   "factory": "clockTower",
+   "tags": [
+    "prop",
+    "r1",
+    "procedural"
+   ]
+  },
+  "village_chapel": {
+   "factory": "villageChapel",
+   "tags": [
+    "prop",
+    "r1",
+    "procedural"
+   ]
   }
  },
  "audio": {

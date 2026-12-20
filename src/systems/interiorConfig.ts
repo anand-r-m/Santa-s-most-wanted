@@ -27,6 +27,8 @@ export interface WakeConfig {
   markHeight: number;
 }
 
+export interface EasyConfig { wakeMul: number; toys: number; patrolPoints: number }
+
 export interface TripTiming { hopSeconds: number; sinkSeconds: number; fadeSeconds: number; riseSeconds: number; hopHeight: number; sootCount: number; sootColor: string }
 export interface FlowTiming { dropSeconds: number; dropHeight: number; fadeSeconds: number; placeSeconds: number; climbSeconds: number }
 
@@ -50,6 +52,8 @@ export interface InteriorConfig {
   noise: NoiseConfig;
   wake: WakeConfig;
   kidWoke: { wanted: number };
+  /** Tutorial-easy houses (see interior.json). */
+  easy: EasyConfig;
   /** Talk your way out: the wake meter is reset to `successWake` / `okayWake`; `delaySeconds` = the beat between the kid sitting up and the dialogue; `pool` = the dialogues.json pool. */
   talk: { successWake: number; okayWake: number; delaySeconds: number; pool: string };
   cookies: { heal: number };
@@ -131,6 +135,7 @@ export function parseInterior(raw: Json, file = 'interior.json'): InteriorConfig
     },
     wake: { ...nums(wk, 'wake', ['hearing', 'farFactor', 'decayPerSecond', 'decayDelaySeconds', 'stirringAt', 'markHeight'] as const), amounts },
     kidWoke: nums(o.kidWoke, 'kidWoke', ['wanted'] as const),
+    easy: nums(o.easy, 'easy', ['wakeMul', 'toys', 'patrolPoints'] as const),
     talk: { ...nums(o.talk, 'talk', ['successWake', 'okayWake', 'delaySeconds'] as const), pool: v.str(v.obj(o.talk, 'talk').pool, 'talk.pool') },
     cookies: nums(o.cookies, 'cookies', ['heal'] as const),
     gift: { model: v.str(g.model, 'gift.model'), scale: v.num(g.scale, 'gift.scale', 0.01) },

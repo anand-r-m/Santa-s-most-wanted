@@ -35,6 +35,8 @@ export interface InteriorParams {
   levelId: string;
   levelName: string;
   room?: string;
+  /** Tutorial-easy house. */
+  easy?: boolean;
   nightProgress: () => number;
 }
 
@@ -84,10 +86,10 @@ export class InteriorScene implements Scene {
     this.ctx = ctx;
     const p = params as Partial<InteriorParams> | undefined;
     if (!p || typeof p.houseId !== 'string' || typeof p.levelId !== 'string') throw new Error('InteriorScene needs { houseId, levelId } params');
-    this.p = { houseId: p.houseId, levelId: p.levelId, levelName: p.levelName ?? p.levelId, room: p.room, nightProgress: p.nightProgress ?? (() => 0.5) };
+    this.p = { houseId: p.houseId, levelId: p.levelId, levelName: p.levelName ?? p.levelId, room: p.room, easy: p.easy, nightProgress: p.nightProgress ?? (() => 0.5) };
     const seed = `${p.levelId}:${p.houseId}`;
     const C = INTERIOR;
-    this.plan = planRoom(pickTemplate(ROOMS, p.room, seed, C.defaultRoom), seed);
+    this.plan = planRoom(pickTemplate(ROOMS, p.room, seed, C.defaultRoom), seed, p.easy ? C.easy : undefined);
     const t = this.plan.template;
     const preset = parseLighting(lightingJson).interior!;
     this.letter = pickLetter(seed, regionOfLevel(p.levelId));
@@ -118,7 +120,7 @@ export class InteriorScene implements Scene {
     this.flow = new InteriorFlow(ctx.bus, p.houseId, C.flow);
     this.pose = new SantaPose(this.flow, this.player, this.built.fire, this.spawn, C.flow.dropHeight, (x, z, y) => this.props.soot.emit(x, z, 12, 0, 0, y));
     const bed = this.built.bed;
-    this.stealth = new InteriorStealth(ctx, this.three, this.plan, C, { ...this.p, tiptoeSpeed: ctx.config.player.runSpeed * C.player.tiptoeFraction, bed: { x: bed.x, y: 0.5, z: bed.z, rotY: bed.rotY } }, seededRng(`${seed}:ai`));
+    this.stealth = new InteriorStealth(ctx, this.three, this.plan, C, { ...this.p, tiptoeSpeed: ctx.config.player.runSpeed * C.player.tiptoeFraction, bed: { x: bed.x, y: 0.5, z: bed.z, rotY: bed.rotY }, wakeMul: p.easy ? C.easy.wakeMul : 1 }, seededRng(`${seed}:ai`));
     this.props = new InteriorProps(this.three, this.built, this.plan, C, ctx.assets, this.spawn);
     this.wakeUi = new WakeMeterUi(ctx.ui, C.text.wake);
     this.pops = new WorldPops(ctx.ui);
@@ -128,7 +130,7 @@ export class InteriorScene implements Scene {
       houseId: p.houseId, letter: this.letter, gifts: pickerGifts(this.letter, seed), seed, bed: { x: bed.x, z: bed.z },
       onGift: (g) => this.placeGift(g),
     }, this.stealth, this.pops);
-    this.hint.show(ctx.inputMode.kind === 'touch' ? C.text.hintTouch : C.text.hintKeys, 5);
+    if (!ctx.tutorial.wants('tiptoe')) this.hint.show(ctx.inputMode.kind === 'touch' ? C.text.hintTouch : C.text.hintKeys, 5);
     const bus = ctx.bus;
     this.cleanups.push(
       bus.on('input:interact', () => this.interact()),
@@ -136,7 +138,7 @@ export class InteriorScene implements Scene {
       bus.on('player:health', (h) => (this.hp = h)),
       bus.on('interior:giftPlaced', () => {
         this.props.giftLanded();
-        this.hint.show(C.text.exitReady, 3);
+        if (!ctx.tutorial.active) this.hint.show(C.text.exitReady, 3);
       }),
       bus.on('interior:exit', ({ houseId }) => bus.emit('scene:pop', { result: { houseId } })),
     );

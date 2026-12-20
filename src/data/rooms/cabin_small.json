@@ -1,0 +1,443 @@
+{
+  "id": "cabin_small",
+  "name": "Cabin: one big room + the kid's corner",
+  "_note": "Tight on purpose. x \u2192 right-down, z \u2192 left-down; the camera sits at +x +z so column x=14 and row z=9 are the cut-away front walls. The kid's corner (x10-13, z1-3) has a single doorway at (10,4); the big room is the rest. Five hiding spots (tree, sofa, kitchen table, closet, wardrobe). Same format as cottage_medium.",
+  "floors": {
+    "wood": "#6A4F3A",
+    "carpet": "#2C5A5E"
+  },
+  "legend": {
+    "W": {
+      "floor": "wood",
+      "wall": true
+    },
+    "l": {
+      "floor": "wood"
+    },
+    "b": {
+      "floor": "carpet"
+    }
+  },
+  "tiles": [
+    "WWWWWWWWWWWWWWW",
+    "WllllllllWbbbbW",
+    "WllllllllWbbbbW",
+    "WllllllllWbbbbW",
+    "WlllllllllbWWWW",
+    "WlllllllllllllW",
+    "WlllllllllllllW",
+    "WlllllllllllllW",
+    "WlllllllllllllW",
+    "WWWWWWWWWWWWWWW"
+  ],
+  "windows": [
+    {
+      "wall": "z",
+      "at": 5.5
+    },
+    {
+      "wall": "z",
+      "at": 11.5
+    },
+    {
+      "wall": "x",
+      "at": 3.5
+    },
+    {
+      "wall": "x",
+      "at": 7.5
+    }
+  ],
+  "fireplace": {
+    "tile": [
+      2,
+      1
+    ],
+    "size": [
+      2,
+      1
+    ],
+    "model": "fireplace"
+  },
+  "spawn": [
+    3,
+    2
+  ],
+  "tree": {
+    "tile": [
+      7,
+      1
+    ],
+    "model": "hol_tree_decorated",
+    "scale": 0.55,
+    "drop": [
+      7,
+      2
+    ]
+  },
+  "bed": {
+    "tile": [
+      11,
+      1
+    ],
+    "size": [
+      1,
+      2
+    ],
+    "model": "fur_bed_single"
+  },
+  "kidSearch": [
+    11,
+    3
+  ],
+  "slots": [
+    {
+      "id": "sofa",
+      "tile": [
+        3,
+        6
+      ],
+      "size": [
+        2,
+        1
+      ],
+      "rotY": 180,
+      "opaque": true,
+      "hide": true,
+      "options": [
+        "fur_lounge_sofa"
+      ]
+    },
+    {
+      "id": "coffee_table",
+      "tile": [
+        3,
+        4
+      ],
+      "options": [
+        {
+          "model": "fur_table_coffee",
+          "top": 0.46
+        },
+        null
+      ]
+    },
+    {
+      "id": "armchair",
+      "tile": [
+        8,
+        6
+      ],
+      "rotY": 270,
+      "options": [
+        "fur_lounge_chair",
+        "fur_lounge_chair_relax",
+        null
+      ]
+    },
+    {
+      "id": "cookie_table",
+      "tile": [
+        7,
+        4
+      ],
+      "rotY": 180,
+      "cookies": true,
+      "options": [
+        {
+          "model": "fur_side_table",
+          "top": 0.76
+        },
+        {
+          "model": "fur_table_coffee",
+          "top": 0.46
+        }
+      ]
+    },
+    {
+      "id": "bookcase",
+      "tile": [
+        5,
+        1
+      ],
+      "opaque": true,
+      "options": [
+        "fur_bookcase_open",
+        "fur_bookcase_closed",
+        "fur_bookcase_closed_doors"
+      ]
+    },
+    {
+      "id": "lamp",
+      "tile": [
+        8,
+        1
+      ],
+      "light": true,
+      "options": [
+        "fur_lamp_round_floor"
+      ]
+    },
+    {
+      "id": "rug",
+      "tile": [
+        3,
+        3
+      ],
+      "size": [
+        3,
+        2
+      ],
+      "solid": false,
+      "options": [
+        "fur_rug_rectangle",
+        "fur_rug_round",
+        null
+      ]
+    },
+    {
+      "id": "plant",
+      "tile": [
+        1,
+        4
+      ],
+      "options": [
+        "fur_potted_plant",
+        null
+      ]
+    },
+    {
+      "id": "nightstand",
+      "tile": [
+        12,
+        1
+      ],
+      "letter": true,
+      "light": true,
+      "options": [
+        {
+          "model": "fur_cabinet_bed",
+          "top": 0.5
+        }
+      ]
+    },
+    {
+      "id": "wardrobe",
+      "tile": [
+        13,
+        1
+      ],
+      "opaque": true,
+      "hide": true,
+      "options": [
+        "fur_bookcase_closed_doors"
+      ]
+    },
+    {
+      "id": "toy_box",
+      "tile": [
+        13,
+        3
+      ],
+      "rotY": 270,
+      "options": [
+        "fur_cardboard_box_closed",
+        "fur_bookcase_closed",
+        null
+      ]
+    },
+    {
+      "id": "kid_rug",
+      "tile": [
+        10,
+        2
+      ],
+      "size": [
+        1,
+        2
+      ],
+      "solid": false,
+      "options": [
+        "fur_rug_round",
+        null
+      ]
+    },
+    {
+      "id": "fridge",
+      "tile": [
+        1,
+        5
+      ],
+      "rotY": 90,
+      "options": [
+        "fur_kitchen_fridge_large",
+        "fur_kitchen_fridge"
+      ]
+    },
+    {
+      "id": "counter",
+      "tile": [
+        1,
+        6
+      ],
+      "rotY": 90,
+      "options": [
+        "fur_kitchen_cabinet"
+      ]
+    },
+    {
+      "id": "stove",
+      "tile": [
+        1,
+        7
+      ],
+      "rotY": 90,
+      "options": [
+        "fur_kitchen_stove"
+      ]
+    },
+    {
+      "id": "sink",
+      "tile": [
+        1,
+        8
+      ],
+      "rotY": 90,
+      "options": [
+        "fur_kitchen_sink",
+        "fur_kitchen_cabinet"
+      ]
+    },
+    {
+      "id": "kitchen_table",
+      "tile": [
+        6,
+        7
+      ],
+      "size": [
+        2,
+        1
+      ],
+      "opaque": true,
+      "hide": true,
+      "options": [
+        "fur_table_cloth"
+      ]
+    },
+    {
+      "id": "closet",
+      "tile": [
+        13,
+        6
+      ],
+      "rotY": 270,
+      "opaque": true,
+      "hide": true,
+      "options": [
+        "fur_bookcase_closed_doors"
+      ]
+    },
+    {
+      "id": "coat_rack",
+      "tile": [
+        13,
+        8
+      ],
+      "options": [
+        "fur_coat_rack",
+        null
+      ]
+    }
+  ],
+  "toys": {
+    "spots": [
+      [
+        2,
+        3
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        6,
+        5
+      ],
+      [
+        10,
+        6
+      ],
+      [
+        11,
+        8
+      ],
+      [
+        9,
+        8
+      ],
+      [
+        12,
+        5
+      ],
+      [
+        12,
+        2
+      ],
+      [
+        4,
+        8
+      ]
+    ],
+    "always": [
+      [
+        10,
+        4
+      ],
+      [
+        12,
+        3
+      ]
+    ],
+    "count": [
+      2,
+      3
+    ],
+    "models": [
+      "toy_train",
+      "toy_duck",
+      "toy_blocks"
+    ]
+  },
+  "patrols": [
+    [
+      [
+        12,
+        7
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        10,
+        6
+      ]
+    ]
+  ]
+}
