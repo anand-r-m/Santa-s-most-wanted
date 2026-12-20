@@ -49,10 +49,10 @@
     },
     "santa": {
       "color": "#FFEBD0",
-      "intensity": 1,
-      "distance": 4,
+      "intensity": 1.2,
+      "distance": 6,
       "decay": 1.5,
-      "height": 1.8,
+      "height": 3.4,
       "flicker": 0
     }
   },
