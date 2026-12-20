@@ -49,7 +49,7 @@ async function boot(): Promise<void> {
   view.renderer.shadowMap.enabled = !mobile;
   view.renderer.shadowMap.type = THREE.PCFShadowMap;
   const r = config.render;
-  const post = new Post(view, mobile ? r.pixelScaleMobile : r.pixelScaleDesktop, r.bloom);
+  const post = new Post(view, r.bloom);
   const ui = new UIRoot(document.getElementById('ui')!);
   const debug = params.has('debug') ? new DebugOverlay(document.body) : null;
   const loader = new GLTFLoader();
@@ -69,9 +69,7 @@ async function boot(): Promise<void> {
     save.settings = settings;
     writeSave(save);
     audio.applySettings(settings);
-    post.setPixelFilter(settings.pixelFilter);
   });
-  post.setPixelFilter(settings.pixelFilter);
 
 
   const loading = document.createElement('div');

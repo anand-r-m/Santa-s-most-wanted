@@ -6,6 +6,9 @@ export interface PanelOpts {
   vfx: number;
   fallbacks: string[];
   warnings: string[];
+  /** number of raw base models hidden behind the 'Base models' toggle */
+  baseCount: number;
+  onBase(on: boolean): void;
   onLabels(on: boolean): void;
   onFog(on: boolean): void;
 }
@@ -35,7 +38,7 @@ export class GalleryPanel {
     };
     toggle('Labels', true, o.onLabels);
     toggle('Fog', true, o.onFog);
-    toggle('Pixel', ctx.settings().pixelFilter, (on) => ctx.bus.emit('settings:changed', { pixelFilter: on }));
+    if (o.baseCount) toggle(`Base models (${o.baseCount})`, false, o.onBase);
     panel.append(toggles);
 
     if (o.fallbacks.length) {

@@ -41,7 +41,7 @@ Perf: DPR ≤ 2, InstancedMesh for repeated props, ≤ 1 shadow-casting light (o
 src/
   main.ts            boot: load + validate data, SceneManager, route by URL flags
   core/              loop, time, events (typed bus), input/, audio, save, settings, assets/ (registry + loader)
-  render/            renderer, cameraRig, lighting presets, post (bloom), pixelFilter, particles/
+  render/            renderer, cameraRig, lighting presets, post (bloom), particles/
   render/procedural/ low-poly factory functions for props/accessories not in any pack
   world/             grid, levelLoader, levelBuilder, collision, pathfinding, detection
   entities/          player, enemies (one file per type), npcs, pickups
@@ -65,5 +65,5 @@ Key rules:
 
 ## Assets pipeline
 `scripts/fetch-kenney.sh <slug>` downloads into `third_party/raw/<slug>/` (gitignored). `scripts/extract-pack.sh` extracts
-model, texture, audio and license files only. `scripts/optimize-models.sh` runs gltf-transform on the used GLBs and copies them to
+model, texture, audio and license files only. `tools/recolor-atlas.mjs` writes one recoloured copy of the character atlas per role (`tools/recolor-roles.json`). `scripts/optimize-models.sh` runs gltf-transform on the used GLBs and copies them to
 `public/assets/`. Keep `public/assets` < 40 MB. **`docs/ASSETS_INVENTORY.md` lists every shipped file with size, materials, clips and bones.** Use it instead of opening assets. Every pack is recorded in `docs/CREDITS.md`; missing items go in `docs/ASSETS_TODO.md`.

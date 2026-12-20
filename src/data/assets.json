@@ -1,8 +1,8 @@
 {
  "models": {
   "santa": {
-   "src": "models/characters/character_male_c.glb",
-   "scale": 2.0,
+   "src": "models/characters/roles/role_santa.glb",
+   "scale": 2.3,
    "tags": [
     "character",
     "player"
@@ -25,17 +25,17 @@
       0.3,
       0
      ],
-     "scale": 0.5
+     "scale": 0.652
     },
     {
      "factory": "acc_beard",
      "bone": "head",
      "pos": [
       0,
-      0.1,
-      0.14
+      0.12,
+      0.17
      ],
-     "scale": 0.5
+     "scale": 0.696
     },
     {
      "factory": "acc_belly",
@@ -43,19 +43,19 @@
      "pos": [
       0,
       0.12,
-      0.06
+      0.08
      ],
-     "scale": 0.5
+     "scale": 0.565
     },
     {
      "factory": "acc_sack",
      "bone": "torso",
      "pos": [
       0,
-      0.08,
-      -0.2
+      0.05,
+      -0.3
      ],
-     "scale": 0.5
+     "scale": 1.043
     },
     {
      "factory": "acc_candy_cane",
@@ -65,7 +65,7 @@
       -0.25,
       0.05
      ],
-     "scale": 0.5
+     "scale": 0.696
     }
    ],
    "fallback": {
@@ -76,13 +76,10 @@
      1.4,
      0.5
     ]
-   },
-   "tints": {
-    "*": "#F2B4A8"
    }
   },
   "tax_agent": {
-   "src": "models/characters/character_male_e.glb",
+   "src": "models/characters/roles/role_tax_agent.glb",
    "scale": 2.0,
    "tags": [
     "character",
@@ -105,9 +102,9 @@
      "pos": [
       0,
       0.16,
-      0.15
+      0.17
      ],
-     "scale": 0.5
+     "scale": 0.85
     },
     {
      "factory": "acc_clipboard",
@@ -115,9 +112,9 @@
      "pos": [
       0,
       -0.2,
-      0.08
+      0.12
      ],
-     "scale": 0.5
+     "scale": 1.1
     },
     {
      "factory": "acc_lanyard",
@@ -127,7 +124,7 @@
       0.3,
       0.12
      ],
-     "scale": 0.5
+     "scale": 0.75
     }
    ],
    "fallback": {
@@ -138,13 +135,10 @@
      1.4,
      0.5
     ]
-   },
-   "tints": {
-    "*": "#B9C0CC"
    }
   },
   "youtuber_kid": {
-   "src": "models/characters/character_female_b.glb",
+   "src": "models/characters/roles/role_youtuber_kid.glb",
    "scale": 1.6,
    "tags": [
     "character",
@@ -167,19 +161,19 @@
      "pos": [
       0,
       -0.22,
-      0.06
+      0.1
      ],
-     "scale": 0.5
+     "scale": 1.375
     },
     {
      "factory": "acc_ring_light",
      "bone": "head",
      "pos": [
       0,
-      0.6,
+      0.75,
       0
      ],
-     "scale": 0.5
+     "scale": 1.75
     }
    ],
    "fallback": {
@@ -193,7 +187,7 @@
    }
   },
   "camera_dad": {
-   "src": "models/characters/character_male_g.glb",
+   "src": "models/characters/roles/role_camera_dad.glb",
    "scale": 2.0,
    "tags": [
     "character",
@@ -218,7 +212,7 @@
       0.15,
       0
      ],
-     "scale": 0.5,
+     "scale": 0.65,
      "params": {
       "color": "duskBlue"
      }
@@ -226,11 +220,11 @@
     {
      "factory": "acc_tripod_cam",
      "pos": [
-      0.55,
+      0.8,
       0,
       0.2
      ],
-     "scale": 0.5
+     "scale": 0.95
     }
    ],
    "fallback": {
@@ -244,7 +238,7 @@
    }
   },
   "aunty": {
-   "src": "models/characters/character_female_d.glb",
+   "src": "models/characters/roles/role_aunty.glb",
    "scale": 2.0,
    "tags": [
     "character",
@@ -269,7 +263,7 @@
       0.15,
       0
      ],
-     "scale": 0.5
+     "scale": 0.65
     },
     {
      "factory": "acc_hair_bun",
@@ -279,7 +273,7 @@
       0.25,
       -0.12
      ],
-     "scale": 0.5
+     "scale": 0.75
     },
     {
      "factory": "acc_round_glasses",
@@ -289,7 +283,7 @@
       0.15,
       0.15
      ],
-     "scale": 0.5
+     "scale": 0.75
     },
     {
      "factory": "acc_tiffin",
@@ -297,9 +291,9 @@
      "pos": [
       0,
       -0.15,
-      0.05
+      0.1
      ],
-     "scale": 0.5
+     "scale": 1.15
     },
     {
      "factory": "acc_shawl",
@@ -309,7 +303,7 @@
       0.32,
       0
      ],
-     "scale": 0.5
+     "scale": 0.95
     }
    ],
    "fallback": {
@@ -323,8 +317,8 @@
    }
   },
   "elite_agent": {
-   "src": "models/characters/character_soldier.glb",
-   "scale": 2.0,
+   "src": "models/characters/roles/role_elite_agent.glb",
+   "scale": 2.2,
    "tags": [
     "character",
     "enemy",
@@ -348,7 +342,7 @@
       0.3,
       0
      ],
-     "scale": 0.5
+     "scale": 0.682
     },
     {
      "factory": "acc_helmet",
@@ -358,7 +352,7 @@
       0.22,
       0
      ],
-     "scale": 0.5
+     "scale": 0.591
     },
     {
      "factory": "acc_net_launcher",
@@ -366,9 +360,9 @@
      "pos": [
       0,
       -0.2,
-      0.1
+      0.15
      ],
-     "scale": 0.5
+     "scale": 1.0
     }
    ],
    "fallback": {
@@ -382,8 +376,8 @@
    }
   },
   "kid_sleeping": {
-   "src": "models/characters/character_female_f.glb",
-   "scale": 1.5,
+   "src": "models/characters/roles/role_kid_sleeping.glb",
+   "scale": 1.6,
    "tags": [
     "character",
     "npc",
@@ -407,7 +401,7 @@
       0.28,
       0
      ],
-     "scale": 0.5
+     "scale": 1.0
     },
     {
      "factory": "acc_teddy",
@@ -415,9 +409,9 @@
      "pos": [
       0,
       -0.25,
-      0.08
+      0.12
      ],
-     "scale": 0.5
+     "scale": 1.437
     }
    ],
    "fallback": {
@@ -431,7 +425,7 @@
    }
   },
   "parent": {
-   "src": "models/characters/character_female_a.glb",
+   "src": "models/characters/roles/role_parent.glb",
    "scale": 2.0,
    "tags": [
     "character",
@@ -456,7 +450,7 @@
       0.3,
       0
      ],
-     "scale": 0.5
+     "scale": 0.8
     },
     {
      "factory": "acc_flashlight",
@@ -466,7 +460,7 @@
       -0.22,
       0.08
      ],
-     "scale": 0.5
+     "scale": 1.0
     },
     {
      "factory": "acc_bathrobe",
@@ -476,9 +470,9 @@
       0.15,
       0
      ],
-     "scale": 0.5,
+     "scale": 0.65,
      "params": {
-      "color": "pine"
+      "color": "peppermint"
      }
     }
    ],
@@ -493,7 +487,7 @@
    }
   },
   "grandpa": {
-   "src": "models/characters/character_male_a.glb",
+   "src": "models/characters/roles/role_grandpa.glb",
    "scale": 2.0,
    "tags": [
     "character",
@@ -519,7 +513,7 @@
       0.15,
       0
      ],
-     "scale": 0.5
+     "scale": 0.65
     },
     {
      "factory": "acc_round_glasses",
@@ -529,7 +523,7 @@
       0.15,
       0.15
      ],
-     "scale": 0.5,
+     "scale": 0.75,
      "params": {
       "color": "gastGrey"
      }
@@ -542,7 +536,7 @@
       0,
       0.05
      ],
-     "scale": 0.5
+     "scale": 0.8
     }
    ],
    "fallback": {
@@ -556,8 +550,8 @@
    }
   },
   "elf": {
-   "src": "models/characters/character_male_b.glb",
-   "scale": 1.3,
+   "src": "models/characters/roles/role_elf.glb",
+   "scale": 1.4,
    "tags": [
     "character",
     "npc",
@@ -581,7 +575,7 @@
       0.28,
       0
      ],
-     "scale": 0.5
+     "scale": 1.429
     }
    ],
    "fallback": {

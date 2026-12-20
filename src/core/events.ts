@@ -6,7 +6,6 @@ export type SceneId =
 export interface SettingsPatch {
   musicVolume?: number;
   sfxVolume?: number;
-  pixelFilter?: boolean;
   outline?: boolean;
 }
 

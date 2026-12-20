@@ -74,9 +74,8 @@ export class ExteriorScene implements Scene {
           const i = ctx.view.renderer.info;
           return `${i.render.calls} calls · ${(i.render.triangles / 1000).toFixed(1)}k tris · inst ${this.built.stats.instancedMeshes}/${this.built.stats.instances} · obj ${this.built.stats.objects}`;
         }),
-        d.info('focus', () => `${this.rig.focus.x.toFixed(1)}, ${this.rig.focus.z.toFixed(1)} · pixel ${ctx.settings().pixelFilter ? 'on' : 'off'} (P) · grid (G)`),
+        d.info('focus', () => `${this.rig.focus.x.toFixed(1)}, ${this.rig.focus.z.toFixed(1)} · grid (G)`),
         d.button('grid', () => this.toggleGrid()),
-        d.button('pixel', () => this.togglePixel()),
         d.button('bloom', () => (ctx.post.bloomEnabled = !ctx.post.bloomEnabled)),
         d.button('gallery', () => (location.search = '?gallery=1&debug=1')),
       );
@@ -94,13 +93,8 @@ export class ExteriorScene implements Scene {
     }
   }
 
-  private togglePixel(): void {
-    this.ctx.bus.emit('settings:changed', { pixelFilter: !this.ctx.settings().pixelFilter });
-  }
-
   update(dt: number, t: number): void {
     const { input, config } = this.ctx;
-    if (input.pressed('debugPixel')) this.togglePixel();
     if (input.pressed('debugGrid') && this.ctx.debug) this.toggleGrid();
     // M1 debug fly-around: move the focus in screen space. Replaced by the player in M2.
     const a = input.axis();

@@ -35,7 +35,7 @@ Outline colour `#0A0E20`. Red tone triad: lit `#E8574F` / base `#D6342E` / shade
 - **Lantern cyan `#3FD0D4` is decor only**, never a cone or zone.
 - **Fire-orange hatch** (`#FF7A2F` 45° stripes, alternating with 35% alpha) = boss attack zone.
 - Mottos: "If it can see you, it's cyan. If it's cozy, it's amber. If it's the law, it's yellow."
-- Allowed FX only: fog, bloom, snow / sparkle / smoke / coal dust, outline, pixelation.
+- Allowed FX only: fog, bloom, snow / sparkle / smoke / coal dust, outline.
 
 ## 2. Typography (`@fontsource`)
 | Role | Font | Use | Sizes |
@@ -57,9 +57,11 @@ Section labels: Nunito 900, 13–15 px, letter-spacing 2 px, uppercase, `#8FA8D8
 - Bloom only on emissive. At most 6 real point lights on mobile.
 
 ## 4. Render filters
-- A Clean / **B Outline (recommended default)** / C Outline + pixel (settings toggle).
+- A Clean / **B Outline (recommended default)**. The pixel-filter variant (C) was dropped in A2: no pixel filter, no toggle.
 - Outline: inverted hull or Sobel-on-depth, colour `#0A0E20`, 2 px at 1080p (scales with DPR).
-- Pixel: render target at **1/3 of canvas (desktop), 1/2.5 (mobile)**, NearestFilter, upscale. Snow particles at least 2 render px. **The DOM UI is never pixelated.**
+
+### Role readability (A2)
+Each role must be identifiable at gameplay zoom from **colour + silhouette + one big prop**. Colours live in `tools/recolor-roles.json` (palette names), props/scales in `assets.json`. Scales vs base 2.0: Santa 1.15×, Elite 1.1×, kids 0.8×, Elf 0.7×.
 
 ## 5. World-building rules
 - Snow caps: thick rounded slabs overhanging roof edges 0.2 m, with 2–3 chunky drips. Snow mounds against walls and fences (~80 tris per roof).

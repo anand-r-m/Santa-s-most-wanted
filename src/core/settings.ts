@@ -4,7 +4,6 @@ import type { SettingsPatch } from './events';
 export interface Settings {
   musicVolume: number;
   sfxVolume: number;
-  pixelFilter: boolean;
   outline: boolean;
 }
 
@@ -19,8 +18,6 @@ export interface CameraConfig {
 
 export interface RenderConfig {
   maxDpr: number;
-  pixelScaleDesktop: number;
-  pixelScaleMobile: number;
   shadowMapSize: number;
   bloom: { strength: number; radius: number; threshold: number };
   snowCount: number;
@@ -46,7 +43,6 @@ export function parseSettings(raw: Json, file = 'settings.json'): GameConfig {
     defaults: {
       musicVolume: v.num(d.musicVolume, 'defaults.musicVolume', 0, 1),
       sfxVolume: v.num(d.sfxVolume, 'defaults.sfxVolume', 0, 1),
-      pixelFilter: v.bool(d.pixelFilter, 'defaults.pixelFilter'),
       outline: v.bool(d.outline, 'defaults.outline'),
     },
     camera: {
@@ -59,8 +55,6 @@ export function parseSettings(raw: Json, file = 'settings.json'): GameConfig {
     },
     render: {
       maxDpr: v.num(r.maxDpr, 'render.maxDpr', 0.5, 4),
-      pixelScaleDesktop: v.num(r.pixelScaleDesktop, 'render.pixelScaleDesktop', 1, 8),
-      pixelScaleMobile: v.num(r.pixelScaleMobile, 'render.pixelScaleMobile', 1, 8),
       shadowMapSize: v.num(r.shadowMapSize, 'render.shadowMapSize', 256, 8192),
       bloom: {
         strength: v.num(b.strength, 'render.bloom.strength', 0),
@@ -80,7 +74,6 @@ export function applySettingsPatch(s: Settings, p: SettingsPatch): Settings {
   return {
     musicVolume: p.musicVolume !== undefined ? clamp(p.musicVolume) : s.musicVolume,
     sfxVolume: p.sfxVolume !== undefined ? clamp(p.sfxVolume) : s.sfxVolume,
-    pixelFilter: p.pixelFilter ?? s.pixelFilter,
     outline: p.outline ?? s.outline,
   };
 }

@@ -6,7 +6,7 @@
 export type Action =
   | 'attack' | 'dash' | 'ability1' | 'ability2' | 'ability3' | 'interact' | 'pause'
   | 'up' | 'down' | 'left' | 'right'
-  | 'debugPixel' | 'debugGrid';
+  | 'debugGrid';
 
 export const KEY_BINDINGS: Record<string, Action> = {
   KeyW: 'up', ArrowUp: 'up',
@@ -18,7 +18,6 @@ export const KEY_BINDINGS: Record<string, Action> = {
   Digit1: 'ability1', Digit2: 'ability2', Digit3: 'ability3',
   KeyE: 'interact',
   Escape: 'pause',
-  KeyP: 'debugPixel',
   KeyG: 'debugGrid',
 };
 

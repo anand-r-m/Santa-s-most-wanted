@@ -1,0 +1,15 @@
+{
+  "_doc": "role -> source Kenney character GLB + STYLE.md palette names (see src/render/procedural/palette.ts). Slots: top = torso+sleeves, bottom = legs/skirt, boots, trim = collar/neckline, hair = back/sides of head, hat = top of head. skin optional (default: Kenney skin).",
+  "roles": {
+    "santa":        { "src": "male_c",   "top": "santaRed",   "bottom": "santaRed",   "boots": "ink",      "trim": "beard",    "hair": "beard",    "hat": "santaRed" },
+    "tax_agent":    { "src": "male_e",   "top": "gastGrey",   "bottom": "gastGreyShade", "boots": "ink",   "trim": "paper",    "hair": "cocoa",    "hat": "cocoa" },
+    "elite_agent":  { "src": "soldier",  "top": "ink",        "bottom": "ink",        "boots": "gastDark", "trim": "ink",      "hair": "ink",      "hat": "gastDark" },
+    "youtuber_kid": { "src": "female_b", "top": "neonPink",   "bottom": "neonViolet", "boots": "neonViolet", "trim": "paper",  "hair": "wood",     "hat": "wood" },
+    "camera_dad":   { "src": "male_g",   "top": "duskBlue",   "bottom": "deepBlue",   "boots": "wood",     "trim": "moonBlue", "hair": "woodDark", "hat": "woodDark" },
+    "aunty":        { "src": "female_d", "top": "magenta",    "bottom": "magenta",    "boots": "goldShade", "trim": "kasavu",  "hair": "ink",      "hat": "ink", "skin": "skinKerala" },
+    "kid_sleeping": { "src": "female_f", "top": "holly",      "bottom": "pineMid",    "boots": "paper",    "trim": "paper",    "hair": "gold",     "hat": "paper" },
+    "parent":       { "src": "female_a", "top": "peppermint", "bottom": "magentaShade", "boots": "paper",  "trim": "paper",    "hair": "woodDark", "hat": "woodDark" },
+    "grandpa":      { "src": "male_a",   "top": "paper",      "bottom": "kasavu",     "boots": "woodDark", "trim": "paper",    "hair": "beard",    "hat": "beard", "skin": "skinKerala" },
+    "elf":          { "src": "male_b",   "top": "holly",      "bottom": "deepRed",    "boots": "deepRed",  "trim": "santaRed", "hair": "goldShade", "hat": "holly" }
+  }
+}

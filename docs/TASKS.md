@@ -11,8 +11,10 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - [x] **M0 Scaffold**: Vite/TS/Three, folders, ESLint, Vitest, scripts, deploy workflow, debug overlay shell. Done when: a blank scene is live on GitHub Pages.
 - [x] **A1 Assets**: downloads, optimization, assets.json, CREDITS.md, ASSETS_TODO.md, procedural props, characters, gallery. Done when: `?gallery=1` shows everything live.
 
+- [x] **A2 Character readability + gallery cleanup**: pixel filter removed, gallery shows the 10 roles first (one row, one label each, base models collapsed), per-role recoloured atlas + scale + big accessories. Done when: the owner can name every role in `?gallery=1` without reading labels.
+
 ## DAY 1 — playable core
-- [x] **M1 World + rendering**: grid level loader, iso ortho camera, R1 night lighting, fog, snow, bloom on windows, pixel filter toggle. Done when: the R1 layout renders from JSON at 60 fps.
+- [x] **M1 World + rendering**: grid level loader, iso ortho camera, R1 night lighting, fog, snow, bloom on windows. Done when: the R1 layout renders from JSON at 60 fps.
 - [ ] **M2 Player + input**: movement with collision, dash, camera follow, keyboard + virtual joystick + buttons, portrait warning. Done when: playable on desktop and phone.
 - [ ] **M3 Delivery loop (exterior)**: target houses, chimney prompt, gifts remaining, dawn timer, DOM HUD per board 19. Done when: delivering every marked house ends the region.
 - [ ] **M4 Enemies + detection**: FSM (patrol → suspicious → chase → search → return), A*, ground vision cones, Wanted meter with spawns per level, arrest screen with charges from JSON. Done when: a tax agent can spot, chase and arrest Santa.
@@ -34,18 +36,20 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - [ ] **M16 Mobile QA + perf + final deploy + a 60-second demo checklist**. Done when: 30+ fps on a mid-range phone, the deploy is green and `docs/DEMO.md` exists.
 
 ## Decisions / simplifications
-- Outline pass (STYLE recommends it as default) postponed to M14; bloom + pixel ship now.
+- Outline pass (STYLE recommends it as default) postponed to M14; bloom ships now (pixel filter removed in A2).
 - Fog near/far are metres behind the camera focus point (ortho camera); tune in data/lighting.json.
 - R1 houses use City Kit suburban houses + procedural window glow panes; cabin-kit cottages are an M9/M14 upgrade.
 - Bloom: UnrealBloomPass with a high luminance threshold instead of selective-layer bloom (cheaper; only emissives exceed it).
 - Validation: hand-written type guards, no schema library (no new deps).
 - Kenney models are ~0.5 m per unit: assets.json scales them ×2 (×2.6 for city buildings). Change per entry in `scale`.
 - Kenney characters/holiday/city share one `colormap` atlas: `tints` multiply the whole model. Characters get their look from accessories (render/procedural/acc_*.ts) instead. Per-part palette remap is an M14 option.
+- A2: role characters use `tools/recolor-atlas.mjs` (config `tools/recolor-roles.json`, colours = palette.ts names) → `public/assets/models/characters/roles/role_<id>.glb`, each with its own atlas. Role `tints` removed (they multiplied the whole model). Re-run the script after editing the JSON. Accessory size = `attach.scale`; tune against ?gallery=1.
 - Accessory placement (`attach` pos/scale on bones head/torso/arm-left/arm-right) is a first guess. Tune it in assets.json against ?gallery=1.
 - No CC0 Kerala/city-rooftop/boss music, and no Kerala architecture pack: see docs/ASSETS_TODO.md. Kerala buildings use procedural props.
 
 ## Session log
-- 2026-12-20: M1: grid + level loader (regions/r1_village.json, 40×30), instanced builder, iso camera (40°, from board 08), R1 lighting/fog/snow, bloom, pixel filter (P), grid overlay (G), debug fly (WASD). Next: M2 player.
+- 2026-12-20: A2: pixel filter removed everywhere (code, settings, docs). Gallery: 10 roles in one screen-horizontal row, base models collapsed behind a panel toggle. 10 per-role atlases, per-role scales (santa 1.15×, elite 1.1×, kids 0.8×, elf 0.7×), accessories enlarged 1.3–2.8×.
+- 2026-12-20: M1: grid + level loader (regions/r1_village.json, 40×30), instanced builder, iso camera (40°, from board 08), R1 lighting/fog/snow, bloom, grid overlay (G), debug fly (WASD). Next: M2 player.
 - 2026-12-20: A1: 13 Kenney packs + 8 OGA CC0 tracks (18 MB), 343 model ids (10 cast roles with accessories, 74 procedural), gallery at ?gallery=1. Inventory in docs/ASSETS_INVENTORY.md.
 - 2026-12-20: M0 scaffold: Vite/TS/Three, typed bus, input, save/settings, asset registry with fallbacks, debug overlay, Pages workflow.
 - 2026-12-20: S1 docs written; STYLE.md extracted from A1–A4.

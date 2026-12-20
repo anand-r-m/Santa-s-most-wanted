@@ -3,7 +3,7 @@ import { loadSave, writeSave, SAVE_KEY, type StorageLike } from './save';
 import { applySettingsPatch, parseSettings, type Settings } from './settings';
 import settingsJson from '../data/settings.json';
 
-const defaults: Settings = { musicVolume: 0.5, sfxVolume: 0.5, pixelFilter: false, outline: true };
+const defaults: Settings = { musicVolume: 0.5, sfxVolume: 0.5, outline: true };
 
 function mem(): StorageLike & { m: Map<string, string> } {
   const m = new Map<string, string>();
@@ -15,11 +15,11 @@ describe('save', () => {
     const s = mem();
     const d = loadSave(defaults, s);
     d.upgrades.push('cardio');
-    d.settings.pixelFilter = true;
+    d.settings.musicVolume = 0.2;
     writeSave(d, s);
     const back = loadSave(defaults, s);
     expect(back.upgrades).toEqual(['cardio']);
-    expect(back.settings.pixelFilter).toBe(true);
+    expect(back.settings.musicVolume).toBe(0.2);
   });
 
   it('falls back on corrupt data', () => {

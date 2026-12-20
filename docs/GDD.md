@@ -36,7 +36,7 @@ while the world hunts him.
 
 ## 5. Progression and screens
 - An upgrade draft between regions (cards in `data/upgrades.json`). Unlocked regions and upgrades persist in localStorage.
-- Screens: title, intro "breaking news" (3–4 frames), world map, pause/settings (volume, pixel filter), arrest, dawn summary, upgrade draft, ending, credits.
+- Screens: title, intro "breaking news" (3–4 frames), world map, pause/settings (volume), arrest, dawn summary, upgrade draft, ending, credits.
 
 ## 6. Controls
 - Keyboard: WASD/arrows move, J/Space attack, Shift dash, 1/2/3 abilities, E interact, Esc pause.

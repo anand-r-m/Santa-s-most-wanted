@@ -2,7 +2,7 @@ import * as THREE from 'three';
 
 /**
  * Falling snow: one Points cloud in a box around the camera focus; flakes wrap around so the
- * count stays constant. Size in screen pixels (≥ 2 render px, survives the pixel filter).
+ * count stays constant. Size in screen pixels.
  */
 export class Snow {
   readonly points: THREE.Points;
