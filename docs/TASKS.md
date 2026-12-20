@@ -36,6 +36,8 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - [ ] **M16 Mobile QA + perf + final deploy + a 60-second demo checklist**. Done when: 30+ fps on a mid-range phone, the deploy is green and `docs/DEMO.md` exists.
 
 ## Decisions / simplifications
+- Fullscreen element = the whole page (`<html>`), not `#game`, so the DOM overlays stay visible. Android uses `pointerup` (touch activation) not `pointerdown`.
+- Base Santa model already has a red cap with a dark visor and a small moustache: our hat sits on its crown, the beard starts below the mouth.
 - M2: camera bounds clamp is a fixed focus margin (`camera.boundsMargin` in player.json), not exact frustum maths: an iso camera on a rectangular map always shows some void at corners. Minimal pause card now; the real pause/settings menu is M13.
 - Outline pass (STYLE recommends it as default) postponed to M14; bloom ships now (pixel filter removed in A2).
 - Fog near/far are metres behind the camera focus point (ortho camera); tune in data/lighting.json.
@@ -49,6 +51,7 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - No CC0 Kerala/city-rooftop/boss music, and no Kerala architecture pack: see docs/ASSETS_TODO.md. Kerala buildings use procedural props.
 
 ## Session log
+- 2026-12-20: M2b: fullscreen per platform (Android auto on first tap + landscape lock + pause/resume on exit; desktop button + F; iPhone none + one-time Add-to-Home-Screen tip; PWA manifest `display: fullscreen`, icons from `tools/make-icons.mjs`, relative URLs for the Pages subfolder). Santa redo: floppy hat on the crown + fur band, bigger beard, smaller low sack (neck at shoulder height), smaller belly/belt, `girth` 1.15 (new optional assets.json field: x/z multiplier). Accessories are now in bone-local model units (attach.scale 1); measured with `tools/inspect-bones.mjs`.
 - 2026-12-20: M2: Santa on the grid (AABB-vs-tile collision with sub-stepping, accel/decel, dash with i-frames + puff VFX), idle/walk/run weight blend, look-ahead camera clamped to level bounds with `boundsMargin`, floating joystick + thumb-arc buttons + pause (board 19), key hint bar, rotate-phone overlay + minimal pause card. Tunables: `src/data/player.json`; texts: `src/data/ui.json`. Attack/abilities/interact only emit `input:*` events. Debug: `free cam` button toggles the old fly camera.
 - 2026-12-20: A2c: role fixes (kid handheld ring light, no cones; yellow vest + short hip net launcher; grandpa cardigan/striped pyjamas/moustache; elf hat 50%; dad tripod chest-high; Santa attach offsets recomputed from bone bboxes: head y 0..0.33, torso back z -0.13, hands at bone-local (±0.26,0,0.08) rotated ∓45° to stay upright). Gallery: roles-only by default, props on demand, Prev/Next + role chips, orbit cam default (Game cam toggle), pan ×3.
 - 2026-12-20: A2b: gallery uses the real CameraRig (WASD pans, 'Orbit cam' toggle), Santa centred first, roles 3 m apart, labels follow each head bone, props sections laid out below in screen space. Ground = #B9C8E8 (was near-white → overexposed). New `render.glowMax` (settings.json) caps procedural emissives in gallery and game; ring light 0.8.

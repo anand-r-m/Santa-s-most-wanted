@@ -45,6 +45,7 @@ function parseModel(v: V, id: string, raw: Json): ModelDef {
     factory,
     params: v.obj(o.params ?? {}, `${p}.params`),
     scale: v.optNum(o.scale, `${p}.scale`, 1, 0),
+    girth: v.optNum(o.girth, `${p}.girth`, 1, 0.1),
     rotY: v.optNum(o.rotY, `${p}.rotY`, 0),
     yOffset: v.optNum(o.yOffset, `${p}.yOffset`, 0),
     tints,

@@ -21,6 +21,7 @@ import { Pause } from './core/pause';
 import { parsePlayer } from './entities/playerConfig';
 import { parseUiText } from './ui/uiText';
 import { mountSystemOverlays } from './ui/systemOverlays';
+import { mountFullscreen } from './ui/fullscreen';
 import { applySettingsPatch, isMobile, parseSettings, type GameConfig } from './core/settings';
 import { loadSave, writeSave } from './core/save';
 import { parseAssets } from './core/assets/parse';
@@ -59,6 +60,7 @@ async function boot(): Promise<void> {
   const inputMode = new InputMode(mobile ? 'touch' : 'keyboard');
   inputMode.attach();
   mountSystemOverlays(pause, inputMode, input, config.text);
+  const fullscreen = mountFullscreen(pause, input, config.text);
   view.renderer.shadowMap.enabled = !mobile;
   view.renderer.shadowMap.type = THREE.PCFShadowMap;
   const r = config.render;
@@ -98,6 +100,7 @@ async function boot(): Promise<void> {
   loading.remove();
 
   const loop = new Loop((dt, elapsed) => {
+    if (input.pressed('fullscreen')) fullscreen.toggle();
     if (input.pressed('pause') && !pause.has('orientation')) pause.toggle('menu');
     scenes.frame(dt, elapsed);
     debug?.frame(dt);

@@ -28,6 +28,8 @@ export interface ModelDef {
   factory?: string;
   params: Record<string, unknown>;
   scale: number;
+  /** x/z multiplier on top of `scale` (chubbier body at the same height). Default 1. */
+  girth: number;
   rotY: number;
   yOffset: number;
   /** material name → colour. "*" = every material without its own entry. */

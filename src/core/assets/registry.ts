@@ -160,7 +160,7 @@ export class AssetRegistry {
       }
     });
     for (const a of d.attach) this.attach(inner, a);
-    inner.scale.setScalar(d.scale);
+    inner.scale.set(d.scale * d.girth, d.scale, d.scale * d.girth);
     inner.rotation.y = THREE.MathUtils.degToRad(d.rotY);
     inner.position.y = d.yOffset;
     const root = new THREE.Group();

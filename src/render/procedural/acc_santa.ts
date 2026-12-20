@@ -1,56 +1,81 @@
 /** Santa accessories. Sized for a ~1.4 m chibi (head ≈ 0.45 m). Positioned on bones via assets.json attach. */
 import * as THREE from 'three';
 import type { FactoryMap } from '../../core/assets/registry';
-import { PAL, ball, box, cone, cyl, group, mat, mesh, pNum } from './kit';
+import { PAL, ball, box, cyl, group, mat, mesh, pNum } from './kit';
 
-function santaHat(p: Record<string, unknown>): THREE.Object3D {
-  const s = pNum(p, 'size', 1);
+/**
+ * Units = bone-local model units of the Kenney character (head cube ≈ 0.45 wide, origin at the neck,
+ * top of head y≈0.45, face toward +z; torso origin at the hips-top, shoulders y≈+0.17). Measured with
+ * tools/inspect-bones.mjs. attach.scale stays 1; tune `pos` in assets.json.
+ */
+
+/** Soft tube: spheres at the points joined by cylinders (radius per point). */
+function softTube(name: string, pts: [number, number, number][], radii: number[], m: THREE.Material): THREE.Group {
+  const g = group(name);
+  const up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < pts.length; i++) {
+    const p = new THREE.Vector3(...pts[i]!);
+    g.add(ball(radii[i]!, m, p.x, p.y, p.z, 1));
+    if (i === 0) continue;
+    const q = new THREE.Vector3(...pts[i - 1]!);
+    const d = p.clone().sub(q);
+    const c = mesh(new THREE.CylinderGeometry(radii[i]!, radii[i - 1]!, d.length(), 8), m, (p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2);
+    c.quaternion.setFromUnitVectors(up, d.normalize());
+    g.add(c);
+  }
+  return g;
+}
+
+/** Floppy hat: fur band on the crown (tilted back so the face stays clear), soft cone that flops to Santa's left, pom-pom. */
+function santaHat(): THREE.Object3D {
   const red = mat(PAL.santaRed);
   const fur = mat(PAL.beard);
-  const brim = mesh(new THREE.TorusGeometry(0.21 * s, 0.06 * s, 5, 10).rotateX(Math.PI / 2), fur, 0, 0.03 * s, 0);
-  const body = cone(0.2 * s, 0.38 * s, red, 8, 0, 0.03 * s, 0);
-  body.rotation.x = -0.35;
-  body.position.z = -0.04 * s;
-  const bobble = ball(0.065 * s, fur, 0, 0.36 * s, -0.16 * s);
-  return group('acc_santa_hat', brim, body, bobble);
+  const band = mesh(new THREE.TorusGeometry(0.215, 0.05, 6, 14).rotateX(Math.PI / 2), fur, 0, 0.41, -0.04);
+  band.rotation.x = 0.2; // back of the brim dips, front rides up
+  band.scale.set(1, 1, 1.05);
+  const cone = softTube('hat_cone', [[0, 0.44, -0.05], [0, 0.55, -0.08], [0.08, 0.63, -0.12], [0.19, 0.64, -0.17]], [0.2, 0.16, 0.11, 0.06], red);
+  const pom = ball(0.075, fur, 0.27, 0.57, -0.2, 1);
+  return group('acc_santa_hat', band, cone, pom);
 }
 
-function beard(p: Record<string, unknown>): THREE.Object3D {
-  const s = pNum(p, 'size', 1);
+/** Big fluffy beard: cheeks, chin mass and a tip that hangs over the chest and sticks out front. */
+function beard(): THREE.Object3D {
   const white = mat(PAL.beard);
   const shade = mat(0xdcd6c8);
-  const main = mesh(new THREE.IcosahedronGeometry(0.2 * s, 0), white, 0, -0.05 * s, 0.02 * s);
-  main.scale.set(1.15, 1.2, 0.6);
-  const tip = cone(0.12 * s, 0.16 * s, shade, 6, 0, -0.3 * s, 0.02 * s);
-  tip.rotation.x = Math.PI;
-  tip.position.y = -0.14 * s;
-  const tash = box(0.22 * s, 0.05 * s, 0.06 * s, white, 0, 0.06 * s, 0.1 * s);
-  return group('acc_beard', main, tip, tash);
+  const parts: THREE.Object3D[] = [];
+  const blob = (r: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, m: THREE.Material = white) => {
+    const b = ball(r, m, x, y, z, 1);
+    b.scale.set(sx, sy, sz);
+    parts.push(b);
+  };
+  // The base model has a cap, a visor, eyes and a small moustache; the beard only covers cheeks-down (head-local y < ~0.1).
+  blob(0.09, -0.15, 0.0, 0.1, 1, 1.2, 1);          // cheeks
+  blob(0.09, 0.15, 0.0, 0.1, 1, 1.2, 1);
+  blob(0.17, 0, -0.06, 0.16, 1.2, 1.1, 0.75);      // main mass over the chin
+  blob(0.15, 0, -0.15, 0.23, 1.1, 1.2, 0.8, shade); // lower tuft over the chest
+  blob(0.09, 0, -0.26, 0.26, 1, 1.3, 0.8);         // tip
+  return group('acc_beard', ...parts);
 }
 
-function belly(p: Record<string, unknown>): THREE.Object3D {
-  const s = pNum(p, 'size', 1);
-  const b = ball(0.24 * s, mat(PAL.santaRed), 0, 0, 0.05 * s, 1);
-  b.scale.set(1.1, 0.95, 0.9);
-  const belt = mesh(new THREE.CylinderGeometry(0.255 * s, 0.255 * s, 0.07 * s, 12), mat(PAL.ink), 0, -0.04 * s, 0.05 * s);
-  belt.scale.set(1.1, 1, 0.92);
-  const buckle = box(0.1 * s, 0.08 * s, 0.03 * s, mat(PAL.gold), 0, -0.08 * s, 0.27 * s);
+/** Belly + belt, on the torso bone. */
+function belly(): THREE.Object3D {
+  const b = ball(0.18, mat(PAL.santaRed), 0, 0.03, 0.09, 1);
+  b.scale.set(1.12, 0.8, 0.7);
+  const belt = mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.05, 12), mat(PAL.ink), 0, -0.035, 0);
+  belt.scale.set(1, 1, 0.85);
+  const buckle = box(0.075, 0.06, 0.03, mat(PAL.gold), 0, -0.065, 0.17);
   return group('acc_belly', b, belt, buckle);
 }
 
-function sack(p: Record<string, unknown>): THREE.Object3D {
-  const s = pNum(p, 'size', 1);
+/** Small sack on the back; its tied neck ends at shoulder height (torso-local y ≈ +0.17). */
+function sack(): THREE.Object3D {
   const kraft = mat(PAL.kraft);
   const shade = mat(PAL.kraftShade);
-  const bag = ball(0.26 * s, kraft, 0, 0.26 * s, 0, 1);
+  const bag = ball(0.16, kraft, 0, -0.06, -0.25, 1);
   bag.scale.set(1, 1.15, 0.85);
-  const neck = cyl(0.06 * s, 0.1 * s, 0.1 * s, shade, 6, 0, 0.52 * s, 0);
-  const tie = mesh(new THREE.TorusGeometry(0.07 * s, 0.02 * s, 4, 8).rotateX(Math.PI / 2), mat(PAL.gold), 0, 0.56 * s, 0);
-  const g1 = box(0.12 * s, 0.1 * s, 0.1 * s, mat(PAL.santaRed), -0.06 * s, 0.6 * s, 0);
-  g1.rotation.z = 0.4;
-  const g2 = box(0.1 * s, 0.12 * s, 0.1 * s, mat(PAL.holly), 0.07 * s, 0.6 * s, 0.02 * s);
-  g2.rotation.z = -0.3;
-  const root = group('acc_sack', bag, neck, tie, g1, g2);
+  const neck = cyl(0.045, 0.075, 0.07, shade, 6, 0, 0.1, -0.25);
+  const tie = mesh(new THREE.TorusGeometry(0.055, 0.017, 4, 8).rotateX(Math.PI / 2), mat(PAL.gold), 0, 0.15, -0.25);
+  const root = group('acc_sack', bag, neck, tie);
   root.userData.bounce = true;
   return root;
 }

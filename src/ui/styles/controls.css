@@ -50,3 +50,23 @@
 .sys-title { font-family: var(--font-display); font-size: 40px; color: var(--window-amber); }
 .sys-body { font-size: 18px; color: var(--snow); max-width: 28em; }
 .sys-card { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 28px 36px; border-radius: 18px; background: var(--deep-blue); box-shadow: 0 0 0 3px var(--dusk-blue); }
+
+/* Fullscreen (desktop button, Android resume card) and the iOS install tip */
+.fs-btn {
+  position: fixed; top: var(--safe-top); right: var(--safe-right); z-index: 900; width: 36px; height: 36px; padding: 0;
+  display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 2px solid var(--outline);
+  background: var(--kraft); color: var(--cocoa-ink); box-shadow: 0 3px 0 var(--kraft-shade); cursor: pointer; opacity: 0.75;
+}
+.fs-btn:hover { opacity: 1; }
+.fs-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--kraft-shade); }
+.sys-overlay.fs-resume { z-index: 1700; background: rgba(15, 22, 48, 0.9); }
+.ios-tip {
+  position: fixed; left: 50%; transform: translateX(-50%); top: var(--safe-top); z-index: 1600; display: flex; align-items: center; gap: 12px;
+  max-width: calc(100vw - 2 * 48px); padding: 10px 14px; border-radius: 14px; background: var(--deep-blue); color: var(--snow);
+  box-shadow: 0 0 0 3px var(--gold); font-size: 15px; font-weight: 800;
+}
+.ios-tip-ok {
+  flex: none; min-height: var(--touch-min); padding: 0 16px; border: 0; border-radius: 12px; background: var(--gold); color: var(--cocoa-ink);
+  font-family: var(--font-display); font-size: 17px; box-shadow: 0 4px 0 var(--gold-shade); cursor: pointer;
+}
+.sys-overlay { padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
