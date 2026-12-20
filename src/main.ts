@@ -14,6 +14,7 @@ import './ui/styles/hud.css';
 import './ui/styles/arrest.css';
 import './ui/styles/interior.css';
 import './ui/styles/combat.css';
+import './ui/styles/talk.css';
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';

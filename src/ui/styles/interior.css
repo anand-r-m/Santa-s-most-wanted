@@ -57,18 +57,6 @@
 .objective-arrow { color: var(--moon-blue); opacity: 0.5; font-weight: 900; }
 @media (max-width: 760px) { .objective { font-size: 11px; } .objective-chain { gap: 4px; padding: 4px 10px; top: calc(var(--safe-top) + 56px); } }
 
-/* The kid's letter */
-.letter-layer { z-index: 7; pointer-events: none; }
-.letter-card {
-  position: absolute; left: 50%; top: 50%; width: min(420px, 82vw); transform: translate(-50%, -46%) rotate(-1.5deg); opacity: 0; visibility: hidden;
-  transition: opacity 0.25s, transform 0.25s, visibility 0.25s; padding: 18px 22px 14px; border-radius: 3px; pointer-events: auto; cursor: pointer;
-  background: var(--paper); color: var(--ink-black); box-shadow: 0 6px 0 #B9B4A4, 0 14px 30px rgba(0, 0, 0, 0.45);
-}
-.letter-card.on { opacity: 1; visibility: visible; transform: translate(-50%, -50%) rotate(-1.5deg); }
-.letter-body { margin: 0 0 10px; font-family: var(--font-letter); font-size: 22px; line-height: 1.25; }
-.letter-from { margin: 0; text-align: right; font-family: var(--font-letter); font-size: 20px; color: var(--santa-red); }
-.letter-close { display: block; margin-top: 8px; text-align: center; font-size: 10px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; opacity: 0.45; }
-
 /* Touch "map" (peek) button, under the gifts counter */
 .peek-layer { z-index: 5; }
 .peek-btn {

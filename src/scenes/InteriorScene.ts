@@ -11,14 +11,16 @@ import { InteriorFlow } from '../systems/interiorFlow';
 import { InteriorCamera } from './interior/interiorCamera';
 import { ObjectiveArrow } from '../ui/interiorArrows';
 import { mountPeekButton } from '../ui/peekButton';
-import { pickLetter, type Letter } from '../systems/letters';
+import { pickLetter, regionOfLevel, type Letter } from '../systems/letters';
+import { pickerGifts, type Gift } from '../systems/gifts';
 import { mountObjectives } from '../ui/objectives';
-import { mountLetterCard } from '../ui/letterCard';
 import { INTERIOR } from '../systems/interiorData';
 import { buildInterior, updateLights, type BuiltInterior } from './interior/interiorBuilder';
 import { InteriorStealth } from './interior/interiorStealth';
 import { InteriorProps } from './interior/interiorProps';
 import { mountInteriorDebug } from './interior/interiorDebug';
+import { InteriorModals } from './interior/interiorModals';
+import { SantaPose } from './interior/santaPose';
 import { ROOMS } from './interior/rooms';
 import { WakeMeterUi, WorldPops, mountHintToast } from '../ui/worldTags';
 import { setFade } from '../ui/fade';
@@ -57,7 +59,8 @@ export class InteriorScene implements Scene {
   private pops!: WorldPops;
   private hint!: ReturnType<typeof mountHintToast>;
   private objectives!: ReturnType<typeof mountObjectives>;
-  private letterCard!: ReturnType<typeof mountLetterCard>;
+  private modals!: InteriorModals;
+  private hp = { hp: 5, max: 5 };
   private letter!: Letter;
   private objective = '';
   private nag = 0;
@@ -67,8 +70,7 @@ export class InteriorScene implements Scene {
   private prevTone: THREE.ToneMapping = THREE.NoToneMapping;
   private debugView: ReturnType<typeof mountInteriorDebug> | null = null;
   private spawn = { x: 0, z: 0 };
-  private climbFrom = { x: 0, z: 0 };
-  private sooted = false;
+  private pose!: SantaPose;
   private spot: Spot | null = null;
   private cookiesEaten = false;
   private cleanups: (() => void)[] = [];
@@ -87,7 +89,7 @@ export class InteriorScene implements Scene {
     this.plan = planRoom(pickTemplate(ROOMS, p.room, seed, C.defaultRoom), seed);
     const t = this.plan.template;
     const preset = parseLighting(lightingJson).interior!;
-    this.letter = pickLetter(seed);
+    this.letter = pickLetter(seed, regionOfLevel(p.levelId));
     await ctx.assets.preload([
       t.fireplace.model, t.tree.model, t.bed.model, ...this.plan.furniture.map((f) => f.model), ...this.plan.toys.map((x) => x.model),
       'milk_cookies', 'santa', 'kid_sleeping', 'parent', C.gift.model,
@@ -113,6 +115,7 @@ export class InteriorScene implements Scene {
     this.arrow = new ObjectiveArrow(ctx.ui, ctx.inputMode, C.arrows.size, C.arrows.unit, C.arrows.insetDesktop, C.arrows.insetTouch);
     this.cleanups.push(mountPeekButton(ctx.ui, ctx.input, ctx.inputMode, C.text.peek));
     this.flow = new InteriorFlow(ctx.bus, p.houseId, C.flow);
+    this.pose = new SantaPose(this.flow, this.player, this.built.fire, this.spawn, C.flow.dropHeight, (x, z, y) => this.props.soot.emit(x, z, 12, 0, 0, y));
     const bed = this.built.bed;
     this.stealth = new InteriorStealth(ctx, this.three, this.plan, C, { ...this.p, tiptoeSpeed: ctx.config.player.runSpeed * C.player.tiptoeFraction, bed: { x: bed.x, y: 0.5, z: bed.z, rotY: bed.rotY } }, seededRng(`${seed}:ai`));
     this.props = new InteriorProps(this.three, this.built, this.plan, C, ctx.assets, this.spawn);
@@ -120,11 +123,16 @@ export class InteriorScene implements Scene {
     this.pops = new WorldPops(ctx.ui);
     this.hint = mountHintToast(ctx.ui);
     this.objectives = mountObjectives(ctx.ui, C.text.objectives);
-    this.letterCard = mountLetterCard(ctx.ui, C.text.letterCard);
+    this.modals = new InteriorModals(ctx, C, {
+      houseId: p.houseId, letter: this.letter, gifts: pickerGifts(this.letter, seed), seed, bed: { x: bed.x, z: bed.z },
+      onGift: (g) => this.placeGift(g),
+    }, this.stealth, this.pops);
     this.hint.show(ctx.inputMode.kind === 'touch' ? C.text.hintTouch : C.text.hintKeys, 5);
     const bus = ctx.bus;
     this.cleanups.push(
       bus.on('input:interact', () => this.interact()),
+      bus.on('interior:kidWoke', () => this.modals.kidWoke()),
+      bus.on('player:health', (h) => (this.hp = h)),
       bus.on('interior:giftPlaced', () => {
         this.props.giftLanded();
         this.hint.show(C.text.exitReady, 3);
@@ -133,7 +141,7 @@ export class InteriorScene implements Scene {
     );
     setFade(ctx.ui, 1);
     if (ctx.debug) {
-      this.debugView = mountInteriorDebug(ctx.debug, bus, this.three, this.stealth, this.flow, this.player, { template: t.id, seed, drop: this.built.drop });
+      this.debugView = mountInteriorDebug(ctx.debug, bus, this.three, this.stealth, this.flow, this.player, { template: t.id, seed, drop: this.built.drop }, this.modals);
     }
   }
 
@@ -159,26 +167,34 @@ export class InteriorScene implements Scene {
 
   private interact(): void {
     if (!this.flow.controllable || this.stealth.locked || !this.spot) return;
-    const pl = this.player, bus = this.ctx.bus;
+    const bus = this.ctx.bus;
     if (this.spot === 'letter' && this.flow.readLetter()) {
       this.props.letterRead();
-      this.letterCard.show(this.letter.text, this.letter.from, INTERIOR.letter.showSeconds);
+      this.modals.openLetter();
       bus.emit('interior:letterRead', { houseId: this.p.houseId, letterId: this.letter.id });
-    } else if (this.spot === 'gift' && this.flow.placeGift()) {
-      const dr = this.built.drop;
-      pl.motion.facing = Math.atan2(dr.x - pl.x, dr.z - pl.z);
-      this.props.startPlace(pl.x, pl.z);
+    } else if (this.spot === 'gift' && this.flow.canPlaceGift) {
+      this.modals.openPicker();
     } else if (this.spot === 'cookies') {
       this.cookiesEaten = true;
       const c = this.plan.cookies!;
       bus.emit('player:healed', { amount: INTERIOR.cookies.heal, source: 'milk_cookies' });
       this.props.eatCookies();
-      this.pops.show(INTERIOR.text.nom, c.x, c.y + 0.5, c.z);
+      const T = INTERIOR.text, full = this.hp.hp >= this.hp.max;
+      const joke = T.cookiePops[Math.floor(Math.random() * T.cookiePops.length)]!;
+      this.pops.show(`${joke} ${full ? '' : `(${T.cookieHeal})`}`.trim(), c.x, c.y + 0.5, c.z);
     } else if (this.spot === 'exit' && this.flow.climb()) {
-      this.climbFrom = { x: pl.x, z: pl.z };
-      this.sooted = false;
+      this.pose.startClimb();
     }
     this.setSpot(null);
+  }
+
+  /** The gift is chosen at the tree: record it (right or wrong, no penalty) and put it down. */
+  private placeGift(g: Gift): void {
+    const pl = this.player, dr = this.built.drop;
+    if (!this.flow.placeGift()) return;
+    this.modals.recordGift(g);
+    pl.motion.facing = Math.atan2(dr.x - pl.x, dr.z - pl.z);
+    this.props.startPlace(pl.x, pl.z);
   }
 
   /** What the edge arrow points at: the letter, then the tree, then the fireplace. */
@@ -209,47 +225,13 @@ export class InteriorScene implements Scene {
     }
   }
 
-  /** Visual-only Santa pose for the drop in and the climb out. */
-  private poseSanta(): void {
-    const f = this.flow, pl = this.player, fire = this.built.fire, H = INTERIOR.flow.dropHeight;
-    const soot = (x: number, z: number, y: number) => {
-      if (this.sooted) return;
-      this.sooted = true;
-      this.props.soot.emit(x, z, 12, 0, 0, y);
-    };
-    if (f.phase === 'drop') {
-      const u = f.u, split = 0.55;
-      pl.motion.facing = 0;
-      if (u < split) {
-        const k = u / split;
-        pl.pose = { x: fire.x, y: H * (1 - k * k), z: fire.z, scale: 0.8 + 0.2 * k };
-      } else {
-        soot(fire.x, fire.z, 0);
-        const k = (u - split) / (1 - split);
-        pl.pose = { x: fire.x + (this.spawn.x - fire.x) * k, y: Math.sin(k * Math.PI) * 0.35, z: fire.z + (this.spawn.z - fire.z) * k, scale: 1 };
-      }
-    } else if (f.phase === 'climb') {
-      const u = f.u, split = 0.4, a = this.climbFrom;
-      pl.motion.facing = Math.PI;
-      if (u < split) {
-        const k = u / split;
-        pl.pose = { x: a.x + (fire.x - a.x) * k, y: Math.sin(k * Math.PI) * 0.4, z: a.z + (fire.z - a.z) * k, scale: 1 };
-      } else {
-        soot(fire.x, fire.z, 0);
-        const k = (u - split) / (1 - split);
-        pl.pose = { x: fire.x, y: H * k * k, z: fire.z, scale: 1 - 0.3 * k };
-      }
-    } else if (f.phase === 'out') pl.pose = { x: fire.x, y: H, z: fire.z, scale: 0.01 };
-    else pl.pose = null;
-  }
-
-  update(dt: number, t: number): void {
-    const { input } = this.ctx;
+  /** The world: Santa, the parent, noise, the kid. Frozen while a modal (letter, gift picker, dialogue) is open. */
+  private simulate(dt: number, t: number): void {
     const f = this.flow, st = this.stealth;
     f.update(dt);
     const controlled = f.controllable && !st.locked;
-    this.player.update(dt, input, this.rig, controlled);
-    this.poseSanta();
+    this.player.update(dt, this.ctx.input, this.rig, controlled);
+    this.pose.update();
     this.puffs.update(dt);
     const inRoom = f.phase === 'sneak' || f.phase === 'placing' || f.phase === 'ready';
     st.update(dt, t, this.player, this.rig.camera, inRoom);
@@ -263,6 +245,15 @@ export class InteriorScene implements Scene {
     this.updateGuidance(dt);
     this.built.santaLight.position.set(this.player.x, INTERIOR.lights.santa.height, this.player.z);
     this.setSpot(controlled ? this.nearest() : null);
+  }
+
+  update(dt: number, t: number): void {
+    const f = this.flow, st = this.stealth;
+    this.modals.update(dt);
+    if (this.modals.active) {
+      this.setSpot(null);
+      st.idle(dt, this.rig.camera);
+    } else this.simulate(dt, t);
     const bed = this.built.bed, w = st.wake;
     this.wakeUi.update(w.value, w.state, bed.x, INTERIOR.wake.markHeight, bed.z, this.rig.camera);
     this.pops.update(dt, this.rig.camera);
@@ -289,7 +280,7 @@ export class InteriorScene implements Scene {
     this.hint.dispose();
     this.objectives.dispose();
     this.arrow.dispose();
-    this.letterCard.dispose();
+    this.modals.dispose();
     this.ctx.view.renderer.toneMapping = this.prevTone;
     this.ctx.post.setBloomStrength(this.ctx.post.baseBloomStrength);
     this.puffs.dispose();

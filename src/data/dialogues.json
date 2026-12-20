@@ -1,0 +1,62 @@
+{
+  "_note": "Reusable dialogues (M7 kid talk; M11 Aunty and the M13 intro reuse the same format). speaker.name may use {kid} (the letter's 'MABEL, 6'). Each choice -> an `outcome` id (the caller decides what it means; the kid pool uses success / okay / fail) + a `response` line. 1-3 choices; none = just lines. The good answer sits at a different position in every dialogue.",
+  "ui": { "charsPerSecond": 55, "hintKeys": "1 2 3 choose · E skip", "hintTouch": "tap to skip", "next": "▶" },
+  "dialogues": [
+    { "id": "kid_dreaming", "pool": "kid", "label": "AWAKE! · TALK YOUR WAY OUT",
+      "speaker": { "name": "{kid}", "portrait": "kid_sleeping", "mood": "scared" },
+      "lines": ["Who are you?! Why are you holding my present?"],
+      "choices": [
+        { "text": "You're dreaming.", "outcome": "success", "response": "…Oh. A dream. That's why you're so shiny. *yawn*" },
+        { "text": "I'm the plumber.", "outcome": "okay", "response": "…At night? …Okay, plumber. Fix the sink. *flop*" },
+        { "text": "Your dad said it's fine.", "outcome": "fail", "response": "My dad says NOTHING is fine! MOOOM!" } ] },
+    { "id": "kid_reindeer", "pool": "kid", "label": "AWAKE! · TALK YOUR WAY OUT",
+      "speaker": { "name": "{kid}", "portrait": "kid_sleeping", "mood": "sleepy" },
+      "lines": ["Santa?! Prove it! What are the reindeer called?"],
+      "choices": [
+        { "text": "Dasher, Dancer, Prancer… and Kevin.", "outcome": "okay", "response": "Kevin?! …Weird name. Whatever. *flop*" },
+        { "text": "Close your eyes and make a wish. I'll wait.", "outcome": "success", "response": "…ok. I wish for… *snore*" },
+        { "text": "I'm Santa's lawyer. Direct questions to HR.", "outcome": "fail", "response": "A LAWYER?! MOOOM, THERE'S A LAWYER!" } ] },
+    { "id": "kid_monster", "pool": "kid", "label": "AWAKE! · TALK YOUR WAY OUT",
+      "speaker": { "name": "{kid}", "portrait": "kid_sleeping", "mood": "scared" },
+      "lines": ["I heard a noise. Are you a monster?"],
+      "choices": [
+        { "text": "Monsters don't bring presents. Go to sleep.", "outcome": "success", "response": "…True. Good point. *yawn*" },
+        { "text": "ROAR.", "outcome": "fail", "response": "AAAAH! MOOOM! MONSTER!" },
+        { "text": "I'm the tooth fairy. Wrong shift.", "outcome": "okay", "response": "…Wrong house too. My teeth are all here. *sleep*" } ] },
+    { "id": "kid_cookies", "pool": "kid", "label": "AWAKE! · TALK YOUR WAY OUT",
+      "speaker": { "name": "{kid}", "portrait": "kid_sleeping", "mood": "angry" },
+      "lines": ["Are you here for my cookies? Those are MINE."],
+      "choices": [
+        { "text": "Cookies are tax-deductible, kid.", "outcome": "fail", "response": "TAX?! Dad says tax is a CRIME. MOOOM!" },
+        { "text": "Just quality control. Safety first.", "outcome": "okay", "response": "…you can have ONE. *yawn* One." },
+        { "text": "Keep 'em. Doctor's orders: I'm on a diet.", "outcome": "success", "response": "…doctors know stuff. Night. *snore*" } ] },
+    { "id": "kid_mom", "pool": "kid", "label": "AWAKE! · TALK YOUR WAY OUT",
+      "speaker": { "name": "{kid}", "portrait": "kid_sleeping", "mood": "scared" },
+      "lines": ["Where's Mom? Why are you in my house?"],
+      "choices": [
+        { "text": "Mom's downstairs. Shall I fetch her?", "outcome": "fail", "response": "MOOOM! COME UP! A MAN WANTS TO FETCH YOU!" },
+        { "text": "Shh. Surprise party. Close your eyes.", "outcome": "success", "response": "A PARTY?! …eyes closed. *whisper* surprise… *snore*" },
+        { "text": "I live here now. The agreement's on the fridge.", "outcome": "okay", "response": "…Fine. But you get the top bunk. *flop*" } ] },
+    { "id": "kid_beard", "pool": "kid", "label": "AWAKE! · TALK YOUR WAY OUT",
+      "speaker": { "name": "{kid}", "portrait": "kid_sleeping", "mood": "happy" },
+      "lines": ["Is that a REAL beard?! Can I pull it?"],
+      "choices": [
+        { "text": "Glued on. Very expensive glue.", "outcome": "okay", "response": "…cool. Glue. *yawn*" },
+        { "text": "It's detachable. Want to see?", "outcome": "fail", "response": "AAAH! HE'S TAKING OFF HIS FACE! MOOOM!" },
+        { "text": "Tomorrow. Tonight it's resting. Beards need sleep.", "outcome": "success", "response": "…oh. OK. Night, beard. *snore*" } ] },
+    { "id": "kid_elf", "pool": "kid", "label": "AWAKE! · TALK YOUR WAY OUT",
+      "speaker": { "name": "{kid}", "portrait": "kid_sleeping", "mood": "neutral" },
+      "lines": ["You're way too big to be an elf!"],
+      "choices": [
+        { "text": "Santa's busy, so I'm covering. I'll tell him you were good.", "outcome": "success", "response": "…ok. Tell him I was good. *yawn*" },
+        { "text": "Elf management. I don't do the small stuff.", "outcome": "okay", "response": "…a boss. Cool. *snore*" },
+        { "text": "I'm not an elf. I'm an auditor.", "outcome": "fail", "response": "AUDITOR?! MOOOM, THE TAX PEOPLE ARE HERE!" } ] },
+    { "id": "kid_dog", "pool": "kid", "label": "AWAKE! · TALK YOUR WAY OUT",
+      "speaker": { "name": "{kid}", "portrait": "kid_sleeping", "mood": "angry" },
+      "lines": ["Where's my dog?! What did you do to my dog?!"],
+      "choices": [
+        { "text": "Your dog and I have an arrangement. Cash.", "outcome": "fail", "response": "A BRIBE?! MOOOM, HE BRIBED BRUNO!" },
+        { "text": "Bruno's helping me. Best elf-dog ever. Sleep now.", "outcome": "success", "response": "…Bruno's the best. *yawn*" },
+        { "text": "What dog? I only deal with chimneys.", "outcome": "okay", "response": "…okay. Good chimneys. *flop*" } ] }
+  ]
+}

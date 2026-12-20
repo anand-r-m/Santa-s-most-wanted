@@ -50,14 +50,17 @@ export interface InteriorConfig {
   noise: NoiseConfig;
   wake: WakeConfig;
   kidWoke: { wanted: number };
+  /** Talk your way out: the wake meter is reset to `successWake` / `okayWake`; `delaySeconds` = the beat between the kid sitting up and the dialogue; `pool` = the dialogues.json pool. */
+  talk: { successWake: number; okayWake: number; delaySeconds: number; pool: string };
   cookies: { heal: number };
   gift: { model: string; scale: number };
   text: {
     prompts: { gift: PromptText; cookies: PromptText; exit: PromptText; letter: PromptText };
     wake: { zzz: string; asleep: string; stirring: string; awake: string; woke: string };
-    peek: string; nom: string; hintKeys: string; hintTouch: string; exitReady: string; letterFirst: string; hidden: string;
+    peek: string; hintKeys: string; hintTouch: string; exitReady: string; letterFirst: string; hidden: string;
     objectives: { read: string; place: string; escape: string };
-    letterCard: { from: string; close: string };
+    cookiePops: string[]; cookieHeal: string; cookieFull: string;
+    kidTalk: { wake: string; scream: string; success: string; okay: string };
   };
 }
 
@@ -128,18 +131,22 @@ export function parseInterior(raw: Json, file = 'interior.json'): InteriorConfig
     },
     wake: { ...nums(wk, 'wake', ['hearing', 'farFactor', 'decayPerSecond', 'decayDelaySeconds', 'stirringAt', 'markHeight'] as const), amounts },
     kidWoke: nums(o.kidWoke, 'kidWoke', ['wanted'] as const),
+    talk: { ...nums(o.talk, 'talk', ['successWake', 'okayWake', 'delaySeconds'] as const), pool: v.str(v.obj(o.talk, 'talk').pool, 'talk.pool') },
     cookies: nums(o.cookies, 'cookies', ['heal'] as const),
     gift: { model: v.str(g.model, 'gift.model'), scale: v.num(g.scale, 'gift.scale', 0.01) },
     text: {
       prompts: { gift: prompt('gift'), cookies: prompt('cookies'), exit: prompt('exit'), letter: prompt('letter') },
       wake: strs(t.wake, 'text.wake', ['zzz', 'asleep', 'stirring', 'awake', 'woke'] as const),
-      ...strs(t, 'text', ['peek', 'nom', 'hintKeys', 'hintTouch', 'exitReady', 'letterFirst', 'hidden'] as const),
+      ...strs(t, 'text', ['peek', 'hintKeys', 'hintTouch', 'exitReady', 'letterFirst', 'hidden', 'cookieHeal', 'cookieFull'] as const),
+      cookiePops: v.arr(t.cookiePops, 'text.cookiePops').map((x, i) => v.str(x, `text.cookiePops[${i}]`)),
+      kidTalk: strs(t.kidTalk, 'text.kidTalk', ['wake', 'scream', 'success', 'okay'] as const),
       objectives: strs(t.objectives, 'text.objectives', ['read', 'place', 'escape'] as const),
-      letterCard: strs(t.letterCard, 'text.letterCard', ['from', 'close'] as const),
     },
   };
   if (cfg.noise.walk.interval <= 0 || cfg.noise.run.interval <= 0) v.fail('noise', 'step intervals must be > 0');
   if (cfg.noise.runAbove <= cfg.noise.silentBelow) v.fail('noise.runAbove', 'must be > silentBelow');
+  if (cfg.text.cookiePops.length === 0) v.fail('text.cookiePops', 'needs at least one line');
+  if (cfg.talk.successWake >= cfg.talk.okayWake || cfg.talk.okayWake >= 1) v.fail('talk', 'needs successWake < okayWake < 1');
   if (cfg.wake.stirringAt >= 1) v.fail('wake.stirringAt', 'must be < 1');
   return cfg;
 }

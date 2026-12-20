@@ -8,6 +8,8 @@ export interface DeliveryRules {
   range: number;
   dawnSeconds: number;
   prompt: { label: string; key: string };
+  /** Houses whose chimney has a riddle lock: E opens the lock (`lock:open`); the delivery starts once it is solved. */
+  locked?: string[];
 }
 
 /**
@@ -19,13 +21,19 @@ export class DeliverySystem {
   readonly dawn: DawnTimer;
   status: RegionStatus = 'playing';
   private current: TargetHouse | null = null;
+  private locks: Set<string>;
+  /** The house whose lock is open right now. */
+  private opening: string | null = null;
   private lastSecond = -1;
   private offs: (() => void)[] = [];
 
   constructor(private bus: EventBus, targets: TargetHouse[], private rules: DeliveryRules) {
     this.state = new DeliveryState(targets);
     this.dawn = new DawnTimer(rules.dawnSeconds);
+    this.locks = new Set(rules.locked ?? []);
     this.offs.push(
+      bus.on('lock:solved', ({ houseId }) => this.onSolved(houseId)),
+      bus.on('lock:cancel', () => (this.opening = null)),
       bus.on('input:interact', () => this.interact()),
       bus.on('delivery:complete', ({ houseId }) => this.onComplete(houseId)),
     );
@@ -38,7 +46,15 @@ export class DeliverySystem {
 
   /** True while Santa must stand still (delivery animation running or the region has ended). */
   get locked(): boolean {
-    return this.status !== 'playing' || this.state.busy;
+    return this.status !== 'playing' || this.state.busy || this.opening !== null;
+  }
+
+  isLocked(houseId: string): boolean {
+    return this.locks.has(houseId);
+  }
+
+  get lockedCount(): number {
+    return this.locks.size;
   }
 
   update(dt: number, px: number, pz: number): void {
@@ -51,7 +67,7 @@ export class DeliverySystem {
       this.bus.emit('region:failed', { reason: 'dawn' });
       return;
     }
-    const next = this.state.busy ? null : nearestInteractable(this.state, px, pz, this.rules.range);
+    const next = this.state.busy || this.opening ? null : nearestInteractable(this.state, px, pz, this.rules.range);
     if (next?.id !== this.current?.id) {
       this.current = next;
       this.bus.emit('interact:prompt', next ? { ...this.rules.prompt } : null);
@@ -62,6 +78,24 @@ export class DeliverySystem {
   interact(): void {
     if (this.status !== 'playing' || !this.current) return;
     const id = this.current.id;
+    if (this.opening) return;
+    if (this.locks.has(id)) {
+      this.opening = id;
+      this.setPromptOff();
+      this.bus.emit('lock:open', { houseId: id });
+      return;
+    }
+    this.startDelivery(id);
+  }
+
+  private onSolved(houseId: string): void {
+    if (this.opening !== houseId) return;
+    this.opening = null;
+    this.locks.delete(houseId);
+    if (this.status === 'playing') this.startDelivery(houseId);
+  }
+
+  private startDelivery(id: string): void {
     if (!this.state.start(id)) return;
     this.setPromptOff();
     this.bus.emit('delivery:start', { houseId: id });

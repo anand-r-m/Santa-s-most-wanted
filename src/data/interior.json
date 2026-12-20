@@ -144,9 +144,8 @@
       "awake": "AWAKE!",
       "woke": "!!"
     },
-    "nom": "Nom! +\u00bd cookie",
-    "hintKeys": "Shhh\u2026 toys squeak. Hold C to tiptoe, hide behind furniture, hold Tab for the map",
-    "hintTouch": "Shhh\u2026 toys squeak. Push the stick gently to tiptoe, hide behind furniture, hold MAP to see the house",
+    "hintKeys": "Shhh… toys squeak. Hold C to tiptoe, hide behind furniture, hold Tab for the map",
+    "hintTouch": "Shhh… toys squeak. Push the stick gently to tiptoe, hide behind furniture, hold MAP to see the house",
     "exitReady": "Gift placed! Back up the chimney",
     "letterFirst": "Read the kid's letter first (bedside table)",
     "hidden": "Hidden",
@@ -155,11 +154,23 @@
       "place": "Place the gift",
       "escape": "Escape up the chimney"
     },
-    "letterCard": {
-      "from": "From",
-      "close": "tap to close"
-    },
-    "peek": "MAP"
+    "peek": "MAP",
+    "cookiePops": [
+      "Oat milk. Respect.",
+      "These are store-bought, Karen.",
+      "Nom! Still warm. Suspicious.",
+      "Crumbs in the beard. Worth it.",
+      "Who bakes at 3 AM? Legend.",
+      "Raisins?! Betrayal. Still eating."
+    ],
+    "cookieHeal": "+1 cookie",
+    "cookieFull": "cookies already full",
+    "kidTalk": {
+      "wake": "!",
+      "scream": "MOOOM!",
+      "success": "Zzz…",
+      "okay": "Zzz… (light sleeper)"
+    }
   },
   "moonlight": {
     "paneColor": "#BFD4FF",
@@ -194,5 +205,11 @@
       "bottom": 190,
       "left": 20
     }
+  },
+  "talk": {
+    "successWake": 0.4,
+    "okayWake": 0.7,
+    "delaySeconds": 0.8,
+    "pool": "kid"
   }
 }

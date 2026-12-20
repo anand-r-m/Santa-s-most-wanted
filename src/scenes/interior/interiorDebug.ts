@@ -6,10 +6,14 @@ import type { Player } from '../../entities/player';
 import type { InteriorFlow } from '../../systems/interiorFlow';
 import type { InteriorStealth } from './interiorStealth';
 import { NoiseRings, ringMesh } from '../../render/rings';
+import { DIALOGUES } from '../../systems/dialogue';
+import { answerHints, setAnswerHints } from '../../ui/modalKeys';
+import type { InteriorModals } from './interiorModals';
 
 export function mountInteriorDebug(
   d: DebugOverlay, bus: EventBus, scene: THREE.Scene, st: InteriorStealth, flow: InteriorFlow, player: Player,
   info: { template: string; seed: string; drop: { x: number; z: number } },
+  modals: InteriorModals,
 ): { update(dt: number): void; dispose(): void } {
   const rings = new NoiseRings();
   scene.add(rings.root);
@@ -17,6 +21,7 @@ export function mountInteriorDebug(
   hearing.position.set(st.wake.x, 0.05, st.wake.z);
   scene.add(hearing);
   let last = '';
+  let dlg = 0;
   const offs = [
     bus.on('noise:emitted', (n) => {
       rings.add(n.x, n.z, n.radius);
@@ -36,6 +41,16 @@ export function mountInteriorDebug(
       st.wake.value = Math.min(1, st.wake.value + 0.25);
       if (st.wake.value >= 1) st.wake.woke = true;
     }),
+    d.button('kid awake', () => {
+      st.wake.value = 1;
+      st.wake.woke = true;
+    }),
+    d.button('dialogue ▸', () => {
+      const def = DIALOGUES[dlg++ % DIALOGUES.length]!;
+      modals.openDialogue(def.id);
+    }),
+    d.button('answers on/off', () => setAnswerHints(!answerHints.on)),
+    d.info('talk', () => `shown: ${modals.shown.join(', ') || '-'} · wants ${modals.wantedGift?.id ?? '?'}`),
     d.button('undetectable', () => (st.undetectable = !st.undetectable)),
   ];
   return {

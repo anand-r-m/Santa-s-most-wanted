@@ -66,6 +66,12 @@ export class Input {
     return this.pressedThisFrame.has(a);
   }
 
+  /** A UI that handled this press (a dialogue key, say) removes it so the game doesn't also act on it. */
+  consume(a?: Action): void {
+    if (a) this.pressedThisFrame.delete(a);
+    else this.pressedThisFrame.clear();
+  }
+
   /** Screen-space move vector, length ≤ 1. x = right, y = up. */
   axis(): { x: number; y: number } {
     let x = (this.isDown('right') ? 1 : 0) - (this.isDown('left') ? 1 : 0) + this.virtualAxis.x;

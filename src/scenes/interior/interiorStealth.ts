@@ -16,6 +16,7 @@ import { ENEMIES } from '../exterior/stealthLoop';
 import { SleepingKid } from '../../entities/sleepingKid';
 import { FootstepNoise, ToyField } from '../../systems/noise';
 import { WakeMeter } from '../../systems/wakeMeter';
+import type { KidTalkEffect } from '../../systems/kidTalk';
 import { hideSpotAt, isTiptoeing } from '../../systems/hiding';
 import { EnemyMarks, mountSpottedToast, showBusted, type MarkKind } from '../../ui/enemyMarks';
 import { showArrest } from '../../ui/arrest';
@@ -80,8 +81,8 @@ export class InteriorStealth {
       bus.on('player:dashed', ({ x, z }) => {
         if (!this.busted) bus.emit('noise:emitted', this.steps.dash(x, z));
       }),
-      // M5 stand-in for talk-your-way-out (M7 replaces this handler): sit up, Wanted +2, parent comes to look.
-      bus.on('interior:kidWoke', () => this.onKidWoke()),
+      // The kid sits up; the talk-your-way-out dialogue (interiorModals) then calls resolveKidTalk().
+      bus.on('interior:kidWoke', () => this.kid.sitUp()),
     );
   }
 
@@ -89,11 +90,23 @@ export class InteriorStealth {
     return this.busted !== null;
   }
 
-  private onKidWoke(): void {
-    this.kid.sitUp();
-    this.ctx.bus.emit('wanted:add', { amount: this.cfg.kidWoke.wanted, source: 'kid_woke' });
+  /** The dialogue's result: the kid lies back down (wake meter reset), or screams: Wanted + the parent comes to look. */
+  resolveKidTalk(fx: KidTalkEffect): void {
+    if (fx.asleep) {
+      this.kid.sitUp(false);
+      this.wake.sleep(fx.wakeReset ?? 0);
+      return;
+    }
+    this.ctx.bus.emit('wanted:add', { amount: fx.wanted, source: 'kid_woke' });
+    if (!fx.parentComes) return;
     const k = this.plan.template.kidSearch;
     if (this.parent.state !== 'chase') this.parent.brain.dispatch(k[0] + 0.5, k[1] + 0.5);
+  }
+
+  /** While a modal (dialogue, letter, gift picker) holds the world still: only the kid's animation and the head marks. */
+  idle(dt: number, camera: THREE.Camera): void {
+    this.kid.update(dt);
+    this.draw(0, camera);
   }
 
   /** `detectable` false while Santa is in the flue (drop / climb). */

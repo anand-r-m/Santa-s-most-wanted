@@ -15,6 +15,7 @@ import { gridOverlay } from '../debug/gridOverlay';
 import { RegionLoop } from './exterior/regionLoop';
 import { StealthLoop, stealthModels } from './exterior/stealthLoop';
 import { DuelLink } from './exterior/duelLink';
+import { RiddleLink } from './exterior/riddleLink';
 import { setFade } from '../ui/fade';
 import type { InteriorParams } from './InteriorScene';
 import lightingJson from '../data/lighting.json';
@@ -47,6 +48,7 @@ export class ExteriorScene implements Scene {
   private region!: RegionLoop;
   private stealth!: StealthLoop;
   private duels!: DuelLink;
+  private riddle!: RiddleLink;
   private hints: ReturnType<typeof mountKeyHints> | null = null;
   private controlsOff: (() => void) | null = null;
   private lookX = 0;
@@ -99,6 +101,7 @@ export class ExteriorScene implements Scene {
     const dawn = this.region.system.dawn;
     this.stealth = new StealthLoop(ctx, this.three, this.level, () => 1 - dawn.secondsLeft / dawn.total);
     this.duels = new DuelLink(ctx, this.level, this.player, this.stealth, ctx.config.player.combat.hp, ctx.config.player.combat.invulnSeconds);
+    this.riddle = new RiddleLink(ctx, this.level, this.built, this.three, this.player, this.region.system.lockedCount);
     const debugDuel = ctx.params.get('duel');
     if (debugDuel) queueMicrotask(() => this.duels.start(this.stealth.spawn(debugDuel, this.player.x + 2, this.player.z)));
     this.mountControls();
@@ -204,8 +207,13 @@ export class ExteriorScene implements Scene {
     }
     this.rig.update(dt);
     this.region.update(this.stealth.locked ? 0 : dt, t, this.player, this.rig.camera);
-    this.stealth.update(dt, t, this.player, this.rig.camera, !this.region.locked);
-    this.duels.update(dt, t, this.rig.camera);
+    this.riddle.applyCamera(this.rig, dt);
+    this.riddle.update(dt);
+    // A riddle lock holds the world still (enemies, duels); the dawn clock above keeps running.
+    if (!this.riddle.active) {
+      this.stealth.update(dt, t, this.player, this.rig.camera, !this.region.locked);
+      this.duels.update(dt, t, this.rig.camera);
+    }
     this.lights.follow(this.rig.focus);
     this.snow?.update(dt, t, this.rig.focus);
     for (const m of this.built.animated) m.update(dt);
@@ -216,6 +224,7 @@ export class ExteriorScene implements Scene {
     for (const c of this.cleanups) c();
     this.cleanups = [];
     this.region.dispose();
+    this.riddle.dispose();
     this.duels.dispose();
     this.stealth.dispose();
     this.snow?.dispose();

@@ -9,6 +9,8 @@ import { DeliverySystem } from '../../systems/deliverySystem';
 import { dawnWarmth } from '../../systems/dawnTimer';
 import { parseDelivery } from '../../systems/deliveryConfig';
 import { ChimneyTrip } from '../../systems/chimneyTrip';
+import { GiftLedger } from '../../systems/gifts';
+import { riddleHouseIds } from './riddleLink';
 import { INTERIOR } from '../../systems/interiorData';
 import { ChimneyTripView } from './chimneyTripView';
 import { markerSites, TargetMarkers } from '../../entities/targetMarkers';
@@ -27,6 +29,8 @@ const config = parseDelivery(deliveryJson);
 export class RegionLoop {
   readonly system: DeliverySystem;
   readonly hud: Hud;
+  /** What each kid got (right or wrong), for the dawn summary (M8). */
+  readonly gifts: GiftLedger;
   private markers: TargetMarkers;
   readonly trip: ChimneyTrip;
   private tripView: ChimneyTripView;
@@ -41,8 +45,9 @@ export class RegionLoop {
     this.system = new DeliverySystem(
       ctx.bus,
       targets.map((h) => ({ id: h.id, x0: h.tile[0], z0: h.tile[1], x1: h.tile[0] + h.size[0], z1: h.tile[1] + h.size[1] })),
-      { range: cfg.interact.range, dawnSeconds: level.dawnSeconds, prompt: cfg.text.prompt },
+      { range: cfg.interact.range, dawnSeconds: level.dawnSeconds, prompt: cfg.text.prompt, locked: riddleHouseIds(level) },
     );
+    this.gifts = new GiftLedger(ctx.bus);
     const sites = markerSites(built, targets.map((h) => h.id));
     this.markers = new TargetMarkers(scene, sites, built, ctx.assets, cfg, ctx.config.render.glowMax, ctx.bus);
     this.trip = new ChimneyTrip(ctx.bus, INTERIOR.trip);
@@ -57,6 +62,7 @@ export class RegionLoop {
     const d = ctx.debug;
     if (d) {
       this.cleanups.push(
+        d.info('gifts', () => (this.gifts.records.map((r) => `${r.houseId}: ${r.correct ? 'right' : 'WRONG'}`).join(' · ') || '-')),
         d.info('dawn', () => `${this.system.dawn.secondsLeft.toFixed(0)} s · ${this.system.status} · ${this.system.state.remaining}/${this.system.state.total} left`),
         d.slider('dawn 0→1', (v) => (this.skyOverride = v)),
         d.button('sky: auto', () => (this.skyOverride = null)),
@@ -99,6 +105,7 @@ export class RegionLoop {
     this.tripView.dispose();
     this.trip.dispose();
     this.markers.dispose();
+    this.gifts.dispose();
     this.system.dispose();
   }
 }

@@ -54,8 +54,9 @@ export class CameraRig {
     this.apply(0);
   }
 
-  follow(x: number, z: number): void {
-    this.goal.set(x, 0, z);
+  /** `y` lifts the look-at point (the riddle close-up looks up at a chimney). */
+  follow(x: number, z: number, y = 0): void {
+    this.goal.set(x, y, z);
   }
 
   /** Keep the camera inside [minX,maxX]×[minZ,maxZ] focus bounds. */

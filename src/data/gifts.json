@@ -1,0 +1,31 @@
+{
+  "_note": "Gift pool for the picker (M7). `label` goes into the dawn-summary line. Every letter's `wants` must be an id here (tested). The picker shows `pickerSize` gifts: the right one, the `always` ones, then random others.",
+  "picker": { "size": 6, "always": ["socks"] },
+  "text": {
+    "title": "PICK THE GIFT",
+    "hint": "What does the kid actually want?",
+    "letterButton": "📜 Letter",
+    "place": "Place it",
+    "later": "Not yet",
+    "selected": "Selected",
+    "keysHint": "1–6 pick · E place",
+    "wrongLine": "{name} wanted {want}. {name} got {got}.",
+    "rightLine": "{name} wanted {want}. {name} got exactly that."
+  },
+  "gifts": [
+    { "id": "dinosaur", "name": "Dinosaur", "label": "a dinosaur", "icon": "🦖" },
+    { "id": "robot_kit", "name": "Robot", "label": "a robot", "icon": "🤖" },
+    { "id": "bicycle", "name": "Bicycle", "label": "a bicycle", "icon": "🚲" },
+    { "id": "puppy_plush", "name": "Puppy plush", "label": "a puppy plush", "icon": "🐶" },
+    { "id": "telescope", "name": "Telescope", "label": "a telescope", "icon": "🔭" },
+    { "id": "socks", "name": "Socks", "label": "socks", "icon": "🧦" },
+    { "id": "dragon_plush", "name": "Dragon plush", "label": "a dragon plush", "icon": "🐉" },
+    { "id": "art_set", "name": "Paint set", "label": "a paint set", "icon": "🎨" },
+    { "id": "toy_train", "name": "Toy train", "label": "a toy train", "icon": "🚂" },
+    { "id": "puzzle_box", "name": "Puzzle box", "label": "a puzzle box", "icon": "🧩" },
+    { "id": "skateboard", "name": "Skateboard", "label": "a skateboard", "icon": "🛹" },
+    { "id": "kite", "name": "Kite", "label": "a kite", "icon": "🪁" },
+    { "id": "football", "name": "Football", "label": "a football", "icon": "⚽" },
+    { "id": "guitar", "name": "Guitar", "label": "a guitar", "icon": "🎸" }
+  ]
+}

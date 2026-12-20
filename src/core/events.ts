@@ -37,9 +37,20 @@ export interface GameEvents {
   /** Santa read the kid's letter (required before the gift can go under the tree). M7 builds the gift choice on it. */
   'interior:letterRead': { houseId: string; letterId: string };
   'interior:giftPlaced': { houseId: string };
+  /** Santa picked a gift at the tree (right or wrong; no penalty, it goes to the dawn summary). `line` = the funny summary line. */
+  'gift:chosen': { houseId: string; kid: string; wantedId: string; gotId: string; correct: boolean; line: string };
+  /** A dialogue finished (any scene). `outcome` = the chosen choice's outcome id, or 'done' for a line-only dialogue. */
+  'dialogue:done': { dialogueId: string; outcome: string; choice: number };
+  /** Santa asked to open a locked chimney (DeliverySystem → the riddle lock). */
+  'lock:open': { houseId: string };
+  'lock:riddle': { houseId: string; riddleId: string; n: number; total: number };
+  'lock:wrong': { houseId: string; reason: 'wrong' | 'timeout' };
+  'lock:solved': { houseId: string };
+  /** Santa backed off without answering (no penalty). */
+  'lock:cancel': { houseId: string };
   /** Santa climbed out (the interior pops; the exterior plays the climb-out, then delivery:complete). */
   'interior:exit': { houseId: string };
-  /** The kid's wake meter filled. M5: sits up, Wanted +2, parent searches. M7 hooks talk-your-way-out here. */
+  /** The kid's wake meter filled: the kid sits up and the talk-your-way-out dialogue opens (a fail = Wanted +2 and the parent searches). */
   'interior:kidWoke': { houseId: string };
   /** Milk & cookies etc. The exterior's CombatLoop owns health: it applies this and re-announces `player:health`. */
   'player:healed': { amount: number; source: string };
