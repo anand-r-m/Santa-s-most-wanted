@@ -106,7 +106,7 @@ export class HomeWorld {
   }
 
   private pool(x: number, z: number, r: number, color: string): THREE.Mesh {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 24), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
     m.rotation.x = -Math.PI / 2;
     m.position.set(x, 0.05, z);
     return m;

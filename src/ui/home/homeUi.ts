@@ -95,8 +95,10 @@ export function mountHomeUi(ctx: GameContext, hooks: HomeHooks): HomeUi {
     }),
   })));
   settings.addEventListener('click', () => open(() => mountSettingsPanel(root, ctx, { onClose: closePanel, onReset: () => { P.reset(); panel = null; hooks.onReset(); } })));
-  for (const on of ['pointerenter', 'focus'] as const) play.addEventListener(on, () => hooks.onWave(true));
-  for (const off of ['pointerleave', 'blur'] as const) play.addEventListener(off, () => hooks.onWave(document.activeElement === play));
+  // Wave on hover / keyboard focus only (not the initial auto-focus, or Santa would nod at the camera forever).
+  let armed = false;
+  for (const on of ['pointerenter', 'focus'] as const) play.addEventListener(on, () => armed && hooks.onWave(true));
+  for (const off of ['pointerleave', 'blur'] as const) play.addEventListener(off, () => armed && hooks.onWave(document.activeElement === play && off === 'pointerleave'));
 
   const offMenuNav = bindNav(() => (panel ? null : menu));
   const onKey = (e: KeyboardEvent) => {
@@ -109,6 +111,7 @@ export function mountHomeUi(ctx: GameContext, hooks: HomeHooks): HomeUi {
   };
   window.addEventListener('keydown', onKey);
   play.focus({ preventScroll: true });
+  armed = true;
 
   return {
     lock: () => { locked = true; },
