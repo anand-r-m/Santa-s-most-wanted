@@ -9,13 +9,19 @@ import '@fontsource/gochi-hand/400.css';
 import './ui/styles/tokens.css';
 import './ui/styles/base.css';
 import './ui/styles/gallery.css';
+import './ui/styles/controls.css';
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EventBus } from './core/events';
 import { Input, attachKeyboard } from './core/input/input';
 import { Loop } from './core/loop';
-import { applySettingsPatch, isMobile, parseSettings } from './core/settings';
+import { InputMode } from './core/input/mode';
+import { Pause } from './core/pause';
+import { parsePlayer } from './entities/playerConfig';
+import { parseUiText } from './ui/uiText';
+import { mountSystemOverlays } from './ui/systemOverlays';
+import { applySettingsPatch, isMobile, parseSettings, type GameConfig } from './core/settings';
 import { loadSave, writeSave } from './core/save';
 import { parseAssets } from './core/assets/parse';
 import { AssetRegistry } from './core/assets/registry';
@@ -32,12 +38,14 @@ import { GalleryScene } from './scenes/GalleryScene';
 import type { GameContext } from './scenes/Scene';
 import settingsJson from './data/settings.json';
 import assetsJson from './data/assets.json';
+import playerJson from './data/player.json';
+import uiJson from './data/ui.json';
 
 const BASE = import.meta.env.BASE_URL; // "/Santa-s-most-wanted/"
 
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
-  const config = parseSettings(settingsJson);
+  const config: GameConfig = { ...parseSettings(settingsJson), player: parsePlayer(playerJson), text: parseUiText(uiJson) };
   const assetsData = parseAssets(assetsJson);
   const save = loadSave(config.defaults);
   let settings = save.settings;
@@ -47,6 +55,10 @@ async function boot(): Promise<void> {
   attachKeyboard(input);
   const view = new View(document.getElementById('game')!, config.render);
   const mobile = isMobile();
+  const pause = new Pause();
+  const inputMode = new InputMode(mobile ? 'touch' : 'keyboard');
+  inputMode.attach();
+  mountSystemOverlays(pause, inputMode, input, config.text);
   view.renderer.shadowMap.enabled = !mobile;
   view.renderer.shadowMap.type = THREE.PCFShadowMap;
   const r = config.render;
@@ -61,7 +73,7 @@ async function boot(): Promise<void> {
 
   const ctx: GameContext = {
     bus, input, view, post, config, save, ui, debug, assets, audio, params,
-    mobile,
+    mobile, pause, inputMode,
     settings: () => settings,
   };
 
@@ -86,6 +98,7 @@ async function boot(): Promise<void> {
   loading.remove();
 
   const loop = new Loop((dt, elapsed) => {
+    if (input.pressed('pause') && !pause.has('orientation')) pause.toggle('menu');
     scenes.frame(dt, elapsed);
     debug?.frame(dt);
     input.endFrame();

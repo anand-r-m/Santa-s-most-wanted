@@ -15,7 +15,7 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 
 ## DAY 1 — playable core
 - [x] **M1 World + rendering**: grid level loader, iso ortho camera, R1 night lighting, fog, snow, bloom on windows. Done when: the R1 layout renders from JSON at 60 fps.
-- [ ] **M2 Player + input**: movement with collision, dash, camera follow, keyboard + virtual joystick + buttons, portrait warning. Done when: playable on desktop and phone.
+- [x] **M2 Player + input**: movement with collision, dash, camera follow, keyboard + virtual joystick + buttons, portrait warning. Done when: playable on desktop and phone.
 - [ ] **M3 Delivery loop (exterior)**: target houses, chimney prompt, gifts remaining, dawn timer, DOM HUD per board 19. Done when: delivering every marked house ends the region.
 - [ ] **M4 Enemies + detection**: FSM (patrol → suspicious → chase → search → return), A*, ground vision cones, Wanted meter with spawns per level, arrest screen with charges from JSON. Done when: a tax agent can spot, chase and arrest Santa.
 - [ ] **M5 Interiors v1**: chimney → interior (dollhouse cut-away), one room template, wake meter, noise from movement and toys, a patrolling parent, place the gift, exit. Done when: the full outside → inside → outside loop works.
@@ -36,6 +36,7 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - [ ] **M16 Mobile QA + perf + final deploy + a 60-second demo checklist**. Done when: 30+ fps on a mid-range phone, the deploy is green and `docs/DEMO.md` exists.
 
 ## Decisions / simplifications
+- M2: camera bounds clamp is a fixed focus margin (`camera.boundsMargin` in player.json), not exact frustum maths: an iso camera on a rectangular map always shows some void at corners. Minimal pause card now; the real pause/settings menu is M13.
 - Outline pass (STYLE recommends it as default) postponed to M14; bloom ships now (pixel filter removed in A2).
 - Fog near/far are metres behind the camera focus point (ortho camera); tune in data/lighting.json.
 - R1 houses use City Kit suburban houses + procedural window glow panes; cabin-kit cottages are an M9/M14 upgrade.
@@ -48,6 +49,7 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - No CC0 Kerala/city-rooftop/boss music, and no Kerala architecture pack: see docs/ASSETS_TODO.md. Kerala buildings use procedural props.
 
 ## Session log
+- 2026-12-20: M2: Santa on the grid (AABB-vs-tile collision with sub-stepping, accel/decel, dash with i-frames + puff VFX), idle/walk/run weight blend, look-ahead camera clamped to level bounds with `boundsMargin`, floating joystick + thumb-arc buttons + pause (board 19), key hint bar, rotate-phone overlay + minimal pause card. Tunables: `src/data/player.json`; texts: `src/data/ui.json`. Attack/abilities/interact only emit `input:*` events. Debug: `free cam` button toggles the old fly camera.
 - 2026-12-20: A2c: role fixes (kid handheld ring light, no cones; yellow vest + short hip net launcher; grandpa cardigan/striped pyjamas/moustache; elf hat 50%; dad tripod chest-high; Santa attach offsets recomputed from bone bboxes: head y 0..0.33, torso back z -0.13, hands at bone-local (±0.26,0,0.08) rotated ∓45° to stay upright). Gallery: roles-only by default, props on demand, Prev/Next + role chips, orbit cam default (Game cam toggle), pan ×3.
 - 2026-12-20: A2b: gallery uses the real CameraRig (WASD pans, 'Orbit cam' toggle), Santa centred first, roles 3 m apart, labels follow each head bone, props sections laid out below in screen space. Ground = #B9C8E8 (was near-white → overexposed). New `render.glowMax` (settings.json) caps procedural emissives in gallery and game; ring light 0.8.
 - 2026-12-20: A2: pixel filter removed everywhere (code, settings, docs). Gallery: 10 roles in one screen-horizontal row, base models collapsed behind a panel toggle. 10 per-role atlases, per-role scales (santa 1.15×, elite 1.1×, kids 0.8×, elf 0.7×), accessories enlarged 1.3–2.8×.

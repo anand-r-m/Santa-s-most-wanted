@@ -6,6 +6,11 @@ import { applyLighting, parseLighting, type LightRig } from '../render/lighting'
 import { Snow } from '../render/particles/snow';
 import { loadLevel, type Level } from '../world/levelLoader';
 import { buildLevel, type BuiltLevel } from '../world/levelBuilder';
+import { Puffs } from '../render/particles/puffs';
+import { Player } from '../entities/player';
+import { clampAxis } from '../entities/cameraFollow';
+import { mountTouchControls } from '../ui/touchControls';
+import { mountKeyHints } from '../ui/keyHints';
 import { gridOverlay } from '../debug/gridOverlay';
 import lightingJson from '../data/lighting.json';
 
@@ -17,7 +22,7 @@ export function levelJson(id: string): unknown {
   return hit[1];
 }
 
-/** Region exterior. M1: renders the level from JSON with a debug fly camera (WASD). Player arrives in M2. */
+/** Region exterior: level from JSON, Santa (M2), follow camera. ?debug=1 adds a free camera toggle. */
 export class ExteriorScene implements Scene {
   readonly id = 'exterior' as const;
   readonly three = new THREE.Scene();
@@ -28,6 +33,13 @@ export class ExteriorScene implements Scene {
   private lights!: LightRig;
   private snow: Snow | null = null;
   private overlay: THREE.Object3D | null = null;
+  private player!: Player;
+  private puffs!: Puffs;
+  private hints: ReturnType<typeof mountKeyHints> | null = null;
+  private controlsOff: (() => void) | null = null;
+  private lookX = 0;
+  private lookZ = 0;
+  private freeCam = false;
   private cleanups: (() => void)[] = [];
 
   get camera(): THREE.Camera {
@@ -55,6 +67,7 @@ export class ExteriorScene implements Scene {
       ...l.houses.map((h) => h.model),
       ...l.props.map((p) => p.model),
       ...Object.values(l.chimneyModels ?? {}),
+      'santa',
     ]);
     if (ctx.debug) for (const w of ctx.assets.warnings) console.warn(w);
     this.built = buildLevel(this.level, ctx.assets);
@@ -64,7 +77,13 @@ export class ExteriorScene implements Scene {
       this.three.add(this.snow.points);
     }
     const [px, pz] = this.level.spawns.player;
+    this.puffs = new Puffs();
+    this.three.add(this.puffs.mesh);
+    this.player = new Player(ctx.config.player, this.level.grid, ctx.assets, ctx.bus, this.puffs, px + 0.5, pz + 0.5);
+    this.three.add(this.player.root);
     this.rig.snap(px + 0.5, pz + 0.5);
+    this.mountControls();
+    this.cleanups.push(ctx.inputMode.onChange(() => this.mountControls()));
 
     const d = ctx.debug;
     if (d) {
@@ -75,6 +94,11 @@ export class ExteriorScene implements Scene {
           return `${i.render.calls} calls · ${(i.render.triangles / 1000).toFixed(1)}k tris · inst ${this.built.stats.instancedMeshes}/${this.built.stats.instances} · obj ${this.built.stats.objects}`;
         }),
         d.info('focus', () => `${this.rig.focus.x.toFixed(1)}, ${this.rig.focus.z.toFixed(1)} · grid (G)`),
+        d.info('player', () => {
+          const m = this.player.motion;
+          return `${m.x.toFixed(2)}, ${m.z.toFixed(2)} · ${m.speed.toFixed(1)} m/s · dash ${m.dashReady ? 'ready' : m.dashCooldown.toFixed(2)}${m.invulnerable ? ' · INVULN' : ''}`;
+        }),
+        d.button('free cam', () => (this.freeCam = !this.freeCam)),
         d.button('grid', () => this.toggleGrid()),
         d.button('bloom', () => (ctx.post.bloomEnabled = !ctx.post.bloomEnabled)),
         d.button('gallery', () => (location.search = '?gallery=1&debug=1')),
@@ -93,17 +117,47 @@ export class ExteriorScene implements Scene {
     }
   }
 
+  /** Touch controls on touch devices, key hints on keyboard. Re-mounted when the player switches scheme. */
+  private mountControls(): void {
+    this.controlsOff?.();
+    this.controlsOff = null;
+    this.hints?.dispose();
+    this.hints = null;
+    const c = this.ctx;
+    if (c.inputMode.kind === 'touch') {
+      this.controlsOff = mountTouchControls(c.ui, c.input, c.bus, c.config.player, c.config.text);
+    } else {
+      this.hints = mountKeyHints(c.ui, c.config.text, c.config.player.hintSeconds);
+    }
+  }
+
   update(dt: number, t: number): void {
     const { input, config } = this.ctx;
+    const pc = config.player;
     if (input.pressed('debugGrid') && this.ctx.debug) this.toggleGrid();
-    // M1 debug fly-around: move the focus in screen space. Replaced by the player in M2.
-    const a = input.axis();
-    if (a.x || a.y) {
-      const sp = config.debug.flySpeed * dt;
-      const g = this.rig.focus.clone();
-      g.addScaledVector(this.rig.right, a.x * sp).addScaledVector(this.rig.forward, a.y * sp);
-      this.rig.follow(g.x, g.z);
-      this.rig.clamp(0, this.level.grid.w, 0, this.level.grid.h);
+    const g = this.level.grid;
+    this.player.update(dt, input, this.rig, !this.freeCam);
+    this.hints?.update(dt);
+    this.puffs.update(dt);
+    if (this.freeCam) {
+      // Debug free camera: WASD flies the focus; Santa stands still.
+      const a = input.axis();
+      if (a.x || a.y) {
+        const sp = config.debug.flySpeed * dt;
+        const f = this.rig.focus.clone();
+        f.addScaledVector(this.rig.right, a.x * sp).addScaledVector(this.rig.forward, a.y * sp);
+        this.rig.follow(f.x, f.z);
+        this.rig.clamp(0, g.w, 0, g.h);
+      }
+    } else {
+      // Follow with look-ahead along the velocity, clamped to the level (with a margin) so the edge isn't hugged.
+      const k = 1 - Math.exp(-pc.camera.lookAheadRate * dt);
+      const sp = Math.max(this.player.motion.speed, 1e-6);
+      const f = Math.min(1, sp / pc.runSpeed);
+      this.lookX += ((this.player.vx / sp) * f * pc.camera.lookAhead - this.lookX) * k;
+      this.lookZ += ((this.player.vz / sp) * f * pc.camera.lookAhead - this.lookZ) * k;
+      const m = pc.camera.boundsMargin;
+      this.rig.follow(clampAxis(this.player.x + this.lookX, g.w, m), clampAxis(this.player.z + this.lookZ, g.h, m));
     }
     this.rig.update(dt);
     this.lights.follow(this.rig.focus);
@@ -116,6 +170,9 @@ export class ExteriorScene implements Scene {
     for (const c of this.cleanups) c();
     this.cleanups = [];
     this.snow?.dispose();
+    this.controlsOff?.();
+    this.hints?.dispose();
+    this.puffs.dispose();
     disposeObject(this.three);
     this.three.clear();
   }

@@ -46,6 +46,20 @@ export class ModelInstance {
     this.current = name;
   }
 
+  /** Run several clips at once with the given weights (e.g. idle/walk/run by speed). Missing clips are skipped. */
+  blend(weights: Partial<Record<AnimName, number>>): void {
+    this.current = null;
+    for (const [name, w] of Object.entries(weights) as [AnimName, number][]) {
+      const a = this.actions.get(name);
+      if (!a) continue;
+      if (!a.isRunning()) {
+        a.reset();
+        a.play();
+      }
+      a.setEffectiveWeight(w);
+    }
+  }
+
   update(dt: number): void {
     this.mixer?.update(dt);
   }

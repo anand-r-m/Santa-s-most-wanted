@@ -23,6 +23,9 @@ export interface GameEvents {
   'delivery:done': { houseId: string; giftsLeft: number };
   'dawn:tick': { secondsLeft: number };
   'dawn:reached': Record<string, never>;
+  'input:attack': Record<string, never>;
+  'input:ability': { slot: 1 | 2 | 3 };
+  'input:interact': Record<string, never>;
   'ability:used': { id: string; cooldown: number };
   'audio:play': { id: string; at?: { x: number; z: number } };
 }

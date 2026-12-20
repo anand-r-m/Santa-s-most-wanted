@@ -1,5 +1,7 @@
 import { V, type Json } from '../data/validate';
 import type { SettingsPatch } from './events';
+import type { PlayerConfig } from '../entities/playerConfig';
+import type { UiText } from '../ui/uiText';
 
 export interface Settings {
   musicVolume: number;
@@ -26,14 +28,19 @@ export interface RenderConfig {
   snowCountMobile: number;
 }
 
-export interface GameConfig {
+export interface SettingsConfig {
   defaults: Settings;
   camera: CameraConfig;
   render: RenderConfig;
   debug: { flySpeed: number };
 }
 
-export function parseSettings(raw: Json, file = 'settings.json'): GameConfig {
+export interface GameConfig extends SettingsConfig {
+  player: PlayerConfig;
+  text: UiText;
+}
+
+export function parseSettings(raw: Json, file = 'settings.json'): SettingsConfig {
   const v = new V(file);
   const o = v.obj(raw, '$');
   const d = v.obj(o.defaults, 'defaults');

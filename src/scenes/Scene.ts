@@ -9,6 +9,8 @@ import type { UIRoot } from '../ui/root';
 import type { AssetRegistry } from '../core/assets/registry';
 import type { Post } from '../render/post';
 import type { AudioManager } from '../core/audio';
+import type { Pause } from '../core/pause';
+import type { InputMode } from '../core/input/mode';
 
 /** Everything a scene may use. Passed in on enter. */
 export interface GameContext {
@@ -25,6 +27,8 @@ export interface GameContext {
   audio: AudioManager;
   params: URLSearchParams;
   mobile: boolean;
+  pause: Pause;
+  inputMode: InputMode;
 }
 
 export interface Scene {

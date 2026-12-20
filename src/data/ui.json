@@ -1,0 +1,13 @@
+{
+  "rotate": { "title": "Rotate your phone", "body": "Santa needs landscape to sneak around." },
+  "paused": { "title": "Paused", "body": "Take a breath. The kids are still asleep.", "resume": "Resume" },
+  "hints": [
+    { "keys": ["W", "A", "S", "D"], "label": "Move" },
+    { "keys": ["Shift"], "label": "Dash" },
+    { "keys": ["J", "Space"], "label": "Attack" },
+    { "keys": ["1", "2", "3"], "label": "Abilities" },
+    { "keys": ["E"], "label": "Interact" },
+    { "keys": ["Esc"], "label": "Pause" }
+  ],
+  "touch": { "attack": "HIT", "dash": "DASH", "interact": "USE", "pause": "II" }
+}

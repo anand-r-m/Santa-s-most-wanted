@@ -42,7 +42,7 @@ export class SceneManager {
   frame(dt: number, elapsed: number): void {
     const s = this.active;
     if (!s) return;
-    s.update(dt, elapsed);
+    if (!this.ctx.pause.paused) s.update(dt, elapsed);
     if (s.three && s.camera) this.ctx.post.render(s.three, s.camera, dt);
   }
 }
