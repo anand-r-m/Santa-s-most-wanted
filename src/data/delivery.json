@@ -1,0 +1,65 @@
+{
+  "interact": { "range": 1.7 },
+  "marker": {
+    "model": "gift_golden",
+    "scale": 1.5,
+    "height": 1.5,
+    "bobAmplitude": 0.18,
+    "bobSpeed": 2.2,
+    "spinSpeed": 0.9,
+    "glowColor": "#FFB547",
+    "glowSize": 3.2,
+    "glowIntensity": 0.9
+  },
+  "anim": {
+    "hopSeconds": 0.55,
+    "hopHeight": 0.8,
+    "dropSeconds": 0.55,
+    "giftModel": "gift_classic",
+    "giftScale": 1.2,
+    "giftStartHeight": 1.3,
+    "giftArcHeight": 1.6,
+    "chimneyDropDepth": 0.4
+  },
+  "sparkle": { "count": 30, "color": "#F2C94C", "size": 0.16, "seconds": 0.9 },
+  "wreath": { "radius": 0.34, "tube": 0.09, "color": "#3F9C5A", "bowColor": "#D6342E", "height": 0.3 },
+  "offscreen": {
+    "count": 3,
+    "arrowSize": 40,
+    "insetDesktop": { "top": 84, "right": 20, "bottom": 70, "left": 20 },
+    "insetTouch": { "top": 64, "right": 20, "bottom": 190, "left": 20 }
+  },
+  "dawn": {
+    "warnSeconds": 60,
+    "look": {
+      "background": "#7A4F86",
+      "fog": "#C9788A",
+      "hemiSky": "#FFB58A",
+      "hemiGround": "#4A3A5A",
+      "moon": "#FFD2A0",
+      "fill": "#FFB547",
+      "hemiMul": 1.5,
+      "moonMul": 1.6,
+      "fillMul": 3
+    }
+  },
+  "hud": {
+    "cookies": 5,
+    "stars": 5
+  },
+  "text": {
+    "dawnLabel": "TO DAWN",
+    "giftsLabel": "LEFT",
+    "wantedLabel": "NAUGHTY",
+    "plusOne": "+1",
+    "distanceUnit": "m",
+    "prompt": { "label": "Deliver", "key": "E" },
+    "fail": { "title": "Dawn broke", "body": "The sun is up and the kids are awake. Santa has to hide until next year.", "retry": "Retry" },
+    "complete": {
+      "title": "Region complete",
+      "timeLeft": "Time left",
+      "gifts": "Gifts delivered",
+      "again": "Play again"
+    }
+  }
+}

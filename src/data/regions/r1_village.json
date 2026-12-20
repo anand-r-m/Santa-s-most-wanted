@@ -2,7 +2,7 @@
  "id": "r1_village",
  "name": "Snowy Village",
  "lighting": "r1_night",
- "dawnSeconds": 300,
+ "dawnSeconds": 360,
  "floors": {
   "snow": {
    "color": "#E8F0FF"

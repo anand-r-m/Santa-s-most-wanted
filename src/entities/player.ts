@@ -18,6 +18,8 @@ export class Player {
   readonly motion: PlayerMotion;
   readonly model: ModelInstance;
   readonly root: THREE.Object3D;
+  /** Extra height above the ground (delivery hop). */
+  lift = 0;
   private puffTimer = 0;
   private lastX: number;
   private lastZ: number;
@@ -83,7 +85,7 @@ export class Player {
   }
 
   private syncTransform(): void {
-    this.root.position.set(this.motion.x, 0, this.motion.z);
+    this.root.position.set(this.motion.x, this.lift, this.motion.z);
     this.root.rotation.y = this.motion.facing;
   }
 }

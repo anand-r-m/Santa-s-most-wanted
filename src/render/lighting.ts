@@ -50,6 +50,8 @@ export function parseLighting(raw: Json, file = 'lighting.json'): Record<string,
 export interface LightRig {
   group: THREE.Group;
   moon: THREE.DirectionalLight;
+  hemi: THREE.HemisphereLight;
+  fill: THREE.AmbientLight;
   /** Keep the shadow frustum centred on the focus point. */
   follow(target: THREE.Vector3): void;
 }
@@ -65,7 +67,8 @@ export function applyLighting(
   const g = new THREE.Group();
   g.name = 'lighting';
   const k = p.exposure;
-  g.add(new THREE.HemisphereLight(p.hemi.sky, p.hemi.ground, p.hemi.intensity * k));
+  const hemi = new THREE.HemisphereLight(p.hemi.sky, p.hemi.ground, p.hemi.intensity * k);
+  g.add(hemi);
   const fill = new THREE.AmbientLight(p.fill.color, p.fill.intensity * k);
   g.add(fill);
   const moon = new THREE.DirectionalLight(p.moon.color, p.moon.intensity * k);
@@ -85,6 +88,8 @@ export function applyLighting(
   return {
     group: g,
     moon,
+    hemi,
+    fill,
     follow(t) {
       moon.target.position.copy(t);
       moon.position.copy(t).add(dir);

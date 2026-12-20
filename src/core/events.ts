@@ -20,9 +20,15 @@ export interface GameEvents {
   'wanted:changed': { level: number; prev: number };
   'noise:emitted': { x: number; z: number; radius: number; source: string };
   'interact:prompt': { label: string; key: string } | null;
-  'delivery:done': { houseId: string; giftsLeft: number };
+  /** Santa starts delivering to a house. M3: the exterior plays a short hop; M5: the interior scene takes over. Whoever handles it must emit delivery:complete. */
+  'delivery:start': { houseId: string };
+  'delivery:complete': { houseId: string };
+  /** After the system accepted delivery:complete. */
+  'delivery:done': { houseId: string; giftsLeft: number; total: number };
   'dawn:tick': { secondsLeft: number };
   'dawn:reached': Record<string, never>;
+  'region:complete': { secondsLeft: number; delivered: number; total: number };
+  'region:failed': { reason: 'dawn' };
   'input:attack': Record<string, never>;
   'input:ability': { slot: 1 | 2 | 3 };
   'input:interact': Record<string, never>;

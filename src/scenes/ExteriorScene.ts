@@ -12,6 +12,7 @@ import { clampAxis } from '../entities/cameraFollow';
 import { mountTouchControls } from '../ui/touchControls';
 import { mountKeyHints } from '../ui/keyHints';
 import { gridOverlay } from '../debug/gridOverlay';
+import { RegionLoop } from './exterior/regionLoop';
 import lightingJson from '../data/lighting.json';
 
 const LEVELS = import.meta.glob('../data/regions/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
@@ -35,6 +36,7 @@ export class ExteriorScene implements Scene {
   private overlay: THREE.Object3D | null = null;
   private player!: Player;
   private puffs!: Puffs;
+  private region!: RegionLoop;
   private hints: ReturnType<typeof mountKeyHints> | null = null;
   private controlsOff: (() => void) | null = null;
   private lookX = 0;
@@ -82,6 +84,7 @@ export class ExteriorScene implements Scene {
     this.player = new Player(ctx.config.player, this.level.grid, ctx.assets, ctx.bus, this.puffs, px + 0.5, pz + 0.5);
     this.three.add(this.player.root);
     this.rig.snap(px + 0.5, pz + 0.5);
+    this.region = new RegionLoop(ctx, this.three, this.level, this.built, this.player, this.lights);
     this.mountControls();
     this.cleanups.push(ctx.inputMode.onChange(() => this.mountControls()));
 
@@ -136,7 +139,7 @@ export class ExteriorScene implements Scene {
     const pc = config.player;
     if (input.pressed('debugGrid') && this.ctx.debug) this.toggleGrid();
     const g = this.level.grid;
-    this.player.update(dt, input, this.rig, !this.freeCam);
+    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked);
     this.hints?.update(dt);
     this.puffs.update(dt);
     if (this.freeCam) {
@@ -160,6 +163,7 @@ export class ExteriorScene implements Scene {
       this.rig.follow(clampAxis(this.player.x + this.lookX, g.w, m), clampAxis(this.player.z + this.lookZ, g.h, m));
     }
     this.rig.update(dt);
+    this.region.update(dt, t, this.player, this.rig.camera);
     this.lights.follow(this.rig.focus);
     this.snow?.update(dt, t, this.rig.focus);
     for (const m of this.built.animated) m.update(dt);
@@ -169,6 +173,7 @@ export class ExteriorScene implements Scene {
   exit(): void {
     for (const c of this.cleanups) c();
     this.cleanups = [];
+    this.region.dispose();
     this.snow?.dispose();
     this.controlsOff?.();
     this.hints?.dispose();
