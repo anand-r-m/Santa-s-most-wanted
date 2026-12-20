@@ -26,7 +26,7 @@
 .tc-pause { right: calc(env(safe-area-inset-right, 0px) + 16px); top: calc(env(safe-area-inset-top, 0px) + 16px); bottom: auto; border-radius: 12px; width: 48px; height: 48px; }
 .tc-hidden { display: none !important; }
 
-.key-hints { display: flex; align-items: flex-end; justify-content: center; padding-bottom: var(--safe-bottom); }
+.key-hints { display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(var(--safe-bottom) + 76px); }
 .hint-bar {
   display: flex; gap: 18px; padding: 8px 16px; border-radius: 12px; background: rgba(15, 22, 48, 0.72);
   transition: opacity 1.2s; opacity: 1; font-size: 14px;

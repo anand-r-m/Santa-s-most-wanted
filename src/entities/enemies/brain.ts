@@ -87,6 +87,11 @@ export abstract class EnemyBrain {
     this.lost = 0;
   }
 
+  /** Drop whatever it is doing and walk back to its post (phone knocked away, defeated trap rearm…). */
+  standDown(): void {
+    this.enter('return');
+  }
+
   /** Send it to look around a point (camera-trap responder, map-edge reinforcements). */
   dispatch(x: number, z: number): void {
     this.startSearch({ x, z });

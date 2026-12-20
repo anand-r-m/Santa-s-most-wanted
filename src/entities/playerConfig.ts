@@ -1,4 +1,5 @@
 import { V, type Json } from '../data/validate';
+import { parseCombat, type CombatConfig } from '../systems/combat/combatConfig';
 
 export interface PlayerConfig {
   walkSpeed: number;
@@ -12,6 +13,7 @@ export interface PlayerConfig {
   camera: { lookAhead: number; lookAheadRate: number; boundsMargin: number };
   touch: { joystickRadius: number; deadzone: number };
   hintSeconds: number;
+  combat: CombatConfig;
 }
 
 export function parsePlayer(raw: Json, file = 'player.json'): PlayerConfig {
@@ -46,5 +48,6 @@ export function parsePlayer(raw: Json, file = 'player.json'): PlayerConfig {
       deadzone: v.num(t.deadzone, 'touch.deadzone', 0, 0.9),
     },
     hintSeconds: v.num(o.hintSeconds, 'hintSeconds', 0),
+    combat: parseCombat(v, o.combat),
   };
 }

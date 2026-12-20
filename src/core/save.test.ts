@@ -3,7 +3,7 @@ import { loadSave, writeSave, SAVE_KEY, type StorageLike } from './save';
 import { applySettingsPatch, parseSettings, type Settings } from './settings';
 import settingsJson from '../data/settings.json';
 
-const defaults: Settings = { musicVolume: 0.5, sfxVolume: 0.5, outline: true };
+const defaults: Settings = { musicVolume: 0.5, sfxVolume: 0.5, outline: true, reduceShake: false };
 
 function mem(): StorageLike & { m: Map<string, string> } {
   const m = new Map<string, string>();

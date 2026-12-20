@@ -7,6 +7,7 @@ export interface SettingsPatch {
   musicVolume?: number;
   sfxVolume?: number;
   outline?: boolean;
+  reduceShake?: boolean;
 }
 
 export interface GameEvents {
@@ -26,7 +27,7 @@ export interface GameEvents {
   /** Raise (or lower) the Wanted meter. Spottings, traps, failed riddles (M7), woken kids (M5)… */
   'wanted:add': { amount: number; source: string };
   'wanted:changed': { level: number; prev: number };
-  'noise:emitted': { x: number; z: number; radius: number; source: string };
+  'noise:emitted': { x: number; z: number; radius: number; source: string; boost?: number };
   'interact:prompt': { label: string; key: string } | null;
   /** Santa starts delivering to a house. The exterior's ChimneyTrip drops him into the interior; it emits delivery:complete when he is back out. */
   'delivery:start': { houseId: string };
@@ -40,8 +41,15 @@ export interface GameEvents {
   'interior:exit': { houseId: string };
   /** The kid's wake meter filled. M5: sits up, Wanted +2, parent searches. M7 hooks talk-your-way-out here. */
   'interior:kidWoke': { houseId: string };
-  /** Milk & cookies etc. Health itself is M6. */
+  /** Milk & cookies etc. The exterior's CombatLoop owns health: it applies this and re-announces `player:health`. */
   'player:healed': { amount: number; source: string };
+  /** Santa's cookies changed (damage, heal, refill). The HUD follows this. */
+  'player:health': { hp: number; max: number };
+  /** Santa swung the candy cane (combo step 1..3). SFX hook. */
+  'combat:swing': { combo: number };
+  /** Something got hit. `kind`: melee / snowball / coal / hohoho / lunge. SFX hook. */
+  'combat:hit': { x: number; z: number; kind: string; targetId: string };
+  'combat:defeated': { x: number; z: number; enemyId: string };
   /** After the system accepted delivery:complete. */
   'delivery:done': { houseId: string; giftsLeft: number; total: number };
   'dawn:tick': { secondsLeft: number };
@@ -52,6 +60,8 @@ export interface GameEvents {
   'input:ability': { slot: 1 | 2 | 3 };
   'input:interact': Record<string, never>;
   'ability:used': { id: string; cooldown: number };
+  /** An ability was pressed but is cooling down / disabled (SFX hook). */
+  'ability:denied': { id: string };
   'audio:play': { id: string; at?: { x: number; z: number } };
 }
 

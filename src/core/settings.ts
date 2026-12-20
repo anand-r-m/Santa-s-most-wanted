@@ -7,6 +7,8 @@ export interface Settings {
   musicVolume: number;
   sfxVolume: number;
   outline: boolean;
+  /** Accessibility: no camera shake (M13 adds the toggle). */
+  reduceShake: boolean;
 }
 
 export interface CameraConfig {
@@ -41,6 +43,7 @@ export interface SettingsConfig {
   camera: CameraConfig;
   render: RenderConfig;
   debug: { flySpeed: number };
+  combat: { shakeStrength: number; hitStopScale: number };
 }
 
 export interface GameConfig extends SettingsConfig {
@@ -57,12 +60,14 @@ export function parseSettings(raw: Json, file = 'settings.json'): SettingsConfig
   const b = v.obj(r.bloom, 'render.bloom');
   const dbg = v.obj(o.debug ?? {}, 'debug');
   const w = v.obj(o.world ?? {}, 'world');
+  const cm = v.obj(o.combat ?? {}, 'combat');
   return {
     world: { characterScale: v.optNum(w.characterScale, 'world.characterScale', 1, 0.05, 5) },
     defaults: {
       musicVolume: v.num(d.musicVolume, 'defaults.musicVolume', 0, 1),
       sfxVolume: v.num(d.sfxVolume, 'defaults.sfxVolume', 0, 1),
       outline: v.bool(d.outline, 'defaults.outline'),
+      reduceShake: v.optBool(d.reduceShake, 'defaults.reduceShake', false),
     },
     camera: {
       pitchDeg: v.num(c.pitchDeg, 'camera.pitchDeg', 10, 89),
@@ -86,6 +91,7 @@ export function parseSettings(raw: Json, file = 'settings.json'): SettingsConfig
       snowCountMobile: v.num(r.snowCountMobile, 'render.snowCountMobile', 0),
     },
     debug: { flySpeed: v.optNum(dbg.flySpeed, 'debug.flySpeed', 10, 0) },
+    combat: { shakeStrength: v.optNum(cm.shakeStrength, 'combat.shakeStrength', 1, 0), hitStopScale: v.optNum(cm.hitStopScale, 'combat.hitStopScale', 1, 0) },
   };
 }
 
@@ -96,6 +102,7 @@ export function applySettingsPatch(s: Settings, p: SettingsPatch): Settings {
     musicVolume: p.musicVolume !== undefined ? clamp(p.musicVolume) : s.musicVolume,
     sfxVolume: p.sfxVolume !== undefined ? clamp(p.sfxVolume) : s.sfxVolume,
     outline: p.outline ?? s.outline,
+    reduceShake: p.reduceShake ?? s.reduceShake,
   };
 }
 

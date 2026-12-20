@@ -1,6 +1,7 @@
 /** Builds the Enemy list for a level from its JSON spawns (traps get a hidden responder at their door). */
 import type { AssetRegistry } from '../../core/assets/registry';
 import type { Level } from '../../world/levelLoader';
+import type { SightGrid } from '../../world/sight';
 import { Enemy } from './enemy';
 import type { EnemiesConfig } from './enemyConfig';
 
@@ -32,7 +33,7 @@ export function enemyModels(cfg: EnemiesConfig, level: Level): string[] {
   return [...ids];
 }
 
-export function spawnLevelEnemies(cfg: EnemiesConfig, level: Level, assets: AssetRegistry, rng: () => number): { enemies: Enemy[]; traps: TrapLink[] } {
+export function spawnLevelEnemies(cfg: EnemiesConfig, level: Level, assets: AssetRegistry, rng: () => number, sight: SightGrid = level.grid): { enemies: Enemy[]; traps: TrapLink[] } {
   const enemies: Enemy[] = [];
   const traps: TrapLink[] = [];
   const counts = new Map<string, number>();
@@ -44,7 +45,7 @@ export function spawnLevelEnemies(cfg: EnemiesConfig, level: Level, assets: Asse
   level.spawns.enemies.forEach((sp, i) => {
     const type = enemyType(cfg, sp.type, `${level.id} spawns.enemies[${i}]`);
     const { x, z } = centre(sp.tile);
-    const e = new Enemy({ id: nextId(sp.type), type, x, z, facing: sp.facing, waypoints: sp.patrol.map(centre), rng }, level.grid, assets, cfg);
+    const e = new Enemy({ id: nextId(sp.type), type, x, z, facing: sp.facing, waypoints: sp.patrol.map(centre), rng }, level.grid, assets, cfg, sight);
     enemies.push(e);
     if (type.kind !== 'trap') return;
     const door = sp.door ?? sp.tile;
@@ -52,7 +53,7 @@ export function spawnLevelEnemies(cfg: EnemiesConfig, level: Level, assets: Asse
     if (type.responder) {
       const rt = enemyType(cfg, type.responder, `enemies.json ${type.id}.responder`);
       const d = centre(door);
-      responder = new Enemy({ id: nextId(rt.id), type: rt, x: d.x, z: d.z, facing: sp.facing, waypoints: [], rng }, level.grid, assets, cfg);
+      responder = new Enemy({ id: nextId(rt.id), type: rt, x: d.x, z: d.z, facing: sp.facing, waypoints: [], rng }, level.grid, assets, cfg, sight);
       enemies.push(responder);
     }
     traps.push({ trap: e, responder, door });

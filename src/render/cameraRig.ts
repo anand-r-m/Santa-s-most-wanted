@@ -13,6 +13,8 @@ export class CameraRig {
   readonly right = new THREE.Vector3();
   readonly forward = new THREE.Vector3();
   shake = 0;
+  /** Combat screen shake: amplitude (m) that decays fast. Use `kick`. */
+  private kickAmp = 0;
 
   constructor(private cfg: CameraConfig, mobile: boolean) {
     this.viewHeight = (mobile ? cfg.viewHeightMobile : cfg.viewHeight) / cfg.zoom;
@@ -62,14 +64,21 @@ export class CameraRig {
     this.goal.z = THREE.MathUtils.clamp(this.goal.z, minZ, maxZ);
   }
 
+  /** Add a shake impulse (metres of jitter at its peak). Keeps the stronger of overlapping kicks. */
+  kick(amount: number): void {
+    this.kickAmp = Math.max(this.kickAmp, amount);
+  }
+
   update(dt: number): void {
     this.focus.lerp(this.goal, damp(this.cfg.followLerp, dt));
     this.shake = Math.max(0, this.shake - dt);
+    this.kickAmp *= Math.exp(-10 * dt);
+    if (this.kickAmp < 0.005) this.kickAmp = 0;
     this.apply(dt);
   }
 
   private apply(_dt: number): void {
-    const s = this.shake > 0 ? this.shake * 0.4 : 0;
+    const s = (this.shake > 0 ? this.shake * 0.4 : 0) + this.kickAmp;
     const jx = s ? (Math.random() - 0.5) * s : 0;
     const jz = s ? (Math.random() - 0.5) * s : 0;
     this.camera.position.copy(this.focus).add(this.offset);

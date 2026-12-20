@@ -3,7 +3,10 @@
   "title": "ARREST REPORT",
   "stamp": "ARRESTED",
   "subject": "CLAUS, S. (a.k.a. Kris Kringle, Father Christmas)",
-  "placard": ["G.A.S.T. #000001", "CLAUS, S."],
+  "placard": [
+    "G.A.S.T. #000001",
+    "CLAUS, S."
+  ],
   "labels": {
     "subject": "SUBJECT",
     "arrestedBy": "ARRESTED BY",
@@ -15,7 +18,10 @@
   "retry": "Appeal (Retry)",
   "quit": "Accept fate",
   "date": "Dec 25",
-  "night": { "startHour": 22, "endHour": 6 },
+  "night": {
+    "startHour": 22,
+    "endHour": 6
+  },
   "locations": [
     "Chimney, 14 Lantern Lane",
     "Front lawn, 3 Holly Close",
@@ -70,6 +76,16 @@
         "Disturbing a man who was 'just checking the bins'.",
         "Stepping on a lawn that was literally just snowed on.",
         "Making the neighbourhood WhatsApp group go off at 3 AM."
+      ]
+    },
+    "resisting": {
+      "officer": "Agent D. Bitt, Tax Agent (bruised, gift-wrapped colleague nearby)",
+      "charges": [
+        "Resisting arrest with a candy cane. Assault with intent to jingle.",
+        "Resisting arrest. Unlicensed snowball volley (3 counts, 1 in the eye).",
+        "Resisting arrest. Deploying a coal bomb in a residential area.",
+        "Resisting arrest by means of an unlicensed 'HO HO HO'. Noise ordinance violated.",
+        "Resisting arrest. Gift-wrapping a federal employee without a permit."
       ]
     }
   }

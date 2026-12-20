@@ -48,6 +48,12 @@ export class PlayerMotion {
     return Math.hypot(this.vx, this.vz);
   }
 
+  /** Instant velocity change (melee lurch, hurt knockback). Decays through the normal accel/decel. */
+  impulse(vx: number, vz: number): void {
+    this.vx += vx;
+    this.vz += vz;
+  }
+
   /**
    * @param mx,mz desired direction in world space, length ≤ 1 (stick deflection scales speed)
    * @returns true on the frame a dash starts

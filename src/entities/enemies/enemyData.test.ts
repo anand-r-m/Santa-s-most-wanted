@@ -24,7 +24,7 @@ describe('enemies.json', () => {
 
   it('chase is slower than Santa’s run (escape is possible) and faster than his walk', () => {
     const player = JSON.parse(readFileSync(resolve(__dirname, '../../data/player.json'), 'utf8')) as { walkSpeed: number; runSpeed: number };
-    for (const t of Object.values(enemies.types).filter((x) => x.arrests)) {
+    for (const t of Object.values(enemies.types).filter((x) => x.kind === 'chaser')) {
       expect(t.speed.chase).toBeLessThan(player.runSpeed);
       expect(t.speed.chase).toBeGreaterThan(player.walkSpeed);
     }

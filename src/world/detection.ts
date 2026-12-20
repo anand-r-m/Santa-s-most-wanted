@@ -97,6 +97,11 @@ export class Awareness {
     this.value = Math.max(this.value, this.cfg.noiseBump);
   }
 
+  /** A loud shock (HO HO HO!): add awareness directly. Never latches `spotted` by itself (that needs sight). */
+  bump(amount: number): void {
+    this.value = Math.max(this.value, Math.min(0.999, this.value + amount));
+  }
+
   reset(): void {
     this.value = 0;
     this.spotted = false;
@@ -108,6 +113,8 @@ export interface Noise {
   z: number;
   radius: number;
   source: string;
+  /** Every watcher that hears it also gains this much awareness (0..1). */
+  boost?: number;
 }
 
 export function hears(h: HearingConfig, pose: Pose, n: Noise): boolean {
@@ -213,6 +220,7 @@ export class DetectionSystem {
       for (const nz of noises) {
         if (hears(w.cfg.hearing, w.pose, nz)) {
           w.awareness.hear();
+          if (nz.boost) w.awareness.bump(nz.boost);
           p.noise = nz;
         }
       }

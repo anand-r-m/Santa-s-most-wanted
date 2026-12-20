@@ -79,7 +79,7 @@ export function mountTouchControls(ui: UIRoot, input: Input, bus: EventBus, cfg:
   zone.addEventListener('pointercancel', end);
 
   const makeBtn = (action: Action, label: string, size: number, cls: string): HTMLButtonElement => {
-    const b = h('button', { class: `tc-btn ${cls}`, type: 'button', 'aria-label': action }, label);
+    const b = h('button', { class: `tc-btn ${cls}`, type: 'button', 'aria-label': action, 'data-action': action }, label);
     b.style.width = b.style.height = `${size}px`;
     let id = -1;
     b.addEventListener('pointerdown', (e) => {

@@ -10,6 +10,11 @@ export class StreamerBrain extends EnemyBrain {
   /** True while the camera is on Santa (the owner adds Wanted per second). */
   filming = false;
 
+  override standDown(): void {
+    this.filming = false;
+    super.standDown();
+  }
+
   protected onSpot(_p: Perception): void {
     this.enter('film');
     this.filming = true;

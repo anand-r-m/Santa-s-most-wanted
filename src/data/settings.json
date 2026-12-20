@@ -2,7 +2,8 @@
   "defaults": {
     "musicVolume": 0.6,
     "sfxVolume": 0.8,
-    "outline": true
+    "outline": true,
+    "reduceShake": false
   },
   "world": {
     "characterScale": 0.75
@@ -30,5 +31,9 @@
   },
   "debug": {
     "flySpeed": 10
+  },
+  "combat": {
+    "shakeStrength": 1,
+    "hitStopScale": 1
   }
 }

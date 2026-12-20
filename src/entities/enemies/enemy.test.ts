@@ -36,20 +36,20 @@ function sim(w: ReturnType<typeof world>, at: Where, seconds: number, until: (e:
   for (let t = 0; t < seconds; t += dt) {
     const p = typeof at === 'function' ? at() : at;
     w.det.update(dt, { x: p.x, z: p.z, detectable: true });
-    for (const e of w.enemies) if (until(e, e.update(dt, t))) return t;
+    for (const e of w.enemies) if (until(e, e.update(dt, t, p))) return t;
   }
   return Infinity;
 }
 
 describe('R1 enemies (integration)', () => {
-  it('a tax agent spots, chases and catches Santa standing on his patrol lane', () => {
+  it('a tax agent spots, chases and winds up a lunge at Santa standing on his patrol lane', () => {
     const w = world();
     const agent = w.enemies.find((e) => e.id === 'tax_agent#1')!;
     let spotted = false;
     const t = sim(w, { x: 10.5, z: 3.5 }, 40, (e, ev) => {
       if (e !== agent) return false;
       if (ev.includes('spotted')) spotted = true;
-      return e.canCatch && Math.hypot(e.x - 10.5, e.z - 3.5) <= cfg.catchRadius;
+      return e.lunge?.phase === 'windup';
     });
     expect(spotted).toBe(true);
     expect(t).toBeLessThan(40);

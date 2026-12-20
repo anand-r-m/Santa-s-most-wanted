@@ -19,7 +19,7 @@ const STAR = '<polygon points="20,3 25,15 37,16 28,24 31,36 20,29 9,36 12,24 3,1
 const GIFT = '<rect x="5" y="15" width="30" height="20" rx="3" fill="#D6342E"/><rect x="3" y="10" width="34" height="7" rx="2" fill="#E8574F"/><rect x="17" y="10" width="6" height="25" fill="#F2C94C"/>';
 
 export interface Hud {
-  /** Placeholder slots: M6 fills cookies (also follows player:damaged), M4 fills stars (also follows wanted:changed). */
+  /** Placeholder slots: M6 combat fills cookies (follows player:health), M4 fills stars (also follows wanted:changed). */
   setHealth(cookies: number): void;
   setWanted(level: number): void;
   dispose(): void;
@@ -85,7 +85,7 @@ export function mountHud(ui: UIRoot, bus: EventBus, mode: InputMode, cfg: Delive
       }
     }),
     bus.on('wanted:changed', ({ level }) => setWanted(level)),
-    bus.on('player:damaged', ({ hp }) => setHealth(hp)),
+    bus.on('player:health', ({ hp }) => setHealth(hp)),
   ];
   return {
     setHealth,

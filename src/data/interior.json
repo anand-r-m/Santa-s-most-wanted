@@ -112,7 +112,7 @@
     "wanted": 2
   },
   "cookies": {
-    "heal": 0.5
+    "heal": 1
   },
   "gift": {
     "model": "gift_classic",
@@ -144,9 +144,9 @@
       "awake": "AWAKE!",
       "woke": "!!"
     },
-    "nom": "Nom! +½ cookie",
-    "hintKeys": "Shhh… toys squeak. Hold C to tiptoe, hide behind furniture, hold Tab for the map",
-    "hintTouch": "Shhh… toys squeak. Push the stick gently to tiptoe, hide behind furniture, hold MAP to see the house",
+    "nom": "Nom! +\u00bd cookie",
+    "hintKeys": "Shhh\u2026 toys squeak. Hold C to tiptoe, hide behind furniture, hold Tab for the map",
+    "hintTouch": "Shhh\u2026 toys squeak. Push the stick gently to tiptoe, hide behind furniture, hold MAP to see the house",
     "exitReady": "Gift placed! Back up the chimney",
     "letterFirst": "Read the kid's letter first (bedside table)",
     "hidden": "Hidden",
