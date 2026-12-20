@@ -32,11 +32,12 @@
 .hint-toast-layer { z-index: 6; }
 .hint-toast {
   position: absolute; left: 50%; top: calc(var(--safe-top) + 120px); transform: translate(-50%, -12px); opacity: 0;
-  transition: opacity 0.25s, transform 0.25s; white-space: nowrap; padding: 8px 18px; border-radius: 3px;
+  transition: opacity 0.25s, transform 0.25s; width: max-content; max-width: min(560px, calc(100vw - var(--safe-left) - var(--safe-right) - 24px)); text-align: center; line-height: 1.25; padding: 8px 18px; border-radius: 3px;
   background: var(--paper); color: var(--ink-black); box-shadow: 0 5px 0 #B9B4A4;
   font-family: var(--font-mono); font-weight: 700; font-size: 16px;
 }
 .hint-toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (max-height: 500px) { .hint-toast { font-size: 12px; padding: 5px 12px; top: calc(var(--safe-top) + 62px); } }
 
 /* Objective chain (read letter → place gift → escape), under the dawn bar */
 .objective-layer { z-index: 5; pointer-events: none; }
