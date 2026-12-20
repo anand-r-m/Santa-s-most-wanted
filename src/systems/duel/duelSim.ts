@@ -3,53 +3,18 @@
  * The scene feeds it Santa's body (from the Player entity), the frame's presses, and renders what it exposes;
  * every outcome (win / lose / escape) and every hit comes back as a DuelEvent.
  */
-import type { AbilityId, AbilitiesConfig, CombatConfig } from '../combat/combatConfig';
+import { abilityInfo, type AbilityId } from '../combat/combatConfig';
 import { Cooldowns } from '../combat/cooldowns';
 import { EnemyCombat } from '../combat/enemyCombat';
-import type { PlayerHealth } from '../combat/health';
 import { inMeleeArc, MeleeCombo } from '../combat/melee';
 import { Bombs, fanDirections, Snowballs } from '../combat/projectiles';
 import { yawTo } from '../../world/sight';
-import type { DuelEnemyDef, DuelsConfig, MoveDef } from './duelConfig';
+import type { DuelEvent, DuelInput, DuelOutcome, DuelSetup } from './duelTypes';
 import { DuelEnemyAi } from './enemyAi';
 
-export interface SantaBody {
-  x: number;
-  z: number;
-  facing: number;
-  /** Dash i-frames. */
-  invulnerable: boolean;
-  impulse(vx: number, vz: number): void;
-}
-
-export type DuelOutcome = 'win' | 'lose' | 'escape';
-
-export type DuelEvent =
-  | { type: 'swing'; combo: number }
-  | { type: 'hit'; target: 'enemy' | 'santa'; x: number; z: number; damage: number; kind: string; big: boolean }
-  | { type: 'telegraph'; move: MoveDef }
-  | { type: 'fire'; move: MoveDef }
-  | { type: 'ability'; id: AbilityId }
-  | { type: 'denied'; id: string }
-  | { type: 'boom'; x: number; z: number }
-  | { type: 'shout' }
-  | { type: 'blind' }
-  | { type: 'stun' }
-  | { type: 'netted' }
-  | { type: 'netBroken' }
-  | { type: 'miss'; x: number; z: number }
-  | { type: 'end'; outcome: DuelOutcome };
-
-export interface DuelInput {
-  attack: boolean;
-  /** 1..3 pressed this frame, else 0. */
-  ability: 0 | 1 | 2 | 3;
-  escape: boolean;
-  /** Any button / key press this frame (breaks a net). */
-  mash: boolean;
-}
-
-export const NO_INPUT: DuelInput = { attack: false, ability: 0, escape: false, mash: false };
+export type { SantaBody, DuelOutcome, DuelEvent, DuelInput, DuelSetup } from './duelTypes';
+import { NO_INPUT as NO_INPUT_ } from './duelTypes';
+export const NO_INPUT = NO_INPUT_;
 
 interface FormData {
   damage: number;
@@ -59,18 +24,6 @@ interface FormData {
 }
 
 const SANTA_R = 0.3;
-
-export interface DuelSetup {
-  cfg: DuelsConfig;
-  def: DuelEnemyDef;
-  combat: CombatConfig;
-  abilities: AbilitiesConfig;
-  santa: SantaBody;
-  health: PlayerHealth;
-  arena: { cx: number; cz: number; r: number };
-  isSolid: (x: number, z: number) => boolean;
-  rng: () => number;
-}
 
 export class DuelSim {
   readonly ai: DuelEnemyAi;
@@ -86,6 +39,15 @@ export class DuelSim {
   blindLeft = 0;
   /** Seconds the scene should freeze everything for (melee hit-stop). */
   hitStop = 0;
+  /** Reindeer Charge in progress. */
+  charge: { left: number; dx: number; dz: number; hit: boolean } | null = null;
+  /** Gift Decoy on the floor. */
+  decoy: { x: number; z: number; left: number } | null = null;
+  /** Candy cane hook pulling the enemy in. */
+  pull: { left: number } | null = null;
+  /** Duels saved by Diplomatic Immunity (0 or 1 in practice). */
+  savesUsed = 0;
+  readonly loadout: AbilityId[];
 
   constructor(readonly o: DuelSetup) {
     const a = o.arena;
@@ -93,6 +55,7 @@ export class DuelSim {
     this.ai = new DuelEnemyAi(o.def, a.cx - o.cfg.arena.enemyStartDist, a.cz, a, o.rng);
     this.enemy = new EnemyCombat(o.def.hp, 0.15);
     this.melee = new MeleeCombo(o.combat.melee);
+    this.loadout = o.loadout ?? ['snowball', 'coal_bomb', 'ho_ho_ho'];
   }
 
   get escapeReady(): boolean {
@@ -116,6 +79,7 @@ export class DuelSim {
     this.blindLeft = Math.max(0, this.blindLeft - dt);
 
     this.santaActs(dt, inp, ev);
+    this.abilityTick(dt, ev);
     this.enemyActs(dt, ev);
 
     // Projectiles.
@@ -148,7 +112,15 @@ export class DuelSim {
     }
 
     if (this.enemy.hp <= 0) this.finish('win', ev);
-    else if (o.health.dead) this.finish('lose', ev);
+    else if (o.health.dead) {
+      if (this.savesUsed < (o.saves ?? 0)) {
+        // Diplomatic Immunity: not arrested; Santa slips away with one cookie.
+        this.savesUsed++;
+        o.health.hp = 1;
+        ev.push({ type: 'saved' });
+        this.finish('escape', ev);
+      } else this.finish('lose', ev);
+    }
     else if (inp.escape && this.escapeReady) {
       o.health.pay(o.cfg.timing.escapeCost);
       this.finish('escape', ev);
@@ -194,27 +166,90 @@ export class DuelSim {
   }
 
   private useAbility(slot: 1 | 2 | 3, ev: DuelEvent[]): void {
+    const id = this.loadout[slot - 1];
+    if (!id) return;
     const ab = this.o.abilities, s = this.o.santa;
-    const id: AbilityId = slot === 1 ? 'snowball' : slot === 2 ? 'coal_bomb' : 'ho_ho_ho';
     if (!this.cooldowns.ready(id)) {
       ev.push({ type: 'denied', id });
       return;
     }
-    const cd = slot === 1 ? ab.snowball.cooldown : slot === 2 ? ab.coalBomb.cooldown : ab.hoHoHo.cooldown;
-    this.cooldowns.start(id, cd);
+    this.cooldowns.start(id, abilityInfo(ab, id).cooldown * (this.o.cooldownMul ?? 1));
     ev.push({ type: 'ability', id });
     const dx = this.ai.x - s.x, dz = this.ai.z - s.z, d = Math.hypot(dx, dz) || 1;
-    if (slot === 1) {
-      const c = ab.snowball;
-      for (const dir of fanDirections(dx / d, dz / d, c.count, c.fanDeg)) this.shots.spawn(s.x + dir.x * 0.5, s.z + dir.z * 0.5, dir, c.speed, c.range);
-    } else if (slot === 2) {
-      this.bombs.lob(s.x, s.z, this.ai.x, this.ai.z, ab.coalBomb.flightSeconds, ab.coalBomb.arcHeight);
-    } else {
-      ev.push({ type: 'shout' });
-      if (d <= ab.hoHoHo.radius + this.o.def.radius) {
-        this.ai.stun(ab.hoHoHo.stunSeconds);
-        ev.push({ type: 'stun' });
+    switch (id) {
+      case 'snowball': {
+        const c = ab.snowball;
+        for (const dir of fanDirections(dx / d, dz / d, c.count, c.fanDeg)) this.shots.spawn(s.x + dir.x * 0.5, s.z + dir.z * 0.5, dir, c.speed, c.range);
+        break;
       }
+      case 'coal_bomb':
+        this.bombs.lob(s.x, s.z, this.ai.x, this.ai.z, ab.coalBomb.flightSeconds, ab.coalBomb.arcHeight);
+        break;
+      case 'ho_ho_ho':
+        ev.push({ type: 'shout' });
+        if (d <= ab.hoHoHo.radius + this.o.def.radius) {
+          this.ai.stun(ab.hoHoHo.stunSeconds);
+          ev.push({ type: 'stun' });
+        }
+        break;
+      case 'reindeer_charge': {
+        const c = ab.reindeerCharge;
+        s.facing = yawTo(s.x, s.z, this.ai.x, this.ai.z);
+        this.charge = { left: c.distance / c.speed, dx: Math.sin(s.facing), dz: Math.cos(s.facing), hit: false };
+        this.melee.reset();
+        ev.push({ type: 'charge', x: s.x, z: s.z });
+        break;
+      }
+      case 'gift_decoy': {
+        const c = ab.giftDecoy;
+        this.decoy = { x: s.x + Math.sin(s.facing) * c.dropDistance, z: s.z + Math.cos(s.facing) * c.dropDistance, left: c.lifeSeconds };
+        ev.push({ type: 'decoy', x: this.decoy.x, z: this.decoy.z });
+        break;
+      }
+      case 'candy_cane_hook': {
+        const c = ab.candyCaneHook;
+        if (d - this.o.def.radius > c.range) {
+          ev.push({ type: 'miss', x: s.x, z: s.z });
+          break;
+        }
+        const interrupted = this.ai.interrupt(c.interruptSeconds);
+        this.pull = { left: 1.5 };
+        this.hurtEnemy(c.damage, 0, 0, 0, 'hook', ev);
+        ev.push({ type: 'hook', x: this.ai.x, z: this.ai.z, interrupted });
+        break;
+      }
+    }
+  }
+
+  /** Charge, decoy and hook bookkeeping (runs after Santa's actions, before the enemy's). */
+  private abilityTick(dt: number, ev: DuelEvent[]): void {
+    const o = this.o, s = o.santa, ab = o.abilities, ai = this.ai;
+    const ch = this.charge;
+    if (ch) {
+      const c = ab.reindeerCharge;
+      s.drive?.(ch.dx * c.speed, ch.dz * c.speed);
+      if (!ch.hit && Math.hypot(ai.x - s.x, ai.z - s.z) <= c.hitRadius + o.def.radius) {
+        ch.hit = true;
+        this.hurtEnemy(c.damage, ch.dx, ch.dz, c.knockback, 'charge', ev, true);
+        if (ai.state === 'windup') ai.interrupt(0.6);
+        this.hitStop = o.combat.melee.hitStopMs / 1000;
+      }
+      ch.left -= dt;
+      if (ch.left <= 0) this.charge = null;
+    }
+    if (this.pull) {
+      const c = ab.candyCaneHook;
+      const d = Math.hypot(s.x - ai.x, s.z - ai.z);
+      this.pull.left -= dt;
+      if (d > c.pullTo + o.def.radius && this.pull.left > 0) {
+        const k = Math.min(d - c.pullTo - o.def.radius, c.pullSpeed * dt) / (d || 1);
+        ai.step((s.x - ai.x) * k, (s.z - ai.z) * k);
+      } else this.pull = null;
+    }
+    if (this.decoy) {
+      // The decoy stays while the enemy is still committed to it; otherwise it times out.
+      if (!(ai.atDecoy && (ai.state === 'windup' || ai.state === 'active'))) this.decoy.left -= dt;
+      if (this.decoy.left <= 0) this.decoy = null;
     }
   }
 
@@ -229,7 +264,7 @@ export class DuelSim {
   /** Damage Santa unless dash i-frames / hit i-frames / god mode protect him. */
   private hurtSanta(dmg: number, fromX: number, fromZ: number, knock: number, kind: string, ev: DuelEvent[]): boolean {
     const s = this.o.santa;
-    if (dmg <= 0) return false;
+    if (dmg <= 0 || this.charge) return false;
     if (!this.o.health.damage(dmg, s.invulnerable)) return false;
     const l = Math.hypot(s.x - fromX, s.z - fromZ) || 1;
     s.impulse(((s.x - fromX) / l) * knock, ((s.z - fromZ) / l) * knock);
@@ -241,7 +276,8 @@ export class DuelSim {
   private enemyActs(dt: number, ev: DuelEvent[]): void {
     const s = this.o.santa, ai = this.ai, o = this.o;
     const blind = this.blindLeft > 0;
-    const events = ai.update(dt, { tx: s.x, tz: s.z, blind, speedMul: this.enemy.speedMul });
+    const dec = this.decoy;
+    const events = ai.update(dt, { tx: dec ? dec.x : s.x, tz: dec ? dec.z : s.z, blind, speedMul: this.enemy.speedMul, decoy: !!dec });
     for (const e of events) {
       if (e.type === 'telegraph') ev.push({ type: 'telegraph', move: e.move });
       else if (e.type === 'fire') {
@@ -260,6 +296,15 @@ export class DuelSim {
     const d = Math.hypot(s.x - ai.x, s.z - ai.z);
     const min = o.def.radius + SANTA_R;
     if (d < min && d > 1e-4 && ai.state !== 'active') ai.step(-((s.x - ai.x) / d) * (min - d) * 0.5, -((s.z - ai.z) / d) * (min - d) * 0.5);
+
+    // An attack picked against the Gift Decoy lands on the decoy (never on Santa) and leaves the enemy open.
+    if (ai.state === 'active' && ai.atDecoy && this.decoy) {
+      ev.push({ type: 'decoyHit', x: this.decoy.x, z: this.decoy.z });
+      this.decoy = null;
+      ai.atDecoy = false;
+      ai.resolved = true;
+      ai.punish(o.abilities.giftDecoy.punishSeconds);
+    }
 
     // Contact for the active frames.
     const m = ai.move;

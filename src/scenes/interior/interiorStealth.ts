@@ -65,8 +65,11 @@ export class InteriorStealth {
     this.detection.add(this.parent.watcher);
     this.kid = new SleepingKid(ctx.assets, s.bed.x, s.bed.y, s.bed.z, s.bed.rotY);
     scene.add(this.kid.root);
-    this.wake = new WakeMeter(cfg.wake, s.bed.x, s.bed.z);
-    this.steps = new FootstepNoise(cfg.noise);
+    const mods = ctx.progress.mods;
+    // Upgrades: Deep Sleeper Dust slows the fill, Soft Boots quiets the footsteps.
+    const amounts = Object.fromEntries(Object.entries(cfg.wake.amounts).map(([k, a]) => [k, mods.get('wake.fill', a)]));
+    this.wake = new WakeMeter({ ...cfg.wake, amounts }, s.bed.x, s.bed.z);
+    this.steps = new FootstepNoise({ ...cfg.noise, walk: { ...cfg.noise.walk, radius: mods.get('noise.footstep', cfg.noise.walk.radius) }, run: { ...cfg.noise.run, radius: mods.get('noise.footstep', cfg.noise.run.radius) } });
     this.toys = new ToyField(plan.toys.map((t) => ({ id: t.id, x: t.x, z: t.z })), cfg.noise.toy);
     this.marks = new EnemyMarks(ctx.ui, ENEMIES.text);
     this.toast = mountSpottedToast(ctx.ui, ENEMIES.text.spotted);
@@ -173,7 +176,7 @@ export class InteriorStealth {
     pause.set('arrest', true);
     const restart = () => {
       pause.set('arrest', false);
-      this.ctx.bus.emit('scene:change', { to: 'exterior', params: { level: this.s.levelId } });
+      this.ctx.bus.emit('flow:event', { type: 'retry' });
     };
     this.cleanups.push(
       showArrest(this.ctx.ui, ARREST, {

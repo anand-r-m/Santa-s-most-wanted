@@ -68,7 +68,7 @@ export interface DuelsConfig {
     hitShake: number; bigHitShake: number; damageNumberSeconds: number;
   };
   arenas: Record<string, ArenaTheme>;
-  text: Record<'vs' | 'santaName' | 'santaTitle' | 'skip' | 'victory' | 'defeat' | 'escape' | 'blind' | 'stunned' | 'netted' | 'miss', string>;
+  text: Record<'vs' | 'santaName' | 'santaTitle' | 'skip' | 'victory' | 'defeat' | 'escape' | 'blind' | 'stunned' | 'netted' | 'miss' | 'decoy' | 'interrupted' | 'saved', string>;
   enemies: Record<string, DuelEnemyDef>;
 }
 
@@ -96,7 +96,7 @@ export function parseDuels(raw: Json, file = 'duels.json'): DuelsConfig {
   }
   if (!arenas.default) v.fail('arenas.default', 'is required (fallback arena)');
   const tx = v.obj(o.text, 'text');
-  const textKeys = ['vs', 'santaName', 'santaTitle', 'skip', 'victory', 'defeat', 'escape', 'blind', 'stunned', 'netted', 'miss'] as const;
+  const textKeys = ['vs', 'santaName', 'santaTitle', 'skip', 'victory', 'defeat', 'escape', 'blind', 'stunned', 'netted', 'miss', 'decoy', 'interrupted', 'saved'] as const;
   const text = {} as DuelsConfig['text'];
   for (const k of textKeys) text[k] = v.str(tx[k], `text.${k}`);
   const enemies: Record<string, DuelEnemyDef> = {};

@@ -37,6 +37,9 @@
     "escape": "ESCAPE  (−1 🍪)",
     "blind": "blind!",
     "stunned": "STUNNED",
+    "decoy": "It hit the present!",
+    "interrupted": "INTERRUPTED",
+    "saved": "DIPLOMATIC IMMUNITY!",
     "netted": "NETTED! MASH!",
     "miss": "miss!"
   },

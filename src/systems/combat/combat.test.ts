@@ -23,10 +23,10 @@ describe('data', () => {
     expect(player.combat.melee.damage).toHaveLength(3);
     expect(player.combat.melee.hitStopMs).toBe(60);
   });
-  it('rejects a bad ability slot with a readable path', () => {
-    const bad = structuredClone(abilitiesJson) as { snowball: { slot: number } };
-    bad.snowball.slot = 2;
-    expect(() => parseAbilities(bad)).toThrow(/snowball\.slot/);
+  it('rejects a bad ability value with a readable path', () => {
+    const bad = structuredClone(abilitiesJson) as unknown as { snowball: { count: number } };
+    bad.snowball.count = 0;
+    expect(() => parseAbilities(bad)).toThrow(/snowball\.count/);
   });
   it('tax and elite agents start duels instead of arresting; parents still arrest', () => {
     expect(enemies.types.tax_agent!.duel).toBe('tax_agent');

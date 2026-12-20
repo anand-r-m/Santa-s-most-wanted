@@ -1,4 +1,5 @@
 import { V, type Json } from '../data/validate';
+import type { Modifiers } from '../systems/modifiers';
 import { parseCombat, type CombatConfig } from '../systems/combat/combatConfig';
 
 export interface PlayerConfig {
@@ -14,6 +15,11 @@ export interface PlayerConfig {
   touch: { joystickRadius: number; deadzone: number };
   hintSeconds: number;
   combat: CombatConfig;
+}
+
+/** Santa's config with the owned upgrades applied (run speed, dash cooldown). Scenes build the Player from this. */
+export function modPlayerConfig(c: PlayerConfig, mods: Modifiers): PlayerConfig {
+  return { ...c, runSpeed: mods.get('speed.run', c.runSpeed), dash: { ...c.dash, cooldown: mods.get('dash.cooldown', c.dash.cooldown) } };
 }
 
 export function parsePlayer(raw: Json, file = 'player.json'): PlayerConfig {

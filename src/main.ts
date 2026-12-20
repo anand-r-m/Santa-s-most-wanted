@@ -15,6 +15,7 @@ import './ui/styles/arrest.css';
 import './ui/styles/interior.css';
 import './ui/styles/combat.css';
 import './ui/styles/talk.css';
+import './ui/styles/flow.css';
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -29,6 +30,18 @@ import { mountSystemOverlays } from './ui/systemOverlays';
 import { mountFullscreen } from './ui/fullscreen';
 import { applySettingsPatch, isMobile, parseSettings, type GameConfig } from './core/settings';
 import { loadSave, writeSave } from './core/save';
+import { Progress } from './core/progress';
+import { GameFlow } from './core/gameFlow';
+import { PROGRESSION } from './systems/progressionConfig';
+import { REGIONS } from './systems/regions';
+import { UPGRADES } from './systems/upgrades';
+import { ABILITY_IDS } from './systems/combat/combatConfig';
+import { TitleScene } from './scenes/TitleScene';
+import { WorldMapScene } from './scenes/WorldMapScene';
+import { SummaryScene } from './scenes/SummaryScene';
+import { DraftScene } from './scenes/DraftScene';
+import { EndingScene } from './scenes/EndingScene';
+import { mountFlowDebug } from './debug/flowDebug';
 import { parseAssets } from './core/assets/parse';
 import { AssetRegistry } from './core/assets/registry';
 import { AudioManager } from './core/audio';
@@ -55,7 +68,10 @@ async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
   const config: GameConfig = { ...parseSettings(settingsJson), player: parsePlayer(playerJson), text: parseUiText(uiJson) };
   const assetsData = parseAssets(assetsJson);
-  const save = loadSave(config.defaults);
+  const save = loadSave(config.defaults, undefined, PROGRESSION.starterAbilities);
+  const progress = new Progress(save, {
+    regions: REGIONS, upgrades: UPGRADES, starters: PROGRESSION.starterAbilities, allAbilities: [...ABILITY_IDS], write: (d) => writeSave(d),
+  });
   let settings = save.settings;
 
   const bus = new EventBus();
@@ -82,7 +98,7 @@ async function boot(): Promise<void> {
   audio.applySettings(settings);
 
   const ctx: GameContext = {
-    bus, input, view, post, config, save, ui, debug, assets, audio, params,
+    bus, input, view, post, config, save, progress, ui, debug, assets, audio, params,
     mobile, pause, inputMode,
     settings: () => settings,
   };
@@ -106,7 +122,21 @@ async function boot(): Promise<void> {
   scenes.register('interior', () => new InteriorScene());
   scenes.register('duel', () => new DuelScene());
   scenes.register('gallery', () => new GalleryScene());
-  await scenes.go(params.has('gallery') ? 'gallery' : 'exterior');
+  scenes.register('title', () => new TitleScene());
+  scenes.register('worldmap', () => new WorldMapScene());
+  scenes.register('summary', () => new SummaryScene());
+  scenes.register('draft', () => new DraftScene());
+  scenes.register('ending', () => new EndingScene());
+  const flow = new GameFlow(bus, progress, REGIONS, PROGRESSION.rating);
+  if (debug) mountFlowDebug(debug, flow, progress, scenes);
+  const level = params.get('level');
+  if (params.has('gallery')) await scenes.go('gallery');
+  else if (level) {
+    // ?level=<id>: straight into a region (the flow still runs: its summary, draft and map follow).
+    const regionId = REGIONS.find((r) => r.level === level || r.id === level)?.id ?? level;
+    flow.state = { name: 'region', regionId, attempt: 1 };
+    await scenes.go('exterior', { level, regionId, attempt: 1 });
+  } else await scenes.go('title');
   loading.remove();
 
   const loop = new Loop((dt, elapsed) => {

@@ -1,7 +1,9 @@
 /** Typed event bus. Entities and systems talk through this, never by importing each other. */
 
+import type { FlowEvent, FlowState } from './gameFlow';
+
 export type SceneId =
-  | 'title' | 'intro' | 'worldmap' | 'exterior' | 'interior' | 'duel' | 'boss' | 'summary' | 'ending' | 'gallery';
+  | 'title' | 'intro' | 'worldmap' | 'exterior' | 'interior' | 'duel' | 'boss' | 'summary' | 'draft' | 'ending' | 'gallery';
 
 export interface SettingsPatch {
   musicVolume?: number;
@@ -17,6 +19,9 @@ export interface GameEvents {
   'scene:push': { to: SceneId; params?: Record<string, unknown> };
   /** Close the top scene; the one below resumes with `result`. Applied at the start of the next frame. */
   'scene:pop': { result?: Record<string, unknown> };
+  /** Game flow (core/gameFlow.ts): scenes ask for transitions with `flow:event`, the flow announces the new state. */
+  'flow:event': FlowEvent;
+  'flow:state': FlowState;
   'settings:changed': SettingsPatch;
   'player:moved': { x: number; z: number };
   'player:dashed': { x: number; z: number };

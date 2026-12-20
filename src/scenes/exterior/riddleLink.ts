@@ -34,7 +34,7 @@ export class RiddleLink {
   private debugIndex = 0;
 
   constructor(private ctx: GameContext, level: Level, private built: BuiltLevel, scene: THREE.Scene, private player: Player, total: number) {
-    const cfg = RIDDLE_FILE.config;
+    const cfg = { ...RIDDLE_FILE.config, seconds: ctx.progress.mods.get('riddle.seconds', RIDDLE_FILE.config.seconds) };
     this.lock = new RiddleLock(ctx.bus, cfg, new RiddleDeck(RIDDLES, seededRng(`${level.id}:riddles`)), seededRng(`${level.id}:answers`), total, (id) => this.chimney(id));
     this.panel = new RiddlePanel(ctx.ui, ctx.bus, ctx.input, this.lock, cfg, RIDDLE_FILE.text);
     this.sparkles = new Sparkles('#F2C94C', 0.16, 0.9);

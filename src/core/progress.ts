@@ -1,0 +1,99 @@
+/**
+ * The player's progression, one object for the whole game (ctx.progress): completed regions + best ratings, owned upgrades
+ * (→ `mods`), unlocked abilities and the equipped loadout. It edits the SaveData in place and persists on `persist()`.
+ */
+import type { SaveData } from './save';
+import { Modifiers } from '../systems/modifiers';
+import { effectsOf, type UpgradesFile } from '../systems/upgrades';
+import { validateLoadout } from '../systems/loadout';
+import { bestRating, RATING_ORDER, type RatingId } from '../systems/rating';
+import type { RegionDef } from '../systems/regions';
+
+export interface ProgressOptions {
+  regions: RegionDef[];
+  upgrades: UpgradesFile;
+  starters: string[];
+  /** Every ability id that exists (for "unlock all"). */
+  allAbilities: string[];
+  write: (d: SaveData) => void;
+}
+
+export class Progress {
+  readonly mods = new Modifiers();
+
+  constructor(readonly data: SaveData, private o: ProgressOptions) {
+    this.normalise();
+  }
+
+  /** Repair the loadout / abilities after loading or changing them, and rebuild the modifiers. */
+  private normalise(): void {
+    const d = this.data;
+    for (const s of this.o.starters) if (!d.abilities.includes(s)) d.abilities.push(s);
+    d.loadout = validateLoadout(d.loadout, d.abilities, this.o.starters);
+    this.mods.rebuild(effectsOf(d.upgrades, this.o.upgrades));
+  }
+
+  get completed(): Set<string> {
+    return new Set(Object.keys(this.data.completed));
+  }
+  get upgrades(): readonly string[] {
+    return this.data.upgrades;
+  }
+  get abilities(): readonly string[] {
+    return this.data.abilities;
+  }
+  get loadout(): readonly string[] {
+    return this.data.loadout;
+  }
+  hasUpgrade(id: string): boolean {
+    return this.data.upgrades.includes(id);
+  }
+  bestRating(regionId: string): RatingId | undefined {
+    return this.data.completed[regionId];
+  }
+
+  /** Record a finished region: keeps the best rating, unlocks the region's ability. */
+  completeRegion(regionId: string, rating: RatingId): { newAbility: string | null; newBest: boolean } {
+    const region = this.o.regions.find((r) => r.id === regionId);
+    const prev = this.data.completed[regionId];
+    const best = bestRating(prev, rating)!;
+    this.data.completed[regionId] = best;
+    let newAbility: string | null = null;
+    if (region?.unlocks && !this.data.abilities.includes(region.unlocks)) {
+      this.data.abilities.push(region.unlocks);
+      newAbility = region.unlocks;
+    }
+    this.normalise();
+    return { newAbility, newBest: !prev || RATING_ORDER.indexOf(rating) > RATING_ORDER.indexOf(prev) };
+  }
+
+  addUpgrade(id: string): void {
+    if (!this.data.upgrades.includes(id)) this.data.upgrades.push(id);
+    this.normalise();
+  }
+
+  setLoadout(ids: readonly string[]): void {
+    this.data.loadout = [...ids];
+    this.normalise();
+  }
+
+  unlockAllAbilities(): void {
+    for (const a of this.o.allAbilities) if (!this.data.abilities.includes(a)) this.data.abilities.push(a);
+    this.normalise();
+  }
+
+  /** Forget all progress (settings stay). */
+  reset(): void {
+    const d = this.data;
+    d.completed = {};
+    d.upgrades = [];
+    d.abilities = [...this.o.starters];
+    d.loadout = [...this.o.starters];
+    this.normalise();
+    this.persist();
+  }
+
+  persist(): void {
+    this.o.write(this.data);
+  }
+}

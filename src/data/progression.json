@@ -1,0 +1,103 @@
+{
+  "starterAbilities": [
+    "snowball",
+    "coal_bomb",
+    "ho_ho_ho"
+  ],
+  "rating": {
+    "points": {
+      "gift": 4,
+      "rightGift": 10,
+      "timeLeft": 20,
+      "duelWon": 2
+    },
+    "penalties": {
+      "spotted": 3,
+      "woken": 8
+    },
+    "thresholds": {
+      "nice": 60,
+      "naughty": 30
+    },
+    "labels": {
+      "nice": "NICE",
+      "naughty": "NAUGHTY",
+      "legally_questionable": "LEGALLY QUESTIONABLE"
+    },
+    "stamp": {
+      "nice": "NICE",
+      "naughty": "NAUGHTY",
+      "legally_questionable": "LEGALLY\nQUESTIONABLE"
+    },
+    "colors": {
+      "nice": "#3F9C5A",
+      "naughty": "#FFB547",
+      "legally_questionable": "#F5D90A"
+    }
+  },
+  "flow": {
+    "flySeconds": 1.8
+  },
+  "text": {
+    "title": {
+      "name": "Santa's Most Wanted",
+      "tag": "He knows if you've been sleeping. You know he's been robbing.",
+      "start": "Start",
+      "continue": "Continue",
+      "newGame": "New game"
+    },
+    "summary": {
+      "kicker": "DAWN · NIGHT {n} COMPLETE",
+      "gifts": "Gifts delivered",
+      "right": "RIGHT gifts",
+      "spotted": "Times spotted",
+      "woken": "Kids woken",
+      "duels": "Duels won",
+      "time": "Time to spare",
+      "ratingTitle": "RATING",
+      "kidsTitle": "WHAT THE KIDS GOT",
+      "newAbility": "NEW ABILITY: {ability}",
+      "best": "NEW BEST!",
+      "continue": "Pick your upgrade ›",
+      "allRight": "Every kid got exactly what they wanted. Suspiciously professional."
+    },
+    "draft": {
+      "kicker": "UPGRADE DRAFT",
+      "title": "Pick one",
+      "hint": "Tap a card to inspect it, tap again to take it",
+      "confirm": "Tap again to take it",
+      "empty": "You already own everything. Show-off."
+    },
+    "map": {
+      "title": "Christmas Eve route",
+      "kicker": "SLEIGH FLIGHT PLAN · FILED WITHOUT PERMISSION",
+      "night": "Night {n} of {total}",
+      "next": "Next stop",
+      "gifts": "{n} gifts",
+      "locked": "LOCKED",
+      "soon": "COMING SOON",
+      "done": "Completed",
+      "fly": "Fly to {name} ›",
+      "flyDisabled": "Pick a stop",
+      "upgrades": "Upgrades",
+      "loadout": "Loadout",
+      "held": "upgrades held",
+      "completed": "regions done",
+      "noUpgrades": "No upgrades yet",
+      "replay": "Replay"
+    },
+    "loadout": {
+      "title": "Duel loadout",
+      "hint": "Pick a slot, then pick an ability. Duels use these three.",
+      "slot": "Slot {n}",
+      "locked": "Unlocks after {region}",
+      "close": "Done",
+      "cooldown": "{n}s cooldown"
+    },
+    "ending": {
+      "title": "THE END",
+      "body": "Placeholder: the real ending arrives with M13.",
+      "back": "Back to the map"
+    }
+  }
+}

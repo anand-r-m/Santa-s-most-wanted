@@ -10,6 +10,7 @@ import { dawnWarmth } from '../../systems/dawnTimer';
 import { parseDelivery } from '../../systems/deliveryConfig';
 import { ChimneyTrip } from '../../systems/chimneyTrip';
 import { GiftLedger } from '../../systems/gifts';
+import { RunStats, type RegionResult } from '../../systems/runStats';
 import { riddleHouseIds } from './riddleLink';
 import { INTERIOR } from '../../systems/interiorData';
 import { ChimneyTripView } from './chimneyTripView';
@@ -31,6 +32,9 @@ export class RegionLoop {
   readonly hud: Hud;
   /** What each kid got (right or wrong), for the dawn summary (M8). */
   readonly gifts: GiftLedger;
+  /** Spotted / woken / duels won, for the dawn summary. */
+  readonly stats: RunStats;
+  private doneTimer: ReturnType<typeof setTimeout> | null = null;
   private markers: TargetMarkers;
   readonly trip: ChimneyTrip;
   private tripView: ChimneyTripView;
@@ -39,7 +43,7 @@ export class RegionLoop {
   private skyOverride: number | null = null;
   private cleanups: (() => void)[] = [];
 
-  constructor(ctx: GameContext, scene: THREE.Scene, level: Level, built: BuiltLevel, player: Player, lights: LightRig) {
+  constructor(ctx: GameContext, scene: THREE.Scene, level: Level, built: BuiltLevel, player: Player, lights: LightRig, regionId: string) {
     const cfg = config;
     const targets = level.houses.filter((h) => h.target);
     this.system = new DeliverySystem(
@@ -48,6 +52,7 @@ export class RegionLoop {
       { range: cfg.interact.range, dawnSeconds: level.dawnSeconds, prompt: cfg.text.prompt, locked: riddleHouseIds(level) },
     );
     this.gifts = new GiftLedger(ctx.bus);
+    this.stats = new RunStats(ctx.bus);
     const sites = markerSites(built, targets.map((h) => h.id));
     this.markers = new TargetMarkers(scene, sites, built, ctx.assets, cfg, ctx.config.render.glowMax, ctx.bus);
     this.trip = new ChimneyTrip(ctx.bus, INTERIOR.trip);
@@ -57,7 +62,15 @@ export class RegionLoop {
     this.hud = mountHud(ctx.ui, ctx.bus, ctx.inputMode, cfg, level.dawnSeconds, this.system.state.total);
     this.cleanups.push(
       mountPrompt(ctx.ui, ctx.bus, ctx.inputMode),
-      mountRegionCards(ctx.ui, ctx.bus, ctx.pause, cfg, () => ctx.bus.emit('scene:change', { to: 'exterior', params: { level: level.id } })),
+      mountRegionCards(ctx.ui, ctx.bus, ctx.pause, cfg, () => ctx.bus.emit('flow:event', { type: 'retry' })),
+      // Last gift delivered: a short beat, then the dawn summary (the flow swaps the scene, so never mid-update).
+      ctx.bus.on('region:complete', ({ secondsLeft, delivered, total }) => {
+        const result: RegionResult = {
+          regionId, delivered, total, secondsLeft, dawnSeconds: level.dawnSeconds, right: this.gifts.correct, gifts: this.gifts.records,
+          spotted: this.stats.spotted, woken: this.stats.woken, duelsWon: this.stats.duelsWon,
+        };
+        this.doneTimer = setTimeout(() => ctx.bus.emit('flow:event', { type: 'regionDone', result }), 900);
+      }),
     );
     const d = ctx.debug;
     if (d) {
@@ -106,6 +119,8 @@ export class RegionLoop {
     this.trip.dispose();
     this.markers.dispose();
     this.gifts.dispose();
+    this.stats.dispose();
+    if (this.doneTimer) clearTimeout(this.doneTimer);
     this.system.dispose();
   }
 }

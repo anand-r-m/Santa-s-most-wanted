@@ -1,0 +1,24 @@
+{
+  "draft": { "count": 3 },
+  "rarities": {
+    "common": { "label": "COMMON", "weight": 60, "color": "#3F9C5A" },
+    "rare": { "label": "RARE", "weight": 25, "color": "#8FA8D8" },
+    "legendary": { "label": "LEGENDARY", "weight": 8, "color": "#F2C94C" }
+  },
+  "upgrades": [
+    { "id": "soft_boots", "name": "Soft Boots", "icon": "🥾", "rarity": "common", "desc": "Footstep noise −40%. Even the floorboards forget you were there.", "effects": [{ "stat": "noise.footstep", "op": "mul", "value": 0.6 }] },
+    { "id": "extra_cookie", "name": "Extra Cookie", "icon": "🍪", "rarity": "common", "desc": "+1 max cookie. Doctor says no. Santa says yes.", "effects": [{ "stat": "health.max", "op": "add", "value": 1 }] },
+    { "id": "milk_connoisseur", "name": "Milk Connoisseur", "icon": "🥛", "rarity": "common", "desc": "Milk & cookies heal +1 more. Notes of oak, vanilla and chimney soot.", "effects": [{ "stat": "heal.cookies", "op": "add", "value": 1 }] },
+    { "id": "sneaky_bells", "name": "Sneaky Sleigh Bells", "icon": "🔔", "rarity": "common", "desc": "Wanted decays 50% faster. The bells now jingle in a very innocent key.", "effects": [{ "stat": "wanted.decay", "op": "mul", "value": 1.5 }] },
+    { "id": "deep_sleeper", "name": "Deep Sleeper Dust", "icon": "😴", "rarity": "common", "desc": "Kids' wake meter fills 25% slower. Strictly lavender. Probably.", "effects": [{ "stat": "wake.fill", "op": "mul", "value": 0.75 }] },
+    { "id": "espresso", "name": "Reindeer Espresso", "icon": "☕", "rarity": "common", "desc": "Dash cooldown −20%. Comet is not allowed decaf.", "effects": [{ "stat": "dash.cooldown", "op": "mul", "value": 0.8 }] },
+    { "id": "cocoa_thermos", "name": "Hot Cocoa Thermos", "icon": "🫖", "rarity": "common", "desc": "Longer hit invincibility in duels. Marshmallows absorb damage.", "effects": [{ "stat": "health.invuln", "op": "mul", "value": 1.5 }] },
+    { "id": "cardio", "name": "Cardio (Santa Has Never Done This)", "icon": "🏃", "rarity": "rare", "desc": "Run speed +12%. The belly has filed a complaint.", "effects": [{ "stat": "speed.run", "op": "mul", "value": 1.12 }] },
+    { "id": "candy_polish", "name": "Candy Cane Polish", "icon": "🍭", "rarity": "rare", "desc": "Melee +1 damage. Shiny and, regrettably, sticky.", "effects": [{ "stat": "melee.damage", "op": "add", "value": 1 }] },
+    { "id": "tax_loophole", "name": "Tax Loophole", "icon": "📜", "rarity": "rare", "desc": "Riddle timer +8 s. Section 12(b): thinking is deductible.", "effects": [{ "stat": "riddle.seconds", "op": "add", "value": 8 }] },
+    { "id": "long_grace", "name": "Long Grace", "icon": "🕊️", "rarity": "rare", "desc": "+2 s invisibility after winning a duel. Witnesses suddenly remember nothing.", "effects": [{ "stat": "duel.grace", "op": "add", "value": 2 }] },
+    { "id": "jingle_discount", "name": "Jingle Discount", "icon": "🏷️", "rarity": "rare", "desc": "Ability cooldowns −20%. Buy one, get one slightly sooner.", "effects": [{ "stat": "ability.cooldown", "op": "mul", "value": 0.8 }] },
+    { "id": "diplomatic_immunity", "name": "Diplomatic Immunity", "icon": "🛂", "rarity": "legendary", "desc": "The first duel lost in each region doesn't arrest you: you escape with 1 cookie.", "effects": [{ "stat": "duel.saves", "op": "add", "value": 1 }] },
+    { "id": "big_sack", "name": "Bigger on the Inside", "icon": "🎒", "rarity": "legendary", "desc": "+15% time until dawn. The sack is also a time machine. Don't tell physics.", "effects": [{ "stat": "dawn.seconds", "op": "mul", "value": 1.15 }] }
+  ]
+}

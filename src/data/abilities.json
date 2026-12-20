@@ -1,6 +1,5 @@
 {
   "snowball": {
-    "slot": 1,
     "label": "Snowball Volley",
     "icon": "❄",
     "cooldown": 4,
@@ -11,10 +10,13 @@
     "hitRadius": 0.3,
     "damage": 1,
     "knockback": 2,
-    "slow": { "factor": 0.6, "seconds": 1 }
+    "slow": {
+      "factor": 0.6,
+      "seconds": 1
+    },
+    "desc": "Three snowballs in a fan. Slows what they hit."
   },
   "coal_bomb": {
-    "slot": 2,
     "label": "Coal Bomb",
     "icon": "●",
     "cooldown": 8,
@@ -24,17 +26,52 @@
     "damage": 2,
     "knockback": 3,
     "blindSeconds": 2,
-    "shake": 0.4
+    "shake": 0.4,
+    "desc": "Lobbed coal: damage, and the enemy's next attack whiffs."
   },
   "ho_ho_ho": {
-    "slot": 3,
     "label": "HO HO HO!",
     "icon": "🎅",
     "cooldown": 12,
     "radius": 5.5,
     "stunSeconds": 2.5,
     "shake": 0.7,
-    "text": "HO HO HO!"
+    "text": "HO HO HO!",
+    "desc": "A mighty shout. Stuns anything close."
+  },
+  "reindeer_charge": {
+    "label": "Reindeer Charge",
+    "icon": "🦌",
+    "desc": "Dash straight through the enemy: 2 damage and a hefty shove.",
+    "cooldown": 9,
+    "distance": 6,
+    "speed": 20,
+    "hitRadius": 1.1,
+    "damage": 2,
+    "knockback": 5,
+    "shake": 0.5
+  },
+  "gift_decoy": {
+    "label": "Gift Decoy",
+    "icon": "🎁",
+    "desc": "Drop a fake present. The enemy's next attack hits it, and you get a free punish window.",
+    "cooldown": 11,
+    "lifeSeconds": 5,
+    "dropDistance": 1.2,
+    "punishSeconds": 2.2,
+    "hitRadius": 1.0
+  },
+  "candy_cane_hook": {
+    "label": "Candy Cane Hook",
+    "icon": "🍭",
+    "desc": "Yank the enemy toward you: 1 damage, and it cancels wind-ups.",
+    "cooldown": 10,
+    "range": 8,
+    "pullTo": 1.5,
+    "pullSpeed": 16,
+    "damage": 1,
+    "interruptSeconds": 1.4,
+    "shake": 0.3
   },
   "ui": {
     "attackLabel": "HIT",

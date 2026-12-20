@@ -1,15 +1,21 @@
-/** localStorage persistence: settings, unlocked regions, upgrades. Versioned; corrupt data falls back to defaults. */
+/** localStorage persistence: settings + progression. Versioned; older versions are migrated, corrupt data falls back to a fresh save. */
 import type { Settings } from './settings';
+import { RATING_ORDER, type RatingId } from '../systems/rating';
 
 export const SAVE_KEY = 'smw.save';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface SaveData {
   version: number;
   settings: Settings;
-  unlockedRegions: string[];
+  /** Completed region id → best rating. */
+  completed: Record<string, RatingId>;
+  /** Owned upgrade ids. */
   upgrades: string[];
+  /** Unlocked duel ability ids (the starters are always in). */
   abilities: string[];
+  /** The 3 equipped duel abilities. */
+  loadout: string[];
 }
 
 export interface StorageLike {
@@ -26,25 +32,50 @@ function defaultStorage(): StorageLike | null {
   }
 }
 
-export function freshSave(settings: Settings): SaveData {
-  return { version: SAVE_VERSION, settings: { ...settings }, unlockedRegions: ['r1_village'], upgrades: [], abilities: [] };
+export function freshSave(settings: Settings, starters: readonly string[] = []): SaveData {
+  return { version: SAVE_VERSION, settings: { ...settings }, completed: {}, upgrades: [], abilities: [...starters], loadout: [...starters].slice(0, 3) };
 }
 
-export function loadSave(defaults: Settings, storage: StorageLike | null = defaultStorage()): SaveData {
-  const fresh = freshSave(defaults);
+const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
+const uniq = (a: string[]): string[] => [...new Set(a)];
+
+function parseCompleted(x: unknown): Record<string, RatingId> {
+  const out: Record<string, RatingId> = {};
+  if (typeof x === 'object' && x !== null && !Array.isArray(x)) {
+    for (const [k, v] of Object.entries(x)) if (RATING_ORDER.includes(v as RatingId)) out[k] = v as RatingId;
+  }
+  return out;
+}
+
+/**
+ * Bring any older save to the current schema. v1 (M0) held settings + upgrades + abilities and no completed regions.
+ * Returns null when the data is not a save at all.
+ */
+export function migrateSave(raw: unknown, defaults: Settings, starters: readonly string[]): SaveData | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const p = raw as Record<string, unknown>;
+  const version = typeof p.version === 'number' ? p.version : 0;
+  if (version < 1 || version > SAVE_VERSION) return null;
+  const settings = { ...defaults, ...(typeof p.settings === 'object' && p.settings !== null ? (p.settings as Partial<Settings>) : {}) };
+  const abilities = uniq([...starters, ...strings(p.abilities)]);
+  const loadout = strings(p.loadout).filter((id) => abilities.includes(id));
+  return {
+    version: SAVE_VERSION,
+    settings,
+    completed: version >= 2 ? parseCompleted(p.completed) : {},
+    upgrades: uniq(strings(p.upgrades)),
+    abilities,
+    loadout: uniq(loadout).length === 3 ? uniq(loadout) : [...starters].slice(0, 3),
+  };
+}
+
+export function loadSave(defaults: Settings, storage: StorageLike | null = defaultStorage(), starters: readonly string[] = []): SaveData {
+  const fresh = freshSave(defaults, starters);
   if (!storage) return fresh;
   try {
     const raw = storage.getItem(SAVE_KEY);
     if (!raw) return fresh;
-    const p = JSON.parse(raw) as Partial<SaveData>;
-    if (p.version !== SAVE_VERSION) return fresh;
-    return {
-      version: SAVE_VERSION,
-      settings: { ...defaults, ...(p.settings ?? {}) },
-      unlockedRegions: Array.isArray(p.unlockedRegions) ? p.unlockedRegions : fresh.unlockedRegions,
-      upgrades: Array.isArray(p.upgrades) ? p.upgrades : [],
-      abilities: Array.isArray(p.abilities) ? p.abilities : [],
-    };
+    return migrateSave(JSON.parse(raw), defaults, starters) ?? fresh;
   } catch {
     return fresh;
   }

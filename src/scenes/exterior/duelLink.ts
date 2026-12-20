@@ -25,10 +25,13 @@ export class DuelLink {
   private santaFlash: HitFlash;
   private lock = new DuelLock();
   private active: Enemy | null = null;
+  /** Diplomatic Immunity: duels it can still save in this region attempt. */
+  private savesLeft: number;
   private cleanups: (() => void)[] = [];
 
   constructor(private ctx: GameContext, private level: Level, private player: Player, private stealth: StealthLoop, hp: number, invuln: number) {
     this.health = new PlayerHealth(hp, invuln);
+    this.savesLeft = ctx.progress.mods.getInt('duel.saves', 0);
     this.wipe = new Wipe(ctx.ui, DUELS.timing.wipeSeconds);
     this.pops = new WorldPops(ctx.ui);
     this.santaFlash = new HitFlash(player.root);
@@ -53,7 +56,7 @@ export class DuelLink {
     this.active = e;
     const duel = e.type.duel;
     this.wipe.cover(() => {
-      const params: DuelParams = { enemyId: e.id, duelId: duel, levelId: this.level.id, lighting: this.level.lighting, health: this.health, wipe: this.wipe };
+      const params: DuelParams = { enemyId: e.id, duelId: duel, levelId: this.level.id, lighting: this.level.lighting, health: this.health, saves: this.savesLeft, wipe: this.wipe };
       this.ctx.bus.emit('scene:push', { to: 'duel', params: params as unknown as Record<string, unknown> });
     });
   }
@@ -68,10 +71,14 @@ export class DuelLink {
     const res = r as unknown as DuelResult | undefined;
     if (!e || !res) return;
     const T = DUELS.timing;
+    if (res.saved) {
+      this.savesLeft = Math.max(0, this.savesLeft - 1);
+      this.pops.show(DUELS.text.saved, this.player.x, 2.6, this.player.z);
+    }
     this.announce();
     if (res.outcome === 'win') {
       e.wrap();
-      this.stealth.graceLeft = T.winGraceSeconds;
+      this.stealth.graceLeft = this.ctx.progress.mods.get('duel.grace', T.winGraceSeconds);
       this.ctx.bus.emit('wanted:add', { amount: T.winWanted, source: 'duel' });
     } else if (res.outcome === 'escape') {
       e.stunLeft = T.escapeStunSeconds;

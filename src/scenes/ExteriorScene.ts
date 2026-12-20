@@ -8,6 +8,7 @@ import { loadLevel, type Level } from '../world/levelLoader';
 import { buildLevel, type BuiltLevel } from '../world/levelBuilder';
 import { Puffs } from '../render/particles/puffs';
 import { Player } from '../entities/player';
+import { modPlayerConfig } from '../entities/playerConfig';
 import { clampAxis } from '../entities/cameraFollow';
 import { mountTouchControls } from '../ui/touchControls';
 import { mountKeyHints } from '../ui/keyHints';
@@ -64,6 +65,8 @@ export class ExteriorScene implements Scene {
     this.ctx = ctx;
     const id = (params?.level as string | undefined) ?? ctx.params.get('level') ?? 'r1_village';
     this.level = loadLevel(levelJson(id), `regions/${id}.json`);
+    // Upgrades: Bigger on the Inside.
+    this.level.dawnSeconds = Math.round(ctx.progress.mods.get('dawn.seconds', this.level.dawnSeconds));
     const presets = parseLighting(lightingJson);
     const preset = presets[this.level.lighting];
     if (!preset) throw new Error(`Level ${id}: unknown lighting preset "${this.level.lighting}"`);
@@ -94,13 +97,14 @@ export class ExteriorScene implements Scene {
     const [px, pz] = this.level.spawns.player;
     this.puffs = new Puffs();
     this.three.add(this.puffs.mesh);
-    this.player = new Player(ctx.config.player, this.level.grid, ctx.assets, ctx.bus, this.puffs, px + 0.5, pz + 0.5);
+    this.player = new Player(modPlayerConfig(ctx.config.player, ctx.progress.mods), this.level.grid, ctx.assets, ctx.bus, this.puffs, px + 0.5, pz + 0.5);
     this.three.add(this.player.root);
     this.rig.snap(px + 0.5, pz + 0.5);
-    this.region = new RegionLoop(ctx, this.three, this.level, this.built, this.player, this.lights);
+    this.region = new RegionLoop(ctx, this.three, this.level, this.built, this.player, this.lights, (params?.regionId as string | undefined) ?? id);
     const dawn = this.region.system.dawn;
     this.stealth = new StealthLoop(ctx, this.three, this.level, () => 1 - dawn.secondsLeft / dawn.total);
-    this.duels = new DuelLink(ctx, this.level, this.player, this.stealth, ctx.config.player.combat.hp, ctx.config.player.combat.invulnSeconds);
+    const mods = ctx.progress.mods, cc = ctx.config.player.combat;
+    this.duels = new DuelLink(ctx, this.level, this.player, this.stealth, mods.getInt('health.max', cc.hp), mods.get('health.invuln', cc.invulnSeconds));
     this.riddle = new RiddleLink(ctx, this.level, this.built, this.three, this.player, this.region.system.lockedCount);
     const debugDuel = ctx.params.get('duel');
     if (debugDuel) queueMicrotask(() => this.duels.start(this.stealth.spawn(debugDuel, this.player.x + 2, this.player.z)));

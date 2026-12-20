@@ -10,11 +10,13 @@ import { HitFlash } from '../render/hitFlash';
 import { DuelTelegraph } from '../render/duelTelegraph';
 import { arenaGrid, buildArena } from '../render/duelArena';
 import { Player } from '../entities/player';
+import { modPlayerConfig } from '../entities/playerConfig';
 import { CombatUi, type SlotStates } from '../ui/combatUi';
 import { DuelHud } from '../ui/duelHud';
 import { showVs, type Wipe } from '../ui/duelCards';
 import { WorldPops } from '../ui/worldTags';
-import { parseAbilities } from '../systems/combat/combatConfig';
+import { parseAbilities, isAbilityId, type AbilityId } from '../systems/combat/combatConfig';
+import { AbilityVfx } from '../render/duelAbilityVfx';
 import type { PlayerHealth } from '../systems/combat/health';
 import { parseDuels, duelFor, type DuelsConfig } from '../systems/duel/duelConfig';
 import { DuelSim, NO_INPUT, type DuelEvent, type DuelInput, type DuelOutcome } from '../systems/duel/duelSim';
@@ -37,6 +39,8 @@ export interface DuelParams {
   /** Lighting preset id of the level (the arena uses the same night rules). */
   lighting: string;
   health: PlayerHealth;
+  /** Duels Diplomatic Immunity can still save (lost duel → escape with 1 cookie). */
+  saves?: number;
   /** The wipe the exterior closed; the duel opens it behind the VS card and closes it again at the end. */
   wipe: Wipe;
 }
@@ -45,6 +49,8 @@ export interface DuelParams {
 export interface DuelResult {
   outcome: DuelOutcome;
   enemyId: string;
+  /** Diplomatic Immunity was used: the exterior counts one save as spent. */
+  saved?: boolean;
 }
 
 type Phase = 'vs' | 'fight' | 'end';
@@ -64,6 +70,9 @@ export class DuelScene implements Scene {
   private player!: Player;
   private puffs!: Puffs;
   private vfx = new CombatVfx();
+  private abVfx = new AbilityVfx();
+  private loadout: AbilityId[] = ['snowball', 'coal_bomb', 'ho_ho_ho'];
+  private saved = false;
   private tele = new DuelTelegraph();
   private enemyView!: DuelEnemyView;
   private santaFlash!: HitFlash;
@@ -115,22 +124,28 @@ export class DuelScene implements Scene {
 
     const grid = arenaGrid(A.gridSize, A.radius);
     this.puffs = new Puffs();
-    this.player = new Player(ctx.config.player, grid, ctx.assets, ctx.bus, this.puffs, c + A.santaStartDist, c);
+    this.player = new Player(modPlayerConfig(ctx.config.player, ctx.progress.mods), grid, ctx.assets, ctx.bus, this.puffs, c + A.santaStartDist, c);
     this.player.combatEnabled = true;
     this.player.motion.facing = -Math.PI / 2;
     this.santaFlash = new HitFlash(this.player.root);
     this.enemyView = new DuelEnemyView(ctx.assets, ENEMIES, type, this.three, c - A.enemyStartDist, c);
-    this.three.add(this.player.root, this.puffs.mesh, this.vfx.root, this.tele.root);
+    this.three.add(this.player.root, this.puffs.mesh, this.vfx.root, this.tele.root, this.abVfx.root);
 
     const pl = this.player;
+    const mods = ctx.progress.mods;
+    this.loadout = ctx.progress.loadout.filter(isAbilityId).slice(0, 3);
+    const melee = ctx.config.player.combat.melee;
+    // Upgrades: Candy Cane Polish adds melee damage.
+    const combat = { ...ctx.config.player.combat, melee: { ...melee, damage: melee.damage.map((d) => mods.get('melee.damage', d)) as [number, number, number] } };
     this.sim = new DuelSim({
-      cfg: this.cfg, def, combat: ctx.config.player.combat, abilities: ABILITIES, health: p.health,
+      cfg: this.cfg, def, combat, abilities: ABILITIES, health: p.health,
+      loadout: this.loadout, cooldownMul: mods.get('ability.cooldown', 1), saves: p.saves ?? 0,
       santa: { get x() { return pl.x; }, get z() { return pl.z; }, get facing() { return pl.motion.facing; }, set facing(f: number) { pl.motion.facing = f; },
-        get invulnerable() { return pl.invulnerable; }, impulse: (vx, vz) => pl.motion.impulse(vx, vz) },
+        get invulnerable() { return pl.invulnerable; }, impulse: (vx, vz) => pl.motion.impulse(vx, vz), drive: (vx, vz) => { pl.motion.vx = vx; pl.motion.vz = vz; } },
       arena: { cx: c, cz: c, r: A.radius }, isSolid: (x, z) => grid.isSolid(x, z), rng: Math.random,
     });
 
-    this.ui = new CombatUi(ctx.ui, ctx.inputMode, ABILITIES);
+    this.ui = new CombatUi(ctx.ui, ctx.inputMode, ABILITIES, this.loadout);
     this.hud = new DuelHud(ctx.ui, this.cfg.text, def.name, def.hp, () => (this.queue.escape = true));
     this.pops = new WorldPops(ctx.ui);
     ctx.ui.el.classList.add('in-duel');
@@ -159,6 +174,7 @@ export class DuelScene implements Scene {
     this.puffs.update(dt);
     this.snow?.update(dt, t, this.rig.focus);
     this.vfx.update(dt);
+    this.abVfx.update(dt, sim.decoy, this.player, sim.ai);
     this.pops.update(dt, this.rig.camera);
     if (this.phase === 'vs') {
       this.player.update(dt, input, this.rig, false);
@@ -197,7 +213,7 @@ export class DuelScene implements Scene {
     const st: SlotStates = {
       attack: { remaining: 0, fraction: 0 },
       dash: { remaining: m.dashCooldown, fraction: m.dashCooldown / Math.max(0.01, this.ctx.config.player.dash.cooldown) },
-      ability1: slot('snowball'), ability2: slot('coal_bomb'), ability3: slot('ho_ho_ho'),
+      ability1: slot(this.loadout[0]!), ability2: slot(this.loadout[1]!), ability3: slot(this.loadout[2]!),
     };
     this.ui.update(dt, st, false);
   }
@@ -252,6 +268,26 @@ export class DuelScene implements Scene {
         this.vfx.ring(e.x, e.z, ABILITIES.coalBomb.radius, '#2B2B33', 0.35);
         this.shake(ABILITIES.coalBomb.shake);
         break;
+      case 'charge':
+        this.puffs.emit(e.x, e.z, 8, 0, 0, 0.8);
+        this.shake(ABILITIES.reindeerCharge.shake);
+        break;
+      case 'decoy':
+        this.vfx.ring(e.x, e.z, ABILITIES.giftDecoy.hitRadius, '#F2C94C', 0.4);
+        break;
+      case 'decoyHit':
+        this.pops.show(tx.decoy, e.x, 2.2, e.z);
+        this.vfx.coalPoof(e.x, e.z);
+        break;
+      case 'hook':
+        this.abVfx.hook(0.3);
+        this.shake(ABILITIES.candyCaneHook.shake);
+        if (e.interrupted) this.pops.show(tx.interrupted, e.x, 2.8, e.z);
+        break;
+      case 'saved':
+        this.saved = true;
+        this.ui.big(tx.saved, 1.4);
+        break;
       case 'blind':
         this.pops.show(tx.blind, sim.ai.x, 2.8, sim.ai.z);
         break;
@@ -292,7 +328,7 @@ export class DuelScene implements Scene {
     const outcome = this.result;
     this.result = null;
     this.ctx.bus.emit('duel:end', { outcome, enemyId: this.p.enemyId });
-    const result: DuelResult = { outcome, enemyId: this.p.enemyId };
+    const result: DuelResult = { outcome, enemyId: this.p.enemyId, saved: this.saved };
     this.p.wipe.cover(() => this.ctx.bus.emit('scene:pop', { result: result as unknown as Record<string, unknown> }));
   }
 
@@ -304,6 +340,7 @@ export class DuelScene implements Scene {
     this.hud.dispose();
     this.pops.dispose();
     this.vfx.dispose();
+    this.abVfx.dispose();
     this.tele.dispose();
     this.enemyView.dispose();
     this.santaFlash.dispose();

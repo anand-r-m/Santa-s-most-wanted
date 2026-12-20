@@ -1,0 +1,69 @@
+/** Shared types of the duel simulation (Santa's body, input, setup and the events the scene renders). */
+import type { AbilityId, AbilitiesConfig, CombatConfig } from '../combat/combatConfig';
+import type { PlayerHealth } from '../combat/health';
+import type { DuelEnemyDef, DuelsConfig, MoveDef } from './duelConfig';
+
+export interface SantaBody {
+  x: number;
+  z: number;
+  facing: number;
+  /** Dash i-frames. */
+  invulnerable: boolean;
+  impulse(vx: number, vz: number): void;
+  /** Set Santa's velocity outright (Reindeer Charge). */
+  drive?(vx: number, vz: number): void;
+}
+
+export type DuelOutcome = 'win' | 'lose' | 'escape';
+
+export type DuelEvent =
+  | { type: 'swing'; combo: number }
+  | { type: 'hit'; target: 'enemy' | 'santa'; x: number; z: number; damage: number; kind: string; big: boolean }
+  | { type: 'telegraph'; move: MoveDef }
+  | { type: 'fire'; move: MoveDef }
+  | { type: 'ability'; id: AbilityId }
+  | { type: 'denied'; id: string }
+  | { type: 'boom'; x: number; z: number }
+  | { type: 'shout' }
+  | { type: 'blind' }
+  | { type: 'stun' }
+  | { type: 'netted' }
+  | { type: 'netBroken' }
+  | { type: 'miss'; x: number; z: number }
+  | { type: 'charge'; x: number; z: number }
+  | { type: 'decoy'; x: number; z: number }
+  | { type: 'decoyHit'; x: number; z: number }
+  | { type: 'hook'; x: number; z: number; interrupted: boolean }
+  /** Diplomatic Immunity: a lost duel became an escape with 1 cookie. */
+  | { type: 'saved' }
+  | { type: 'end'; outcome: DuelOutcome };
+
+export interface DuelInput {
+  attack: boolean;
+  /** 1..3 pressed this frame, else 0. */
+  ability: 0 | 1 | 2 | 3;
+  escape: boolean;
+  /** Any button / key press this frame (breaks a net). */
+  mash: boolean;
+}
+
+export const NO_INPUT: DuelInput = { attack: false, ability: 0, escape: false, mash: false };
+
+export interface DuelSetup {
+  cfg: DuelsConfig;
+  def: DuelEnemyDef;
+  combat: CombatConfig;
+  abilities: AbilitiesConfig;
+  santa: SantaBody;
+  health: PlayerHealth;
+  arena: { cx: number; cz: number; r: number };
+  /** The three equipped abilities (slot 1..3). Default: the starters. */
+  loadout?: AbilityId[];
+  /** Ability cooldown multiplier (upgrades). */
+  cooldownMul?: number;
+  /** Duels Diplomatic Immunity can still save (lost duel → escape with 1 cookie). */
+  saves?: number;
+  isSolid: (x: number, z: number) => boolean;
+  rng: () => number;
+}
+

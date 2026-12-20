@@ -26,6 +26,8 @@ export interface AiWorld {
   blind: boolean;
   /** Walking-speed multiplier (slowed by snowballs). */
   speedMul: number;
+  /** tx/tz is a Gift Decoy, not Santa: the next move picked is aimed at it and cannot hurt Santa. */
+  decoy?: boolean;
 }
 
 export class DuelEnemyAi {
@@ -40,6 +42,10 @@ export class DuelEnemyAi {
   /** This move's contact has already been resolved (swipe/charge hit once). */
   resolved = false;
   stunLeft = 0;
+  /** The current move was picked against a decoy: it hits the decoy, never Santa. */
+  atDecoy = false;
+  /** Extra seconds added to the current recover (the decoy's punish window). */
+  recoverBonus = 0;
   private pauseLeft: number;
   private last: string | null = null;
 
@@ -71,7 +77,21 @@ export class DuelEnemyAi {
     this.state = 'stunned';
     this.stunLeft = seconds;
     this.move = null;
+    this.atDecoy = false;
+    this.recoverBonus = 0;
     this.t = 0;
+  }
+
+  /** Cancel a wind-up (candy cane hook): the enemy is left open for `seconds`. */
+  interrupt(seconds: number): boolean {
+    if (this.state !== 'windup') return false;
+    this.stun(seconds);
+    return true;
+  }
+
+  /** The attack hit a decoy instead: stay in recover longer. */
+  punish(seconds: number): void {
+    this.recoverBonus = seconds;
   }
 
   update(dt: number, w: AiWorld): AiEvent[] {
@@ -116,7 +136,7 @@ export class DuelEnemyAi {
         break;
       }
       case 'recover':
-        if (this.t >= this.move!.recover) this.toPause(this.rollPause());
+        if (this.t >= this.move!.recover + this.recoverBonus) this.toPause(this.rollPause());
         break;
     }
     return out;
@@ -127,6 +147,8 @@ export class DuelEnemyAi {
     this.t = 0;
     this.pauseLeft = secs;
     this.move = null;
+    this.atDecoy = false;
+    this.recoverBonus = 0;
   }
 
   private pick(dist: number, w: AiWorld, out: AiEvent[]): void {
@@ -146,6 +168,7 @@ export class DuelEnemyAi {
       }
     }
     this.move = m;
+    this.atDecoy = !!w.decoy;
     this.last = m.id;
     this.state = 'windup';
     this.t = 0;

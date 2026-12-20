@@ -5,6 +5,7 @@ import { CameraRig } from '../render/cameraRig';
 import { applyLighting, parseLighting } from '../render/lighting';
 import { Puffs } from '../render/particles/puffs';
 import { Player } from '../entities/player';
+import { modPlayerConfig } from '../entities/playerConfig';
 import { seededRng } from '../core/rng';
 import { pickTemplate, planRoom, type RoomPlan } from '../world/roomPlan';
 import { InteriorFlow } from '../systems/interiorFlow';
@@ -106,7 +107,7 @@ export class InteriorScene implements Scene {
     this.spawn = { x: t.spawn[0] + 0.5, z: t.spawn[1] + 0.5 };
     this.puffs = new Puffs();
     this.three.add(this.puffs.mesh);
-    this.player = new Player(ctx.config.player, this.plan.grid, ctx.assets, ctx.bus, this.puffs, this.spawn.x, this.spawn.z);
+    this.player = new Player(modPlayerConfig(ctx.config.player, ctx.progress.mods), this.plan.grid, ctx.assets, ctx.bus, this.puffs, this.spawn.x, this.spawn.z);
     this.player.tiptoeFraction = C.player.tiptoeFraction;
     this.three.add(this.player.root);
     // Enter on the whole house (centred), then zoom in to Santa (skipped by moving / tapping).
@@ -177,7 +178,7 @@ export class InteriorScene implements Scene {
     } else if (this.spot === 'cookies') {
       this.cookiesEaten = true;
       const c = this.plan.cookies!;
-      bus.emit('player:healed', { amount: INTERIOR.cookies.heal, source: 'milk_cookies' });
+      bus.emit('player:healed', { amount: this.ctx.progress.mods.getInt('heal.cookies', INTERIOR.cookies.heal), source: 'milk_cookies' });
       this.props.eatCookies();
       const T = INTERIOR.text, full = this.hp.hp >= this.hp.max;
       const joke = T.cookiePops[Math.floor(Math.random() * T.cookiePops.length)]!;

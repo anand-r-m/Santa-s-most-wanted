@@ -4,7 +4,7 @@
  * Pure DOM; the DuelScene mounts it (combat exists only in duels) and feeds it numbers every frame.
  */
 import type { InputMode } from '../core/input/mode';
-import type { AbilitiesConfig } from '../systems/combat/combatConfig';
+import { abilityInfo, type AbilitiesConfig, type AbilityId } from '../systems/combat/combatConfig';
 import { h, type UIRoot } from './root';
 
 export type SlotId = 'attack' | 'dash' | 'ability1' | 'ability2' | 'ability3';
@@ -66,7 +66,7 @@ export class CombatUi {
   private bigEl: HTMLDivElement;
   private bigTimer = 0;
 
-  constructor(private ui: UIRoot, private mode: InputMode, private cfg: AbilitiesConfig) {
+  constructor(private ui: UIRoot, private mode: InputMode, private cfg: AbilitiesConfig, private loadout: AbilityId[]) {
     this.bigLayer = ui.layer('combat-big');
     this.bigEl = h('div', { class: 'combat-big-text' });
     this.bigLayer.append(this.bigEl);
@@ -80,11 +80,9 @@ export class CombatUi {
     this.bar = null;
     this.badges.clear();
     if (this.mode.kind === 'touch') return;
-    const label = (id: SlotId) =>
-      id === 'attack' ? this.cfg.ui.attackLabel : id === 'dash' ? this.cfg.ui.dashLabel
-        : id === 'ability1' ? this.cfg.snowball.label : id === 'ability2' ? this.cfg.coalBomb.label : this.cfg.hoHoHo.label;
-    const icon = (id: SlotId) =>
-      id === 'attack' ? '🍬' : id === 'dash' ? '💨' : id === 'ability1' ? this.cfg.snowball.icon : id === 'ability2' ? this.cfg.coalBomb.icon : this.cfg.hoHoHo.icon;
+    const slotAbility = (id: SlotId) => (id.startsWith('ability') ? abilityInfo(this.cfg, this.loadout[Number(id.slice(7)) - 1]!) : null);
+    const label = (id: SlotId) => (id === 'attack' ? this.cfg.ui.attackLabel : id === 'dash' ? this.cfg.ui.dashLabel : slotAbility(id)!.label);
+    const icon = (id: SlotId) => (id === 'attack' ? '🍬' : id === 'dash' ? '💨' : slotAbility(id)!.icon);
     this.barLayer = this.ui.layer('ability-bar-layer');
     this.bar = h('div', { class: 'ability-bar' });
     for (const s of SLOTS) {

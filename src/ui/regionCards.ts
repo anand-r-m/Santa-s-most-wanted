@@ -1,12 +1,11 @@
 import type { EventBus } from '../core/events';
 import type { Pause } from '../core/pause';
 import type { DeliveryConfig } from '../systems/deliveryConfig';
-import { formatClock } from '../systems/dawnTimer';
 import { h, type UIRoot } from './root';
 
 /**
- * Placeholder end-of-region cards ("Dawn broke" + Retry, "Region complete" + stats). The real summary is M8.
- * Holds the game paused (reason "card") while shown. `onRestart` reloads the level.
+ * The "Dawn broke" card + Retry. (Region complete is the dawn summary scene, M8.)
+ * Holds the game paused (reason "card") while shown. `onRestart` restarts the region.
  */
 export function mountRegionCards(ui: UIRoot, bus: EventBus, pause: Pause, cfg: DeliveryConfig, onRestart: () => void): () => void {
   const t = cfg.text;
@@ -28,16 +27,6 @@ export function mountRegionCards(ui: UIRoot, bus: EventBus, pause: Pause, cfg: D
       show(h('div', { class: 'region-card fail' },
         h('div', { class: 'card-title' }, t.fail.title),
         h('div', { class: 'card-body' }, t.fail.body),
-        btn));
-    }),
-    bus.on('region:complete', ({ secondsLeft, delivered, total }) => {
-      const btn = h('button', { class: 'btn btn-primary', type: 'button' }, t.complete.again);
-      btn.addEventListener('click', restart);
-      const row = (k: string, v: string) => h('div', { class: 'card-row' }, h('span', {}, k), h('span', { class: 'card-val' }, v));
-      show(h('div', { class: 'region-card win' },
-        h('div', { class: 'card-title' }, t.complete.title),
-        row(t.complete.timeLeft, formatClock(secondsLeft)),
-        row(t.complete.gifts, `${delivered} / ${total}`),
         btn));
     }),
   ];

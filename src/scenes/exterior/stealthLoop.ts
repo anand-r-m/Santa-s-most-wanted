@@ -60,7 +60,7 @@ export class StealthLoop {
   ) {
     const cfg = ENEMIES;
     this.detection = new DetectionSystem(level.grid, cfg.detectionHz);
-    this.wanted = new WantedSystem(ctx.bus, cfg.wanted);
+    this.wanted = new WantedSystem(ctx.bus, { ...cfg.wanted, decayPerSecond: ctx.progress.mods.get('wanted.decay', cfg.wanted.decayPerSecond) });
     const { enemies, traps } = spawnLevelEnemies(cfg, level, ctx.assets, rng);
     this.enemies = enemies;
     this.traps = traps;
@@ -237,7 +237,7 @@ export class StealthLoop {
     pause.set('arrest', true);
     const restart = () => {
       pause.set('arrest', false);
-      this.ctx.bus.emit('scene:change', { to: 'exterior', params: { level: this.level.id } });
+      this.ctx.bus.emit('flow:event', { type: 'retry' });
     };
     this.cleanups.push(
       showArrest(this.ctx.ui, ARREST, {

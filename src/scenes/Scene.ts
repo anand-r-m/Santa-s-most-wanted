@@ -11,6 +11,7 @@ import type { Post } from '../render/post';
 import type { AudioManager } from '../core/audio';
 import type { Pause } from '../core/pause';
 import type { InputMode } from '../core/input/mode';
+import type { Progress } from '../core/progress';
 
 /** Everything a scene may use. Passed in on enter. */
 export interface GameContext {
@@ -20,6 +21,8 @@ export interface GameContext {
   post: Post;
   config: GameConfig;
   save: SaveData;
+  /** Upgrades (`progress.mods`), unlocked abilities, loadout, completed regions. Autosaves through `progress.persist()`. */
+  progress: Progress;
   settings(): Settings;
   ui: UIRoot;
   debug: DebugOverlay | null;
