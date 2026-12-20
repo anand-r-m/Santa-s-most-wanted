@@ -7,6 +7,8 @@ import { h, type UIRoot } from './root';
 import type { WakeState } from '../systems/wakeMeter';
 
 const _v = new THREE.Vector3();
+/** Margins (px) that keep a docked wake meter clear of the HUD and the touch controls. */
+const DOCK = { x: 90, top: 150, bottom: 110 };
 
 /** Place an element at a projected world point (anchored bottom-centre). False if off screen. */
 export function placeAt(el: HTMLElement, layer: HTMLElement, x: number, y: number, z: number, camera: THREE.Camera): boolean {
@@ -45,7 +47,15 @@ export class WakeMeterUi {
       this.zzz.textContent = state === 'awake' ? this.text.woke : this.text.zzz;
     }
     this.fill.style.width = `${Math.round(value * 100)}%`;
-    placeAt(this.el, this.layer, x, y, z, camera);
+    // Off screen (zoomed in on Santa): dock the meter at the nearest screen edge so it stays readable.
+    const on = placeAt(this.el, this.layer, x, y, z, camera);
+    this.el.classList.toggle('docked', !on);
+    if (on) return;
+    const w = this.layer.clientWidth, hgt = this.layer.clientHeight;
+    const sx = Math.min(w - DOCK.x, Math.max(DOCK.x, ((_v.x + 1) / 2) * w));
+    const sy = Math.min(hgt - DOCK.bottom, Math.max(DOCK.top, ((1 - _v.y) / 2) * hgt));
+    this.el.style.visibility = 'visible';
+    this.el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -100%)`;
   }
 
   dispose(): void {

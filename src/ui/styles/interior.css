@@ -68,3 +68,13 @@
 .letter-body { margin: 0 0 10px; font-family: var(--font-letter); font-size: 22px; line-height: 1.25; }
 .letter-from { margin: 0; text-align: right; font-family: var(--font-letter); font-size: 20px; color: var(--santa-red); }
 .letter-close { display: block; margin-top: 8px; text-align: center; font-size: 10px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; opacity: 0.45; }
+
+/* Touch "map" (peek) button, under the gifts counter */
+.peek-layer { z-index: 5; }
+.peek-btn {
+  position: absolute; right: calc(var(--safe-right) + 56px); top: calc(env(safe-area-inset-top, 0px) + 62px); min-width: 52px; height: 36px; padding: 0 12px;
+  border-radius: 999px; border: 2px solid rgba(232, 240, 255, 0.45); background: rgba(15, 22, 48, 0.78); color: var(--moon-blue);
+  font-family: var(--font-display); font-size: 15px; letter-spacing: 1px; touch-action: none; -webkit-user-select: none; user-select: none;
+}
+.peek-btn.down { background: var(--window-amber); color: var(--night-navy); }
+.wake-meter.docked { opacity: 0.92; }

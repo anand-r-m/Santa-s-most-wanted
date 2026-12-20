@@ -1,5 +1,6 @@
 /** data/interior.json: parsing + types. */
 import { V, type Json } from '../data/validate';
+import type { Inset } from './deliveryConfig';
 
 export interface PromptText { label: string; key: string }
 
@@ -31,12 +32,13 @@ export interface FlowTiming { dropSeconds: number; dropHeight: number; fadeSecon
 
 export interface InteriorConfig {
   defaultRoom: string;
-  /** `zoom` is the closest the camera may be; it zooms out as far as needed to show the whole house (`fitMargin` = extra border, 1 = none). */
-  camera: { zoom: number; boundsMargin: number; fitMargin: number };
+  /** `zoom` = the follow zoom (same scale as the exterior's). The whole-house view (intro, peek) zooms out as far as needed (`fitMargin` = extra border, 1 = none). */
+  camera: { zoom: number; boundsMargin: number; fitMargin: number; introSeconds: number; zoomRate: number; lookAhead: number; lookAheadRate: number };
+  arrows: { size: number; unit: string; insetDesktop: Inset; insetTouch: Inset };
   /** Bloom is turned down indoors so the fire and lamps don't glare. */
   render: { bloomStrength: number };
   player: { tiptoeFraction: number };
-  walls: { backHeight: number; frontHeight: number; innerHeight: number; color: string; capColor: string; skirtColor: string };
+  walls: { fade: { alpha: number; rate: number; pad: number; targetHeight: number }; backHeight: number; frontHeight: number; innerHeight: number; color: string; capColor: string; skirtColor: string };
   lights: { fire: PointLightDef; lamp: PointLightDef; santa: PointLightDef };
   /** Window panes + the pale floor patches the moon throws through them. */
   moonlight: { paneColor: string; paneGlow: number; patchColor: string; patchOpacity: number; paneBottom: number; paneTop: number; paneWidth: number };
@@ -53,7 +55,7 @@ export interface InteriorConfig {
   text: {
     prompts: { gift: PromptText; cookies: PromptText; exit: PromptText; letter: PromptText };
     wake: { zzz: string; asleep: string; stirring: string; awake: string; woke: string };
-    nom: string; hintKeys: string; hintTouch: string; exitReady: string; letterFirst: string; hidden: string;
+    peek: string; nom: string; hintKeys: string; hintTouch: string; exitReady: string; letterFirst: string; hidden: string;
     objectives: { read: string; place: string; escape: string };
     letterCard: { from: string; close: string };
   };
@@ -90,14 +92,18 @@ export function parseInterior(raw: Json, file = 'interior.json'): InteriorConfig
   const pr = v.obj(t.prompts, 'text.prompts');
   const prompt = (k: string) => strs(pr[k], `text.prompts.${k}`, ['label', 'key'] as const);
   const mo = v.obj(o.moonlight, 'moonlight');
+  const ar = v.obj(o.arrows, 'arrows');
+  const inset = (x: Json, p: string): Inset => nums(x, p, ['top', 'right', 'bottom', 'left'] as const);
   const hd = v.obj(o.hide, 'hide');
   const lt = v.obj(o.letter, 'letter');
   const cfg: InteriorConfig = {
     defaultRoom: v.str(o.defaultRoom, 'defaultRoom'),
-    camera: { ...nums(o.camera, 'camera', ['zoom', 'boundsMargin'] as const), fitMargin: v.num(v.obj(o.camera, 'camera').fitMargin, 'camera.fitMargin', 1) },
+    camera: { ...nums(o.camera, 'camera', ['zoom', 'boundsMargin', 'introSeconds', 'zoomRate', 'lookAhead', 'lookAheadRate'] as const, 0), fitMargin: v.num(v.obj(o.camera, 'camera').fitMargin, 'camera.fitMargin', 1) },
+    arrows: { size: v.num(ar.size, 'arrows.size', 8), unit: v.str(ar.unit, 'arrows.unit'), insetDesktop: inset(ar.insetDesktop, 'arrows.insetDesktop'), insetTouch: inset(ar.insetTouch, 'arrows.insetTouch') },
     render: { bloomStrength: v.num(v.obj(o.render, 'render').bloomStrength, 'render.bloomStrength', 0) },
     player: { tiptoeFraction: v.num(v.obj(o.player, 'player').tiptoeFraction, 'player.tiptoeFraction', 0.05, 1) },
     walls: {
+      fade: nums(w.fade, 'walls.fade', ['alpha', 'rate', 'pad', 'targetHeight'] as const),
       ...nums(w, 'walls', ['backHeight', 'frontHeight', 'innerHeight'] as const, 0.05),
       color: v.color(w.color, 'walls.color'), capColor: v.color(w.capColor, 'walls.capColor'), skirtColor: v.color(w.skirtColor, 'walls.skirtColor'),
     },
@@ -127,7 +133,7 @@ export function parseInterior(raw: Json, file = 'interior.json'): InteriorConfig
     text: {
       prompts: { gift: prompt('gift'), cookies: prompt('cookies'), exit: prompt('exit'), letter: prompt('letter') },
       wake: strs(t.wake, 'text.wake', ['zzz', 'asleep', 'stirring', 'awake', 'woke'] as const),
-      ...strs(t, 'text', ['nom', 'hintKeys', 'hintTouch', 'exitReady', 'letterFirst', 'hidden'] as const),
+      ...strs(t, 'text', ['peek', 'nom', 'hintKeys', 'hintTouch', 'exitReady', 'letterFirst', 'hidden'] as const),
       objectives: strs(t.objectives, 'text.objectives', ['read', 'place', 'escape'] as const),
       letterCard: strs(t.letterCard, 'text.letterCard', ['from', 'close'] as const),
     },

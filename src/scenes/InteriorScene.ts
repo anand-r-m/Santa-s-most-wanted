@@ -5,11 +5,12 @@ import { CameraRig } from '../render/cameraRig';
 import { applyLighting, parseLighting } from '../render/lighting';
 import { Puffs } from '../render/particles/puffs';
 import { Player } from '../entities/player';
-import { clampAxis } from '../entities/cameraFollow';
 import { seededRng } from '../core/rng';
 import { pickTemplate, planRoom, type RoomPlan } from '../world/roomPlan';
 import { InteriorFlow } from '../systems/interiorFlow';
-import { fitZoom } from '../render/cameraFit';
+import { InteriorCamera } from './interior/interiorCamera';
+import { ObjectiveArrow } from '../ui/interiorArrows';
+import { mountPeekButton } from '../ui/peekButton';
 import { pickLetter, type Letter } from '../systems/letters';
 import { mountObjectives } from '../ui/objectives';
 import { mountLetterCard } from '../ui/letterCard';
@@ -61,8 +62,8 @@ export class InteriorScene implements Scene {
   private objective = '';
   private nag = 0;
   private hiddenIn: string | null = null;
-  /** The whole house fits on screen: the camera stays centred instead of following Santa. */
-  private wholeHouse = false;
+  private cam!: InteriorCamera;
+  private arrow!: ObjectiveArrow;
   private prevTone: THREE.ToneMapping = THREE.NoToneMapping;
   private debugView: ReturnType<typeof mountInteriorDebug> | null = null;
   private spawn = { x: 0, z: 0 };
@@ -92,12 +93,13 @@ export class InteriorScene implements Scene {
       'milk_cookies', 'santa', 'kid_sleeping', 'parent', C.gift.model,
     ]);
     this.rig = new CameraRig({ ...ctx.config.camera, zoom: C.camera.zoom }, ctx.mobile);
-    this.cleanups.push(ctx.view.onResize((w, h) => this.fitCamera(w, h)));
+    this.cam = new InteriorCamera(ctx, this.rig, this.plan.template);
+    this.cleanups.push(ctx.view.onResize((w, h) => this.cam.resize(w, h)), () => this.cam.dispose());
     this.prevTone = ctx.view.renderer.toneMapping;
     if (preset.toneMapping === 'neutral') ctx.view.renderer.toneMapping = THREE.NeutralToneMapping;
     ctx.post.setBloomStrength(C.render.bloomStrength);
     applyLighting(this.three, preset, { camDistance: this.rig.distance, shadows: false, shadowMapSize: ctx.config.render.shadowMapSize });
-    this.built = buildInterior(this.plan, C, ctx.assets, preset.exposure, preset.moon.dir);
+    this.built = buildInterior(this.plan, C, ctx.assets, preset.exposure, preset.moon.dir, ctx.config.camera);
     this.three.add(this.built.root);
     this.spawn = { x: t.spawn[0] + 0.5, z: t.spawn[1] + 0.5 };
     this.puffs = new Puffs();
@@ -105,7 +107,11 @@ export class InteriorScene implements Scene {
     this.player = new Player(ctx.config.player, this.plan.grid, ctx.assets, ctx.bus, this.puffs, this.spawn.x, this.spawn.z);
     this.player.tiptoeFraction = C.player.tiptoeFraction;
     this.three.add(this.player.root);
-    this.rig.snap(this.wholeHouse ? t.w / 2 : this.spawn.x, this.wholeHouse ? t.h / 2 : this.spawn.z);
+    // Enter on the whole house (centred), then zoom in to Santa (skipped by moving / tapping).
+    this.cam.start();
+    this.rig.snap(t.w / 2, t.h / 2);
+    this.arrow = new ObjectiveArrow(ctx.ui, ctx.inputMode, C.arrows.size, C.arrows.unit, C.arrows.insetDesktop, C.arrows.insetTouch);
+    this.cleanups.push(mountPeekButton(ctx.ui, ctx.input, ctx.inputMode, C.text.peek));
     this.flow = new InteriorFlow(ctx.bus, p.houseId, C.flow);
     const bed = this.built.bed;
     this.stealth = new InteriorStealth(ctx, this.three, this.plan, C, { ...this.p, tiptoeSpeed: ctx.config.player.runSpeed * C.player.tiptoeFraction, bed: { x: bed.x, y: 0.5, z: bed.z, rotY: bed.rotY } }, seededRng(`${seed}:ai`));
@@ -175,13 +181,12 @@ export class InteriorScene implements Scene {
     this.setSpot(null);
   }
 
-  /** Zoom out far enough to show the whole house (phone included); closer when it already fits. */
-  private fitCamera(w: number, h: number): void {
-    const cam = this.ctx.config.camera, C = INTERIOR.camera, t = this.plan.template;
-    const base = this.ctx.mobile ? cam.viewHeightMobile : cam.viewHeight;
-    const z = fitZoom({ w: t.w, h: t.h, wallHeight: INTERIOR.walls.backHeight, pitchDeg: cam.pitchDeg, yawDeg: cam.yawDeg, viewHeight: base, aspect: w / h, margin: C.fitMargin }, C.zoom);
-    this.wholeHouse = z < C.zoom - 1e-6;
-    this.rig.setViewHeight(base / z, w, h);
+  /** What the edge arrow points at: the letter, then the tree, then the fireplace. */
+  private objectiveTarget(): { x: number; y: number; z: number } | null {
+    if (this.flow.phase !== 'sneak' && this.flow.phase !== 'ready') return null;
+    if (!this.flow.letterRead) return { ...this.plan.letter, y: this.plan.letter.y + 0.3 };
+    if (!this.flow.giftPlaced) return { x: this.built.drop.x, y: 0.5, z: this.built.drop.z };
+    return { x: this.built.fire.x, y: 0.8, z: this.built.fire.z };
   }
 
   /** Objective chain, the "Hidden" pop, and the nudge when Santa reaches the tree without the letter. */
@@ -261,10 +266,10 @@ export class InteriorScene implements Scene {
     const bed = this.built.bed, w = st.wake;
     this.wakeUi.update(w.value, w.state, bed.x, INTERIOR.wake.markHeight, bed.z, this.rig.camera);
     this.pops.update(dt, this.rig.camera);
-    const g = this.plan.grid, m = INTERIOR.camera.boundsMargin;
-    if (this.wholeHouse) this.rig.follow(g.w / 2, g.h / 2);
-    else this.rig.follow(clampAxis(this.player.x, g.w, m), clampAxis(this.player.z, g.h, m));
+    this.cam.update(dt, this.player);
     this.rig.update(dt);
+    for (const wf of this.built.wallFades) wf.update(dt, this.player.x, this.player.z);
+    this.arrow.update(this.rig.camera, this.objectiveTarget(), this.player.x, this.player.z);
     updateLights(this.built.lights, t);
     for (const a of this.built.animated) a.update(dt);
     for (const u of this.built.updaters) (u.userData.update as (dt: number, t: number) => void)(dt, t);
@@ -283,6 +288,7 @@ export class InteriorScene implements Scene {
     this.pops.dispose();
     this.hint.dispose();
     this.objectives.dispose();
+    this.arrow.dispose();
     this.letterCard.dispose();
     this.ctx.view.renderer.toneMapping = this.prevTone;
     this.ctx.post.setBloomStrength(this.ctx.post.baseBloomStrength);

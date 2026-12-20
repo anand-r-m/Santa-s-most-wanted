@@ -1,10 +1,14 @@
 {
-  "_note": "Interior (M5) tunables. Noise radii are metres; a listener hears a noise when distance <= noise radius + its hearing radius. Wake amounts are fractions of the meter (1 = awake) per heard noise, scaled down to farFactor at the edge of hearing. Lights: the preset's exposure multiplies every light (also these point lights), so keep the sums low: the renderer has no tone mapping except the interior's neutral one (render/lighting preset 'toneMapping'), which only softens highlights above ~0.8.",
+  "_note": "Interior (M5) tunables. Noise radii are metres; a listener hears a noise when distance <= noise radius + its hearing radius. Wake amounts are fractions of the meter (1 = awake) per heard noise, scaled down to farFactor at the edge of hearing. Lights: the preset's exposure multiplies every light (also these point lights), so keep the sums low: the renderer has no tone mapping except the interior's neutral one (render/lighting preset 'toneMapping'), which only softens highlights above ~0.8. Camera: zoom = follow zoom (1.25 = the exterior's); the intro shows the whole house for introSeconds, hold Tab / MAP for the same view. walls.fade: alpha of wall sections between the camera and Santa.",
   "defaultRoom": "cottage_medium",
   "camera": {
-    "zoom": 1.6,
+    "zoom": 1.25,
     "boundsMargin": 2.5,
-    "fitMargin": 1.1
+    "fitMargin": 1.1,
+    "introSeconds": 1.5,
+    "zoomRate": 3.5,
+    "lookAhead": 1.6,
+    "lookAheadRate": 4
   },
   "render": {
     "bloomStrength": 0.3
@@ -18,7 +22,13 @@
     "innerHeight": 0.9,
     "color": "#4B4560",
     "capColor": "#D8D2C4",
-    "skirtColor": "#6B4A32"
+    "skirtColor": "#6B4A32",
+    "fade": {
+      "alpha": 0.25,
+      "rate": 10,
+      "pad": 0.3,
+      "targetHeight": 0.9
+    }
   },
   "lights": {
     "fire": {
@@ -135,8 +145,8 @@
       "woke": "!!"
     },
     "nom": "Nom! +½ cookie",
-    "hintKeys": "Shhh… toys squeak. Hold C to tiptoe, and hide behind furniture",
-    "hintTouch": "Shhh… toys squeak. Push the stick gently to tiptoe, and hide behind furniture",
+    "hintKeys": "Shhh… toys squeak. Hold C to tiptoe, hide behind furniture, hold Tab for the map",
+    "hintTouch": "Shhh… toys squeak. Push the stick gently to tiptoe, hide behind furniture, hold MAP to see the house",
     "exitReady": "Gift placed! Back up the chimney",
     "letterFirst": "Read the kid's letter first (bedside table)",
     "hidden": "Hidden",
@@ -148,7 +158,8 @@
     "letterCard": {
       "from": "From",
       "close": "tap to close"
-    }
+    },
+    "peek": "MAP"
   },
   "moonlight": {
     "paneColor": "#BFD4FF",
@@ -167,5 +178,21 @@
   "letter": {
     "showSeconds": 6,
     "ringColor": "#F2C94C"
+  },
+  "arrows": {
+    "size": 40,
+    "unit": "m",
+    "insetDesktop": {
+      "top": 110,
+      "right": 20,
+      "bottom": 70,
+      "left": 20
+    },
+    "insetTouch": {
+      "top": 90,
+      "right": 20,
+      "bottom": 190,
+      "left": 20
+    }
   }
 }

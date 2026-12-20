@@ -9,6 +9,7 @@ import type { RoomPlan } from '../../world/roomPlan';
 import { footprintCentre, wallKind, type Fixture, type WallKind } from '../../world/roomTemplate';
 import type { InteriorConfig, PointLightDef } from '../../systems/interiorConfig';
 import { buildMoonlight } from './interiorMoonlight';
+import { WallFade, fadeable, type WallTile } from './interiorWallFade';
 
 export interface FlickerLight {
   light: THREE.PointLight;
@@ -24,6 +25,8 @@ export interface BuiltInterior {
   lights: FlickerLight[];
   /** Faint neutral-warm light that follows Santa so he reads against the dark room. */
   santaLight: THREE.PointLight;
+  /** Fades camera-facing wall sections that hide Santa. */
+  wallFades: WallFade[];
   toys: Map<string, THREE.Object3D>;
   cookies: THREE.Object3D | null;
   /** World centres. */
@@ -53,7 +56,7 @@ function pointLight(d: PointLightDef, x: number, z: number, exposure: number): F
   return { light, base: d.intensity * exposure, flicker: d.flicker, phase: Math.random() * 10 };
 }
 
-export function buildInterior(plan: RoomPlan, cfg: InteriorConfig, assets: AssetRegistry, exposure: number, moonDir: readonly [number, number, number]): BuiltInterior {
+export function buildInterior(plan: RoomPlan, cfg: InteriorConfig, assets: AssetRegistry, exposure: number, moonDir: readonly [number, number, number], camAngles: { yawDeg: number; pitchDeg: number }): BuiltInterior {
   const t = plan.template;
   const root = new THREE.Group();
   root.name = `interior:${t.id}`;
@@ -64,11 +67,14 @@ export function buildInterior(plan: RoomPlan, cfg: InteriorConfig, assets: Asset
   const slab = own(new THREE.BoxGeometry(1, 0.1, 1));
   const byFloor = new Map<string, THREE.Matrix4[]>();
   const walls: Record<WallKind, THREE.Matrix4[]> = { back: [], front: [], inner: [] };
+  const fadeTiles: Record<'front' | 'inner', WallTile[]> = { front: [], inner: [] };
   t.tiles.forEach((row, z) => {
     for (let x = 0; x < t.w; x++) {
       const e = t.legend[row[x]!]!;
       if (e.wall) {
-        walls[wallKind(t, x, z)].push(new THREE.Matrix4().makeTranslation(x + 0.5, 0, z + 0.5));
+        const kind = wallKind(t, x, z);
+        walls[kind].push(new THREE.Matrix4().makeTranslation(x + 0.5, 0, z + 0.5));
+        if (kind !== 'back') fadeTiles[kind].push({ x, z, height: kind === 'front' ? cfg.walls.frontHeight : cfg.walls.innerHeight });
         continue;
       }
       const list = byFloor.get(e.floor) ?? [];
@@ -85,18 +91,24 @@ export function buildInterior(plan: RoomPlan, cfg: InteriorConfig, assets: Asset
   const capMat = own(new THREE.MeshLambertMaterial({ color: wc.capColor, flatShading: true }));
   const skirtMat = own(new THREE.MeshLambertMaterial({ color: wc.skirtColor, flatShading: true }));
   const heights: Record<WallKind, number> = { back: wc.backHeight, front: wc.frontHeight, inner: wc.innerHeight };
+  const wallFades: WallFade[] = [];
   for (const kind of ['back', 'front', 'inner'] as const) {
     const hgt = heights[kind];
-    const geo = own(new THREE.BoxGeometry(1, hgt, 1).translate(0, hgt / 2, 0));
-    const im = instanced(geo, wallMat, walls[kind], `walls:${kind}`);
+    // Camera-facing + inner walls fade per instance (aFade) when they hide Santa; back walls never do.
+    const fade = kind === 'back' ? null : new WallFade(fadeTiles[kind], wc.fade, camAngles.yawDeg, camAngles.pitchDeg);
+    if (fade) wallFades.push(fade);
+    const mats = fade ? [own(fadeable(wallMat)), own(fadeable(capMat)), own(fadeable(skirtMat))] : [wallMat, capMat, skirtMat];
+    const withFade = (g: THREE.BufferGeometry) => (fade && g.setAttribute('aFade', fade.attr), g);
+    const geo = own(withFade(new THREE.BoxGeometry(1, hgt, 1).translate(0, hgt / 2, 0)));
+    const im = instanced(geo, mats[0]!, walls[kind], `walls:${kind}`);
     if (!im) continue;
     root.add(im);
     if (kind !== 'back') {
-      const cap = own(new THREE.BoxGeometry(1.02, 0.06, 1.02).translate(0, hgt, 0));
-      root.add(instanced(cap, capMat, walls[kind], `caps:${kind}`)!);
+      const cap = own(withFade(new THREE.BoxGeometry(1.02, 0.06, 1.02).translate(0, hgt, 0)));
+      root.add(instanced(cap, mats[1]!, walls[kind], `caps:${kind}`)!);
     }
-    const skirt = own(new THREE.BoxGeometry(1.04, Math.min(0.16, hgt * 0.5), 1.04).translate(0, 0.08, 0));
-    root.add(instanced(skirt, skirtMat, walls[kind], `skirt:${kind}`)!);
+    const skirt = own(withFade(new THREE.BoxGeometry(1.04, Math.min(0.16, hgt * 0.5), 1.04).translate(0, 0.08, 0)));
+    root.add(instanced(skirt, mats[2]!, walls[kind], `skirt:${kind}`)!);
   }
 
   const animated: ModelInstance[] = [];
@@ -138,7 +150,7 @@ export function buildInterior(plan: RoomPlan, cfg: InteriorConfig, assets: Asset
 
   const drop = { x: t.tree.drop[0] + 0.5, z: t.tree.drop[1] + 0.5 };
   return {
-    root, animated, updaters, lights, santaLight, toys, cookies,
+    root, animated, updaters, lights, santaLight, wallFades, toys, cookies,
     fire, tree, drop,
     bed: { ...bedC, rotY: t.bed.rotY * DEG },
     dispose() {

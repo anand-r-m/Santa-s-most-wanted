@@ -34,7 +34,7 @@ function parentOn(seed: string) {
 describe('interior build', () => {
   it('builds floors, three wall heights, fixtures, furniture, toys, cookies and lights', () => {
     const plan = planRoom(T, 'r1_village:h1');
-    const b = buildInterior(plan, INTERIOR, assets(), 3, [-1, 1.2, -1.2]);
+    const b = buildInterior(plan, INTERIOR, assets(), 3, [-1, 1.2, -1.2], { yawDeg: 45, pitchDeg: 40 });
     const names = new Set<string>();
     b.root.traverse((o) => names.add(o.name));
     for (const n of ['floor:wood', 'floor:carpet', 'walls:back', 'walls:front', 'walls:inner', 'caps:front']) expect(names.has(n)).toBe(true);
