@@ -63,3 +63,5 @@ html, body {
 
 /* Fatal error */
 .fatal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; font-family: var(--font-mono); color: var(--paper); background: var(--night-navy); white-space: pre-wrap; z-index: 2000; }
+
+.loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 40px; color: var(--window-amber); background: var(--night-navy); z-index: 1500; }

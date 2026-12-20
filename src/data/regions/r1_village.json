@@ -1,0 +1,450 @@
+{
+ "id": "r1_village",
+ "name": "Snowy Village",
+ "lighting": "r1_night",
+ "dawnSeconds": 300,
+ "floors": {
+  "snow": {
+   "color": "#E8F0FF"
+  },
+  "path": {
+   "color": "#B9C8E8",
+   "y": -0.04
+  },
+  "ice": {
+   "color": "#BFE3F2",
+   "y": -0.06
+  }
+ },
+ "legend": {
+  ".": {
+   "floor": "snow"
+  },
+  "=": {
+   "floor": "path"
+  },
+  "~": {
+   "floor": "ice"
+  },
+  "T": {
+   "floor": "snow",
+   "solid": true,
+   "model": "tree_r1_pine",
+   "jitter": true
+  },
+  "Y": {
+   "floor": "snow",
+   "solid": true,
+   "model": "tree_r1_puff",
+   "jitter": true
+  },
+  "L": {
+   "floor": "snow",
+   "solid": true,
+   "model": "lamp_r1"
+  },
+  "#": {
+   "floor": "snow",
+   "solid": true,
+   "model": "fence_tile"
+  }
+ },
+ "chimneyModels": {
+  "riddle": "chimney_brick_locked",
+  "trap": "chimney_brick_locked",
+  "none": "chimney_brick"
+ },
+ "tiles": [
+  "TTTTTTTTTTTTTYTTTYTTYTYTTTTYTTTTTTTTTTTT",
+  "TTYTTTTYYTYTTYTTTTYTYTTTTTYYTTTYTYYTTTTT",
+  "TT.................==.................TY",
+  "TT.................==.................TY",
+  "TT.................==.................TY",
+  "YY.................==.................TT",
+  "TY.................==.................YT",
+  "TT....=.....=......==....=......=.....TT",
+  "TT....=.....=......==....=......=.....TT",
+  "TT....=.....=..Y...==....=......=.....YT",
+  "TT....=.....=...T..==....=..T...=.T...TT",
+  "YY....=.....=..T...==....=...T..=.....YY",
+  "TT....=.....=......==....=......=.....TT",
+  "TT..L.=...L.=...L..==.L..=..L...=.L...TT",
+  "TT====================================TT",
+  "TT====================================TY",
+  "TT....=L..=.=L.....==...=L.....L.....LTT",
+  "TT....=...=.=......==...=.............YY",
+  "TT....=...=........==...#############.TT",
+  "TT....=...=........==........~~~......YT",
+  "TY....=...=........==......~~~~~~~....TT",
+  "TT........=........==.....~~~~~~~~~...TY",
+  "YT........=........==.....~~~~~~~~~...TT",
+  "TY........=......T.==.....~~~~~~~~~...TY",
+  "TT.................==......~~~~~~~....YY",
+  "YY...........T.....==....T...~~~......YY",
+  "TT............T....==...T..........T..TT",
+  "TT.................==.................TT",
+  "YTYYYTTTTTTYYTTYTTYYYTTYTYYTTYYTTTYYTYYT",
+  "TTTTYTTYTYYTTTTTTTTYTTTYTYTTTTTTTYTTYTTT"
+ ],
+ "houses": [
+  {
+   "id": "h1",
+   "model": "city_building_type_a",
+   "tile": [
+    5,
+    4
+   ],
+   "size": [
+    4,
+    3
+   ],
+   "rotY": 0,
+   "target": true,
+   "chimney": [
+    1,
+    1
+   ],
+   "lock": "riddle",
+   "room": "cottage_small"
+  },
+  {
+   "id": "h2",
+   "model": "city_building_type_c",
+   "tile": [
+    11,
+    4
+   ],
+   "size": [
+    4,
+    3
+   ],
+   "rotY": 0,
+   "target": false,
+   "chimney": [
+    1,
+    1
+   ],
+   "lock": "none"
+  },
+  {
+   "id": "h3",
+   "model": "city_building_type_e",
+   "tile": [
+    24,
+    4
+   ],
+   "size": [
+    4,
+    3
+   ],
+   "rotY": 0,
+   "target": true,
+   "chimney": [
+    1,
+    1
+   ],
+   "lock": "riddle",
+   "room": "cottage_small"
+  },
+  {
+   "id": "h4",
+   "model": "city_building_type_b",
+   "tile": [
+    31,
+    4
+   ],
+   "size": [
+    4,
+    3
+   ],
+   "rotY": 0,
+   "target": true,
+   "chimney": [
+    1,
+    1
+   ],
+   "lock": "trap",
+   "room": "cottage_small"
+  },
+  {
+   "id": "h5",
+   "model": "city_building_type_d",
+   "tile": [
+    5,
+    18
+   ],
+   "size": [
+    4,
+    3
+   ],
+   "rotY": 180,
+   "target": true,
+   "chimney": [
+    1,
+    1
+   ],
+   "lock": "riddle",
+   "room": "cottage_small"
+  },
+  {
+   "id": "h6",
+   "model": "city_building_type_h",
+   "tile": [
+    11,
+    18
+   ],
+   "size": [
+    4,
+    3
+   ],
+   "rotY": 180,
+   "target": false,
+   "chimney": [
+    1,
+    1
+   ],
+   "lock": "none"
+  },
+  {
+   "id": "h7",
+   "model": "city_building_type_f",
+   "tile": [
+    23,
+    18
+   ],
+   "size": [
+    4,
+    3
+   ],
+   "rotY": 180,
+   "target": false,
+   "chimney": [
+    1,
+    1
+   ],
+   "lock": "none"
+  },
+  {
+   "id": "h8",
+   "model": "city_building_type_g",
+   "tile": [
+    9,
+    24
+   ],
+   "size": [
+    4,
+    3
+   ],
+   "rotY": 180,
+   "target": true,
+   "chimney": [
+    1,
+    1
+   ],
+   "lock": "riddle",
+   "room": "cottage_small"
+  }
+ ],
+ "props": [
+  {
+   "model": "hol_tree_decorated_snow",
+   "tile": [
+    22,
+    12
+   ],
+   "solid": true,
+   "scale": 1.3
+  },
+  {
+   "model": "gift_classic",
+   "tile": [
+    21,
+    12
+   ]
+  },
+  {
+   "model": "gift_holly",
+   "tile": [
+    23,
+    13
+   ]
+  },
+  {
+   "model": "gift_golden",
+   "tile": [
+    22,
+    13
+   ]
+  },
+  {
+   "model": "hol_snowman_hat",
+   "tile": [
+    16,
+    7
+   ],
+   "solid": true,
+   "rotY": 30
+  },
+  {
+   "model": "hol_snowman",
+   "tile": [
+    33,
+    12
+   ],
+   "solid": true,
+   "rotY": -20
+  },
+  {
+   "model": "wanted_poster_post",
+   "tile": [
+    18,
+    13
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "wanted_poster_post",
+   "tile": [
+    21,
+    16
+   ],
+   "rotY": 180
+  },
+  {
+   "model": "gast_barrier",
+   "tile": [
+    19,
+    24
+   ],
+   "solid": true
+  },
+  {
+   "model": "gast_sign",
+   "tile": [
+    22,
+    24
+   ],
+   "solid": true
+  },
+  {
+   "model": "hol_bench",
+   "tile": [
+    9,
+    12
+   ],
+   "solid": true
+  },
+  {
+   "model": "hol_sled",
+   "tile": [
+    27,
+    16
+   ]
+  },
+  {
+   "model": "hol_reindeer",
+   "tile": [
+    36,
+    8
+   ],
+   "solid": true,
+   "rotY": -60
+  },
+  {
+   "model": "snow_pile_big",
+   "tile": [
+    3,
+    12
+   ]
+  },
+  {
+   "model": "snow_pile",
+   "tile": [
+    29,
+    7
+   ]
+  },
+  {
+   "model": "snow_pile",
+   "tile": [
+    10,
+    21
+   ]
+  },
+  {
+   "model": "hol_rocks_medium",
+   "tile": [
+    34,
+    22
+   ],
+   "solid": true
+  },
+  {
+   "model": "hol_lights_colored",
+   "tile": [
+    13,
+    13
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "hol_festivus_pole",
+   "tile": [
+    26,
+    13
+   ],
+   "solid": true
+  },
+  {
+   "model": "nat_log_stack",
+   "tile": [
+    9,
+    8
+   ],
+   "solid": true,
+   "scale": 1
+  }
+ ],
+ "spawns": {
+  "player": [
+   19,
+   15
+  ],
+  "enemies": [
+   {
+    "type": "tax_agent",
+    "tile": [
+     10,
+     14
+    ],
+    "patrol": [
+     [
+      4,
+      14
+     ],
+     [
+      16,
+      14
+     ]
+    ]
+   },
+   {
+    "type": "tax_agent",
+    "tile": [
+     28,
+     15
+    ],
+    "patrol": [
+     [
+      24,
+      15
+     ],
+     [
+      36,
+      15
+     ]
+    ]
+   }
+  ]
+ }
+}

@@ -3471,6 +3471,60 @@
    "tags": [
     "nature"
    ]
+  },
+  "tree_r1_pine": {
+   "src": "models/holiday/tree_snow_a.glb",
+   "scale": 1.3,
+   "tags": [
+    "nature",
+    "r1",
+    "tile"
+   ]
+  },
+  "tree_r1_puff": {
+   "src": "models/nature/tree_fat.glb",
+   "scale": 2.0,
+   "tints": {
+    "leafsGreen": "#B9C8E8",
+    "woodBark": "#5A361F"
+   },
+   "tags": [
+    "nature",
+    "r1",
+    "tile"
+   ]
+  },
+  "lamp_r1": {
+   "src": "models/holiday/lantern.glb",
+   "scale": 1.6,
+   "attach": [
+    {
+     "factory": "glow_bulb",
+     "pos": [
+      0,
+      1.45,
+      0
+     ]
+    }
+   ],
+   "tags": [
+    "prop",
+    "r1",
+    "tile",
+    "emissive"
+   ]
+  },
+  "fence_tile": {
+   "src": "models/nature/fence_planks.glb",
+   "scale": 1.0,
+   "tints": {
+    "wood": "#7A4A2C"
+   },
+   "tags": [
+    "prop",
+    "r1",
+    "tile"
+   ]
   }
  },
  "audio": {

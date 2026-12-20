@@ -6,12 +6,12 @@
     "outline": true
   },
   "camera": {
-    "pitchDeg": 35,
+    "pitchDeg": 40,
     "yawDeg": 45,
     "viewHeight": 16,
-    "viewHeightMobile": 12,
+    "viewHeightMobile": 12.8,
     "distance": 60,
-    "followLerp": 6
+    "followLerp": 7
   },
   "render": {
     "maxDpr": 2,

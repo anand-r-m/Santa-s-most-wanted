@@ -37,8 +37,9 @@ export class GalleryScene implements Scene {
   private showLabels = true;
   private tmp = new THREE.Vector3();
 
-  enter(ctx: GameContext): void {
+  async enter(ctx: GameContext): Promise<void> {
     this.ctx = ctx;
+    await ctx.assets.preload();
     const preset = parseLighting(lightingJson).r1_night!;
     const camDist = ctx.config.camera.distance;
     this.rig = applyLighting(this.three, preset, { camDistance: camDist, shadows: !ctx.mobile, shadowMapSize: ctx.config.render.shadowMapSize, shadowExtent: 40 });

@@ -47,7 +47,7 @@ async function boot(): Promise<void> {
   const view = new View(document.getElementById('game')!, config.render);
   const mobile = isMobile();
   view.renderer.shadowMap.enabled = !mobile;
-  view.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  view.renderer.shadowMap.type = THREE.PCFShadowMap;
   const r = config.render;
   const post = new Post(view, mobile ? r.pixelScaleMobile : r.pixelScaleDesktop, r.bloom);
   const ui = new UIRoot(document.getElementById('ui')!);
@@ -73,13 +73,17 @@ async function boot(): Promise<void> {
   });
   post.setPixelFilter(settings.pixelFilter);
 
-  await assets.preload();
-  if (debug) for (const w of assets.warnings) console.warn(w);
+
+  const loading = document.createElement('div');
+  loading.className = 'loading';
+  loading.textContent = 'Loading the sleigh…';
+  document.body.appendChild(loading);
 
   const scenes = new SceneManager(ctx);
   scenes.register('exterior', () => new ExteriorScene());
   scenes.register('gallery', () => new GalleryScene());
   await scenes.go(params.has('gallery') ? 'gallery' : 'exterior');
+  loading.remove();
 
   const loop = new Loop((dt, elapsed) => {
     scenes.frame(dt, elapsed);
