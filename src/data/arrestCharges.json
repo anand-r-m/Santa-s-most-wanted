@@ -44,6 +44,24 @@
         "Breaking the internet (minor damage, mostly comment sections)."
       ]
     },
+    "parent": {
+      "officer": "Linda, Mum (curlers in, flashlight on)",
+      "locations": [
+        "Living room, beside the tree",
+        "Hallway, mid-tiptoe",
+        "Kid's bedroom doorway",
+        "Behind the sofa, 14 Lantern Lane",
+        "Fireplace, half out of the chimney"
+      ],
+      "charges": [
+        "Breaking and entering. Via the chimney. Again.",
+        "Eating the cookies left out for 'someone else'.",
+        "Stepping on a squeaky duck at 3 AM. Premeditated.",
+        "Waking a household that had just got the baby down.",
+        "Leaving soot footprints on a cream rug. Unforgivable.",
+        "Unlicensed late-night interior redecoration (one gift, under the tree)."
+      ]
+    },
     "camera_dad": {
       "officer": "Gary, Concerned Dad (in bathrobe)",
       "charges": [

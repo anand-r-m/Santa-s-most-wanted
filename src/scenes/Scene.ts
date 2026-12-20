@@ -38,6 +38,12 @@ export interface Scene {
   readonly camera: THREE.Camera | null;
   enter(ctx: GameContext, params?: Record<string, unknown>): Promise<void> | void;
   update(dt: number, elapsed: number): void;
+  /** Another scene was pushed on top (hide world-anchored DOM, stop listening to gameplay noise). */
+  suspend?(): void;
+  /** The scene above popped. `result` is what it passed to scene:pop. */
+  resume?(result?: Record<string, unknown>): void;
+  /** Runs every unpaused frame while suspended (e.g. the dawn timer keeps ticking). */
+  background?(dt: number): void;
   /** Must dispose GPU resources, DOM nodes and bus listeners it created. */
   exit(): void;
 }

@@ -66,6 +66,11 @@ export class OffscreenArrows {
     });
   }
 
+  /** Hide the whole layer (Santa is inside a house). */
+  setHidden(on: boolean): void {
+    this.layer.style.display = on ? 'none' : '';
+  }
+
   dispose(): void {
     this.offMode();
     this.layer.remove();

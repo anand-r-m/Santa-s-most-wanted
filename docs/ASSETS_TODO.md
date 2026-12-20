@@ -11,3 +11,4 @@
 - **FBX/OBJ-only models**: none skipped; every shipped model had a GLB.
 - **Textures not downsized**: the particle sprites were downscaled to 256 px; model textures were already 512 px or smaller.
 - **Non-CC0 files**: none found; all 13 Kenney packs and 8 OGA tracks verified CC0.
+- **Fireplace** (interior): no pack has one. Procedural `fireplace` factory (render/procedural/a_fireplace.ts). Interior walls/floors are procedural boxes too (the Kenney furniture-kit wall pieces can't be cut to knee height).

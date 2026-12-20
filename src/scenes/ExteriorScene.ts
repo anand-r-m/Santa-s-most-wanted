@@ -14,6 +14,8 @@ import { mountKeyHints } from '../ui/keyHints';
 import { gridOverlay } from '../debug/gridOverlay';
 import { RegionLoop } from './exterior/regionLoop';
 import { StealthLoop, stealthModels } from './exterior/stealthLoop';
+import { setFade } from '../ui/fade';
+import type { InteriorParams } from './InteriorScene';
 import lightingJson from '../data/lighting.json';
 
 const LEVELS = import.meta.glob('../data/regions/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
@@ -24,7 +26,11 @@ export function levelJson(id: string): unknown {
   return hit[1];
 }
 
-/** Region exterior: level from JSON, Santa (M2), follow camera. ?debug=1 adds a free camera toggle. */
+/**
+ * Region exterior: level from JSON, Santa (M2), follow camera. ?debug=1 adds a free camera toggle.
+ * Down a chimney, the interior scene is pushed on top: this scene is suspended (enemies frozen, Santa
+ * hidden) but its dawn timer keeps running through background(), and its DOM HUD stays on screen.
+ */
 export class ExteriorScene implements Scene {
   readonly id = 'exterior' as const;
   readonly three = new THREE.Scene();
@@ -91,7 +97,15 @@ export class ExteriorScene implements Scene {
     const dawn = this.region.system.dawn;
     this.stealth = new StealthLoop(ctx, this.three, this.level, () => 1 - dawn.secondsLeft / dawn.total);
     this.mountControls();
-    this.cleanups.push(ctx.inputMode.onChange(() => this.mountControls()));
+    setFade(ctx.ui, 0);
+    this.cleanups.push(
+      ctx.inputMode.onChange(() => this.mountControls()),
+      ctx.bus.on('interior:enter', ({ houseId }) => {
+        const house = this.level.houses.find((h) => h.id === houseId);
+        const params: InteriorParams = { houseId, levelId: this.level.id, levelName: this.level.name, room: house?.room, nightProgress: () => 1 - dawn.secondsLeft / dawn.total };
+        ctx.bus.emit('scene:push', { to: 'interior', params: params as unknown as Record<string, unknown> });
+      }),
+    );
 
     const d = ctx.debug;
     if (d) {
@@ -137,6 +151,21 @@ export class ExteriorScene implements Scene {
     } else {
       this.hints = mountKeyHints(c.ui, c.config.text, c.config.player.hintSeconds);
     }
+  }
+
+  suspend(): void {
+    this.region.setSuspended(true);
+    this.stealth.setSuspended(true);
+  }
+
+  resume(): void {
+    this.region.setSuspended(false);
+    this.stealth.setSuspended(false);
+  }
+
+  /** Inside a house: only the dawn clock runs (enemies, camera and Santa are frozen). */
+  background(dt: number): void {
+    this.region.background(dt, this.player);
   }
 
   update(dt: number, t: number): void {

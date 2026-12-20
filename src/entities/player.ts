@@ -20,6 +20,10 @@ export class Player {
   readonly root: THREE.Object3D;
   /** Extra height above the ground (delivery hop). */
   lift = 0;
+  /** Visual-only pose override (chimney drop / climb). Motion and collision are untouched. */
+  pose: { x: number; y: number; z: number; scale: number } | null = null;
+  /** Max speed as a fraction of run speed while tiptoeing (hold C). 1 = no tiptoe. */
+  tiptoeFraction = 1;
   private puffTimer = 0;
   private lastX: number;
   private lastZ: number;
@@ -53,6 +57,10 @@ export class Player {
     const m = this.motion;
     const a = controlled ? input.axis() : { x: 0, y: 0 };
     const dir = screenToWorld(a.x, a.y, basis.right, basis.forward);
+    if (controlled && this.tiptoeFraction < 1 && input.isDown('tiptoe')) {
+      dir.x *= this.tiptoeFraction;
+      dir.z *= this.tiptoeFraction;
+    }
     if (controlled) {
       if (input.pressed('attack')) this.bus.emit('input:attack', {});
       if (input.pressed('ability1')) this.bus.emit('input:ability', { slot: 1 });
@@ -85,7 +93,10 @@ export class Player {
   }
 
   private syncTransform(): void {
-    this.root.position.set(this.motion.x, this.lift, this.motion.z);
+    const p = this.pose;
+    if (p) this.root.position.set(p.x, p.y, p.z);
+    else this.root.position.set(this.motion.x, this.lift, this.motion.z);
+    this.root.scale.setScalar(p ? p.scale : 1);
     this.root.rotation.y = this.motion.facing;
   }
 }

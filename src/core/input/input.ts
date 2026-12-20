@@ -4,7 +4,7 @@
  */
 
 export type Action =
-  | 'attack' | 'dash' | 'ability1' | 'ability2' | 'ability3' | 'interact' | 'pause'
+  | 'attack' | 'dash' | 'ability1' | 'ability2' | 'ability3' | 'interact' | 'pause' | 'tiptoe'
   | 'up' | 'down' | 'left' | 'right'
   | 'debugGrid' | 'fullscreen';
 
@@ -17,6 +17,7 @@ export const KEY_BINDINGS: Record<string, Action> = {
   ShiftLeft: 'dash', ShiftRight: 'dash',
   Digit1: 'ability1', Digit2: 'ability2', Digit3: 'ability3',
   KeyE: 'interact',
+  KeyC: 'tiptoe',
   Escape: 'pause',
   KeyG: 'debugGrid',
   KeyF: 'fullscreen',

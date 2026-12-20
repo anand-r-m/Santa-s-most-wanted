@@ -5,7 +5,6 @@ export interface Inset { top: number; right: number; bottom: number; left: numbe
 export interface DeliveryConfig {
   interact: { range: number };
   marker: { model: string; scale: number; height: number; bobAmplitude: number; bobSpeed: number; spinSpeed: number; glowColor: string; glowSize: number; glowIntensity: number };
-  anim: { hopSeconds: number; hopHeight: number; dropSeconds: number; giftModel: string; giftScale: number; giftStartHeight: number; giftArcHeight: number; chimneyDropDepth: number };
   sparkle: { count: number; color: string; size: number; seconds: number };
   wreath: { radius: number; tube: number; color: string; bowColor: string; height: number };
   offscreen: { count: number; arrowSize: number; insetDesktop: Inset; insetTouch: Inset };
@@ -35,7 +34,6 @@ export function parseDelivery(raw: Json, file = 'delivery.json'): DeliveryConfig
   };
   const i = v.obj(o.interact, 'interact');
   const m = v.obj(o.marker, 'marker');
-  const a = v.obj(o.anim, 'anim');
   const s = v.obj(o.sparkle, 'sparkle');
   const w = v.obj(o.wreath, 'wreath');
   const off = v.obj(o.offscreen, 'offscreen');
@@ -53,12 +51,6 @@ export function parseDelivery(raw: Json, file = 'delivery.json'): DeliveryConfig
       bobAmplitude: v.num(m.bobAmplitude, 'marker.bobAmplitude', 0), bobSpeed: v.num(m.bobSpeed, 'marker.bobSpeed', 0),
       spinSpeed: v.num(m.spinSpeed, 'marker.spinSpeed', 0), glowColor: v.color(m.glowColor, 'marker.glowColor'),
       glowSize: v.num(m.glowSize, 'marker.glowSize', 0), glowIntensity: v.num(m.glowIntensity, 'marker.glowIntensity', 0),
-    },
-    anim: {
-      hopSeconds: v.num(a.hopSeconds, 'anim.hopSeconds', 0.01), hopHeight: v.num(a.hopHeight, 'anim.hopHeight', 0),
-      dropSeconds: v.num(a.dropSeconds, 'anim.dropSeconds', 0.01), giftModel: v.str(a.giftModel, 'anim.giftModel'),
-      giftScale: v.num(a.giftScale, 'anim.giftScale', 0.01), giftStartHeight: v.num(a.giftStartHeight, 'anim.giftStartHeight'),
-      giftArcHeight: v.num(a.giftArcHeight, 'anim.giftArcHeight', 0), chimneyDropDepth: v.num(a.chimneyDropDepth, 'anim.chimneyDropDepth', 0),
     },
     sparkle: { count: v.num(s.count, 'sparkle.count', 1), color: v.color(s.color, 'sparkle.color'), size: v.num(s.size, 'sparkle.size', 0.01), seconds: v.num(s.seconds, 'sparkle.seconds', 0.1) },
     wreath: {

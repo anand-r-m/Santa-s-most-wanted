@@ -1,0 +1,53 @@
+{
+  "id": "cottage_small",
+  "name": "Cottage: living room + kid's bedroom",
+  "_note": "x → right-down on screen, z → left-down. The camera sits at +x +z, so row z=9 and column x=14 are the cut-away front walls. Slot rotY / option rotY are degrees (0 = model faces +z). Options: model id, null (empty) or {model, rotY, top, scale}; 'top' = surface height for the cookies.",
+  "floors": { "wood": "#5A361F", "carpet": "#1F5E43" },
+  "legend": {
+    "W": { "floor": "wood", "wall": true },
+    "l": { "floor": "wood" },
+    "d": { "floor": "wood" },
+    "b": { "floor": "carpet" }
+  },
+  "tiles": [
+    "WWWWWWWWWWWWWWW",
+    "WllllllllWbbbbW",
+    "WllllllllWbbbbW",
+    "WllllllllWbbbbW",
+    "WllllllllWbbbbW",
+    "WlllllllldbbbbW",
+    "WlllllllldbbbbW",
+    "WllllllllWbbbbW",
+    "WllllllllWbbbbW",
+    "WWWWWWWWWWWWWWW"
+  ],
+  "fireplace": { "tile": [4, 1], "size": [2, 1], "model": "fireplace" },
+  "spawn": [4, 2],
+  "tree": { "tile": [1, 1], "model": "hol_tree_decorated", "scale": 0.55, "drop": [2, 2] },
+  "bed": { "tile": [12, 1], "size": [1, 2], "model": "fur_bed_single" },
+  "kidSearch": [11, 3],
+  "slots": [
+    { "id": "sofa", "tile": [4, 6], "size": [2, 1], "rotY": 180, "options": ["fur_lounge_sofa", "fur_lounge_chair_relax"] },
+    { "id": "armchair", "tile": [7, 3], "rotY": 270, "options": ["fur_lounge_chair", "fur_lounge_chair_relax", null] },
+    { "id": "cookie_table", "tile": [6, 6], "rotY": 180, "cookies": true,
+      "options": [{ "model": "fur_side_table", "top": 0.76 }, { "model": "fur_table_coffee", "top": 0.46 }] },
+    { "id": "bookcase", "tile": [1, 4], "rotY": 90, "opaque": true, "options": ["fur_bookcase_open", "fur_bookcase_closed", "fur_bookcase_closed_doors"] },
+    { "id": "lamp", "tile": [8, 1], "light": true, "options": ["fur_lamp_round_floor"] },
+    { "id": "rug", "tile": [3, 3], "size": [3, 2], "solid": false, "options": ["fur_rug_rectangle", "fur_rug_round", null] },
+    { "id": "plant", "tile": [8, 8], "options": ["fur_potted_plant", null] },
+    { "id": "tv", "tile": [1, 7], "size": [1, 2], "rotY": 90, "options": ["fur_cabinet_television", null] },
+    { "id": "nightstand", "tile": [13, 1], "options": ["fur_cabinet_bed", null] },
+    { "id": "desk", "tile": [10, 1], "size": [2, 1], "options": ["fur_desk", "fur_bookcase_open"] },
+    { "id": "corner", "tile": [13, 8], "rotY": 270, "options": ["fur_bookcase_closed", "fur_potted_plant", null] },
+    { "id": "kid_rug", "tile": [10, 4], "size": [2, 2], "solid": false, "options": ["fur_rug_round", null] }
+  ],
+  "toys": {
+    "spots": [[2, 6], [3, 8], [6, 3], [2, 3], [7, 7], [5, 8], [3, 5], [11, 3], [13, 4], [10, 6], [12, 7], [11, 5], [13, 6]],
+    "count": [3, 5],
+    "models": ["toy_train", "toy_duck", "toy_blocks"]
+  },
+  "patrols": [
+    [[2, 7], [7, 7], [12, 6], [11, 3], [8, 5], [2, 4]],
+    [[8, 3], [8, 7], [11, 7], [13, 5], [8, 5], [2, 7], [2, 3]]
+  ]
+}

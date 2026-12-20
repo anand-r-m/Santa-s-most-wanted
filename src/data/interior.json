@@ -1,0 +1,53 @@
+{
+  "_note": "Interior (M5) tunables. Noise radii are metres; a listener hears a noise when distance <= noise radius + its hearing radius. Wake amounts are fractions of the meter (1 = awake) per heard noise, scaled down to farFactor at the edge of hearing.",
+  "defaultRoom": "cottage_small",
+  "camera": { "zoom": 1.6, "boundsMargin": 2.5 },
+  "player": { "tiptoeFraction": 0.42 },
+  "walls": {
+    "backHeight": 2.4,
+    "frontHeight": 0.5,
+    "innerHeight": 0.9,
+    "color": "#4A2E22",
+    "capColor": "#DCC9A2",
+    "skirtColor": "#7A4A2C"
+  },
+  "lights": {
+    "fire": { "color": "#FF7A2F", "intensity": 9, "distance": 10, "decay": 1.3, "height": 0.7, "flicker": 0.1 },
+    "lamp": { "color": "#FFB547", "intensity": 3, "distance": 6, "decay": 1.3, "height": 1.5, "flicker": 0 }
+  },
+  "trip": { "hopSeconds": 0.45, "sinkSeconds": 0.4, "fadeSeconds": 0.35, "riseSeconds": 0.65, "hopHeight": 0.9, "sootCount": 12, "sootColor": "#343946" },
+  "flow": { "dropSeconds": 0.7, "dropHeight": 1.8, "fadeSeconds": 0.35, "placeSeconds": 0.8, "climbSeconds": 0.6 },
+  "interact": { "range": 1.5 },
+  "noise": {
+    "silentBelow": 0.4,
+    "runAbove": 3.2,
+    "walk": { "radius": 1.0, "interval": 0.5 },
+    "run": { "radius": 2.6, "interval": 0.3 },
+    "dashRadius": 4.5,
+    "toy": { "radius": 5.0, "stepRadius": 0.42, "cooldown": 1.0, "approachRadius": 1.6 }
+  },
+  "wake": {
+    "hearing": 1.5,
+    "amounts": { "walk": 0.02, "run": 0.07, "dash": 0.18, "toy": 0.35 },
+    "farFactor": 0.5,
+    "decayPerSecond": 0.04,
+    "decayDelaySeconds": 2,
+    "stirringAt": 0.35,
+    "markHeight": 1.5
+  },
+  "kidWoke": { "wanted": 2 },
+  "cookies": { "heal": 0.5 },
+  "gift": { "model": "gift_classic", "scale": 1.1 },
+  "text": {
+    "prompts": {
+      "gift": { "label": "Place gift", "key": "E" },
+      "cookies": { "label": "Milk & cookies", "key": "E" },
+      "exit": { "label": "Climb out", "key": "E" }
+    },
+    "wake": { "zzz": "Zzz", "asleep": "ASLEEP", "stirring": "STIRRING", "awake": "AWAKE!", "woke": "!!" },
+    "nom": "Nom! +½ cookie",
+    "hintKeys": "Shhh… toys squeak. Hold C to tiptoe",
+    "hintTouch": "Shhh… toys squeak. Push the stick gently to tiptoe",
+    "exitReady": "Gift placed! Back up the chimney"
+  }
+}

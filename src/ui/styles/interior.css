@@ -1,0 +1,39 @@
+/* Interior (board 10): fade, wake meter, pops, hint toast. */
+.fade-layer { background: #000; opacity: 0; visibility: hidden; z-index: 2; }
+.hud { z-index: 3; }
+
+.world-tags { z-index: 4; }
+.wake-meter {
+  position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  background: rgba(15, 22, 48, 0.88); border-radius: 999px; padding: 5px 12px 5px 10px;
+}
+.wake-zzz { font-family: var(--font-display); font-size: 20px; color: var(--moon-blue); }
+.wake-bar { width: 80px; height: 10px; border-radius: 999px; background: var(--dusk-blue); overflow: hidden; display: block; }
+.wake-fill { display: block; height: 100%; width: 0; background: var(--fire-orange); transition: width 0.15s linear; }
+.wake-tag { font-size: 11px; font-weight: 900; letter-spacing: 1px; color: var(--moon-blue); }
+.wake-meter[data-state='stirring'] .wake-tag { color: var(--fire-orange); }
+.wake-meter[data-state='awake'] { border: 2px solid var(--santa-red); }
+.wake-meter[data-state='awake'] .wake-zzz { color: var(--santa-red); font-size: 26px; }
+.wake-meter[data-state='awake'] .wake-tag { color: var(--santa-red); }
+.wake-meter[data-state='awake'] .wake-fill { background: var(--santa-red); }
+
+.world-pop { position: absolute; left: 0; top: 0; }
+.world-pop span {
+  display: block; font-weight: 900; font-size: 15px; color: var(--cocoa-ink); background: var(--kraft); border-radius: 8px;
+  padding: 3px 8px; white-space: nowrap; animation: world-pop 1.4s ease-out forwards;
+}
+@keyframes world-pop {
+  0% { transform: translateY(8px) scale(0.6); opacity: 0; }
+  15% { transform: translateY(0) scale(1.1); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translateY(-34px); opacity: 0; }
+}
+
+.hint-toast-layer { z-index: 6; }
+.hint-toast {
+  position: absolute; left: 50%; top: calc(var(--safe-top) + 92px); transform: translate(-50%, -12px); opacity: 0;
+  transition: opacity 0.25s, transform 0.25s; white-space: nowrap; padding: 8px 18px; border-radius: 3px;
+  background: var(--paper); color: var(--ink-black); box-shadow: 0 5px 0 #B9B4A4;
+  font-family: var(--font-mono); font-weight: 700; font-size: 16px;
+}
+.hint-toast.on { opacity: 1; transform: translate(-50%, 0); }

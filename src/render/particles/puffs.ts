@@ -18,9 +18,9 @@ export class Puffs {
   private s = new THREE.Vector3();
   private p = new THREE.Vector3();
 
-  constructor(private capacity = 48) {
+  constructor(private capacity = 48, color = 0xe8f0ff) {
     const geo = new THREE.IcosahedronGeometry(0.5, 0);
-    const mat = new THREE.MeshBasicMaterial({ color: 0xe8f0ff, transparent: true, opacity: 0.85, depthWrite: false, fog: false });
+    const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, depthWrite: false, fog: false });
     this.mesh = new THREE.InstancedMesh(geo, mat, capacity);
     this.mesh.frustumCulled = false;
     this.mesh.name = 'puffs';
@@ -33,7 +33,7 @@ export class Puffs {
   }
 
   /** Burst at (x, z). (dirX, dirZ) is the direction the puffs drift (e.g. opposite to travel). */
-  emit(x: number, z: number, count: number, dirX = 0, dirZ = 0): void {
+  emit(x: number, z: number, count: number, dirX = 0, dirZ = 0, y = 0): void {
     for (let n = 0; n < count; n++) {
       const i = this.next;
       this.next = (this.next + 1) % this.capacity;
@@ -41,7 +41,7 @@ export class Puffs {
       const sp = 0.4 + Math.random() * 0.9;
       this.px[i] = x + Math.cos(a) * 0.15;
       this.pz[i] = z + Math.sin(a) * 0.15;
-      this.py[i] = 0.1 + Math.random() * 0.15;
+      this.py[i] = y + 0.1 + Math.random() * 0.15;
       this.vx[i] = Math.cos(a) * sp * 0.6 + dirX * 1.6;
       this.vz[i] = Math.sin(a) * sp * 0.6 + dirZ * 1.6;
       this.vy[i] = 0.5 + Math.random() * 0.7;

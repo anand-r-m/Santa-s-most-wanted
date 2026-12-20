@@ -47,6 +47,8 @@ export class StealthLoop {
   private debugDraw: (() => void) | null = null;
   /** Debug: Santa can't be seen, heard or caught. */
   undetectable = false;
+  /** Santa is inside a house: ignore indoor noise / dashes and hide the head marks. */
+  private suspended = false;
 
   constructor(
     private ctx: GameContext,
@@ -69,9 +71,11 @@ export class StealthLoop {
     const bus = ctx.bus;
     this.cleanups.push(
       bus.on('noise:emitted', (n) => {
-        if (!this.undetectable) this.detection.noise(n);
+        if (!this.undetectable && !this.suspended) this.detection.noise(n);
       }),
-      bus.on('player:dashed', ({ x, z }) => bus.emit('noise:emitted', { x, z, radius: cfg.playerNoise.dashRadius, source: 'dash' })),
+      bus.on('player:dashed', ({ x, z }) => {
+        if (!this.suspended) bus.emit('noise:emitted', { x, z, radius: cfg.playerNoise.dashRadius, source: 'dash' });
+      }),
       bus.on('wanted:changed', ({ level: l }) => this.onWanted(l)),
     );
     if (ctx.debug) {
@@ -84,6 +88,11 @@ export class StealthLoop {
   private addEnemy(e: Enemy): void {
     this.scene.add(e.root, e.cone.root);
     this.detection.add(e.watcher);
+  }
+
+  setSuspended(on: boolean): void {
+    this.suspended = on;
+    this.marks.setHidden(on);
   }
 
   /** Santa is frozen (busted beat / arrest screen). */

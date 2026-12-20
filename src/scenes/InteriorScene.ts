@@ -1,0 +1,234 @@
+import * as THREE from 'three';
+import type { GameContext, Scene } from './Scene';
+import { disposeObject } from '../render/renderer';
+import { CameraRig } from '../render/cameraRig';
+import { applyLighting, parseLighting } from '../render/lighting';
+import { Puffs } from '../render/particles/puffs';
+import { Player } from '../entities/player';
+import { clampAxis } from '../entities/cameraFollow';
+import { seededRng } from '../core/rng';
+import { pickTemplate, planRoom, type RoomPlan } from '../world/roomPlan';
+import { InteriorFlow } from '../systems/interiorFlow';
+import { INTERIOR } from '../systems/interiorData';
+import { buildInterior, updateLights, type BuiltInterior } from './interior/interiorBuilder';
+import { InteriorStealth } from './interior/interiorStealth';
+import { InteriorProps } from './interior/interiorProps';
+import { mountInteriorDebug } from './interior/interiorDebug';
+import { ROOMS } from './interior/rooms';
+import { WakeMeterUi, WorldPops, mountHintToast } from '../ui/worldTags';
+import { setFade } from '../ui/fade';
+import lightingJson from '../data/lighting.json';
+
+type Spot = 'gift' | 'cookies' | 'exit';
+
+/** What the exterior passes on scene:push. */
+export interface InteriorParams {
+  houseId: string;
+  levelId: string;
+  levelName: string;
+  room?: string;
+  nightProgress: () => number;
+}
+
+/**
+ * Inside a house (dollhouse cut-away): Santa drops in at the fireplace, sneaks to the tree, places the
+ * gift, and climbs back out. The exterior stays suspended underneath (its dawn timer keeps running and
+ * its HUD stays on screen). Pops itself on interior:exit.
+ */
+export class InteriorScene implements Scene {
+  readonly id = 'interior' as const;
+  readonly three = new THREE.Scene();
+  private rig!: CameraRig;
+  private ctx!: GameContext;
+  private p!: InteriorParams;
+  private plan!: RoomPlan;
+  private built!: BuiltInterior;
+  private player!: Player;
+  private puffs!: Puffs;
+  private flow!: InteriorFlow;
+  private stealth!: InteriorStealth;
+  private props!: InteriorProps;
+  private wakeUi!: WakeMeterUi;
+  private pops!: WorldPops;
+  private hint!: ReturnType<typeof mountHintToast>;
+  private debugView: ReturnType<typeof mountInteriorDebug> | null = null;
+  private spawn = { x: 0, z: 0 };
+  private climbFrom = { x: 0, z: 0 };
+  private sooted = false;
+  private spot: Spot | null = null;
+  private cookiesEaten = false;
+  private cleanups: (() => void)[] = [];
+
+  get camera(): THREE.Camera {
+    return this.rig.camera;
+  }
+
+  async enter(ctx: GameContext, params?: Record<string, unknown>): Promise<void> {
+    this.ctx = ctx;
+    const p = params as Partial<InteriorParams> | undefined;
+    if (!p || typeof p.houseId !== 'string' || typeof p.levelId !== 'string') throw new Error('InteriorScene needs { houseId, levelId } params');
+    this.p = { houseId: p.houseId, levelId: p.levelId, levelName: p.levelName ?? p.levelId, room: p.room, nightProgress: p.nightProgress ?? (() => 0.5) };
+    const seed = `${p.levelId}:${p.houseId}`;
+    const C = INTERIOR;
+    this.plan = planRoom(pickTemplate(ROOMS, p.room, seed, C.defaultRoom), seed);
+    const t = this.plan.template;
+    const preset = parseLighting(lightingJson).interior!;
+    await ctx.assets.preload([
+      t.fireplace.model, t.tree.model, t.bed.model, ...this.plan.furniture.map((f) => f.model), ...this.plan.toys.map((x) => x.model),
+      'milk_cookies', 'santa', 'kid_sleeping', 'parent', C.gift.model,
+    ]);
+    this.rig = new CameraRig({ ...ctx.config.camera, zoom: C.camera.zoom }, ctx.mobile);
+    this.cleanups.push(ctx.view.onResize((w, h) => this.rig.resize(w, h)));
+    applyLighting(this.three, preset, { camDistance: this.rig.distance, shadows: false, shadowMapSize: ctx.config.render.shadowMapSize });
+    this.built = buildInterior(this.plan, C, ctx.assets, preset.exposure);
+    this.three.add(this.built.root);
+    this.spawn = { x: t.spawn[0] + 0.5, z: t.spawn[1] + 0.5 };
+    this.puffs = new Puffs();
+    this.three.add(this.puffs.mesh);
+    this.player = new Player(ctx.config.player, this.plan.grid, ctx.assets, ctx.bus, this.puffs, this.spawn.x, this.spawn.z);
+    this.player.tiptoeFraction = C.player.tiptoeFraction;
+    this.three.add(this.player.root);
+    this.rig.snap(this.spawn.x, this.spawn.z);
+    this.flow = new InteriorFlow(ctx.bus, p.houseId, C.flow);
+    const bed = this.built.bed;
+    this.stealth = new InteriorStealth(ctx, this.three, this.plan, C, { ...this.p, bed: { x: bed.x, y: 0.5, z: bed.z, rotY: bed.rotY } }, seededRng(`${seed}:ai`));
+    this.props = new InteriorProps(this.three, this.built, this.plan, C, ctx.assets, this.spawn);
+    this.wakeUi = new WakeMeterUi(ctx.ui, C.text.wake);
+    this.pops = new WorldPops(ctx.ui);
+    this.hint = mountHintToast(ctx.ui);
+    this.hint.show(ctx.inputMode.kind === 'touch' ? C.text.hintTouch : C.text.hintKeys, 5);
+    const bus = ctx.bus;
+    this.cleanups.push(
+      bus.on('input:interact', () => this.interact()),
+      bus.on('interior:giftPlaced', () => {
+        this.props.giftLanded();
+        this.hint.show(C.text.exitReady, 3);
+      }),
+      bus.on('interior:exit', ({ houseId }) => bus.emit('scene:pop', { result: { houseId } })),
+    );
+    setFade(ctx.ui, 1);
+    if (ctx.debug) {
+      this.debugView = mountInteriorDebug(ctx.debug, bus, this.three, this.stealth, this.flow, this.player, { template: t.id, seed, drop: this.built.drop });
+    }
+  }
+
+  /** The closest usable thing in range, if Santa can use it now. */
+  private nearest(): Spot | null {
+    const { x, z } = this.player, r = INTERIOR.interact.range;
+    const d = (p: { x: number; z: number }) => Math.hypot(p.x - x, p.z - z);
+    const cands: [Spot, number][] = [];
+    if (this.flow.canPlaceGift) cands.push(['gift', d(this.built.drop)]);
+    if (this.flow.exitActive) cands.push(['exit', d(this.spawn)]);
+    const c = this.plan.cookies;
+    if (c && !this.cookiesEaten) cands.push(['cookies', d(c)]);
+    const ok = cands.filter(([, dist]) => dist <= r).sort((a, b) => a[1] - b[1]);
+    return ok[0]?.[0] ?? null;
+  }
+
+  private setSpot(s: Spot | null): void {
+    if (s === this.spot) return;
+    this.spot = s;
+    this.ctx.bus.emit('interact:prompt', s ? { ...INTERIOR.text.prompts[s] } : null);
+  }
+
+  private interact(): void {
+    if (!this.flow.controllable || this.stealth.locked || !this.spot) return;
+    const pl = this.player, bus = this.ctx.bus;
+    if (this.spot === 'gift' && this.flow.placeGift()) {
+      const dr = this.built.drop;
+      pl.motion.facing = Math.atan2(dr.x - pl.x, dr.z - pl.z);
+      this.props.startPlace(pl.x, pl.z);
+    } else if (this.spot === 'cookies') {
+      this.cookiesEaten = true;
+      const c = this.plan.cookies!;
+      bus.emit('player:healed', { amount: INTERIOR.cookies.heal, source: 'milk_cookies' });
+      this.props.eatCookies();
+      this.pops.show(INTERIOR.text.nom, c.x, c.y + 0.5, c.z);
+    } else if (this.spot === 'exit' && this.flow.climb()) {
+      this.climbFrom = { x: pl.x, z: pl.z };
+      this.sooted = false;
+    }
+    this.setSpot(null);
+  }
+
+  /** Visual-only Santa pose for the drop in and the climb out. */
+  private poseSanta(): void {
+    const f = this.flow, pl = this.player, fire = this.built.fire, H = INTERIOR.flow.dropHeight;
+    const soot = (x: number, z: number, y: number) => {
+      if (this.sooted) return;
+      this.sooted = true;
+      this.props.soot.emit(x, z, 12, 0, 0, y);
+    };
+    if (f.phase === 'drop') {
+      const u = f.u, split = 0.55;
+      pl.motion.facing = 0;
+      if (u < split) {
+        const k = u / split;
+        pl.pose = { x: fire.x, y: H * (1 - k * k), z: fire.z, scale: 0.8 + 0.2 * k };
+      } else {
+        soot(fire.x, fire.z, 0);
+        const k = (u - split) / (1 - split);
+        pl.pose = { x: fire.x + (this.spawn.x - fire.x) * k, y: Math.sin(k * Math.PI) * 0.35, z: fire.z + (this.spawn.z - fire.z) * k, scale: 1 };
+      }
+    } else if (f.phase === 'climb') {
+      const u = f.u, split = 0.4, a = this.climbFrom;
+      pl.motion.facing = Math.PI;
+      if (u < split) {
+        const k = u / split;
+        pl.pose = { x: a.x + (fire.x - a.x) * k, y: Math.sin(k * Math.PI) * 0.4, z: a.z + (fire.z - a.z) * k, scale: 1 };
+      } else {
+        soot(fire.x, fire.z, 0);
+        const k = (u - split) / (1 - split);
+        pl.pose = { x: fire.x, y: H * k * k, z: fire.z, scale: 1 - 0.3 * k };
+      }
+    } else if (f.phase === 'out') pl.pose = { x: fire.x, y: H, z: fire.z, scale: 0.01 };
+    else pl.pose = null;
+  }
+
+  update(dt: number, t: number): void {
+    const { input } = this.ctx;
+    const f = this.flow, st = this.stealth;
+    f.update(dt);
+    const controlled = f.controllable && !st.locked;
+    this.player.update(dt, input, this.rig, controlled);
+    this.poseSanta();
+    this.puffs.update(dt);
+    const inRoom = f.phase === 'sneak' || f.phase === 'placing' || f.phase === 'ready';
+    st.update(dt, t, this.player, this.rig.camera, inRoom);
+    if (st.locked && f.phase !== 'caught') f.caught();
+    for (const n of st.heard) {
+      if (n.source !== 'toy') continue;
+      const toy = this.plan.toys.find((x) => x.x === n.x && x.z === n.z);
+      if (toy) this.props.squeak(toy.id);
+    }
+    this.props.update(dt, t, { px: this.player.x, pz: this.player.z, canPlace: f.canPlaceGift, exitActive: f.exitActive, placeU: f.phase === 'placing' ? f.u : 1 });
+    this.setSpot(controlled ? this.nearest() : null);
+    const bed = this.built.bed, w = st.wake;
+    this.wakeUi.update(w.value, w.state, bed.x, INTERIOR.wake.markHeight, bed.z, this.rig.camera);
+    this.pops.update(dt, this.rig.camera);
+    const g = this.plan.grid, m = INTERIOR.camera.boundsMargin;
+    this.rig.follow(clampAxis(this.player.x, g.w, m), clampAxis(this.player.z, g.h, m));
+    this.rig.update(dt);
+    updateLights(this.built.lights, t);
+    for (const a of this.built.animated) a.update(dt);
+    for (const u of this.built.updaters) (u.userData.update as (dt: number, t: number) => void)(dt, t);
+    this.debugView?.update(dt);
+    setFade(this.ctx.ui, f.fade);
+  }
+
+  exit(): void {
+    for (const c of this.cleanups) c();
+    this.cleanups = [];
+    this.setSpot(null);
+    this.debugView?.dispose();
+    this.stealth.dispose();
+    this.props.dispose();
+    this.wakeUi.dispose();
+    this.pops.dispose();
+    this.hint.dispose();
+    this.puffs.dispose();
+    this.built.dispose();
+    disposeObject(this.three);
+    this.three.clear();
+  }
+}

@@ -45,6 +45,10 @@ export class EnemyMarks {
     m.el.style.transform = `translate(${((_v.x + 1) / 2) * w}px, ${((1 - _v.y) / 2) * hh}px) translate(-50%, -100%)`;
   }
 
+  setHidden(on: boolean): void {
+    this.layer.style.display = on ? 'none' : '';
+  }
+
   dispose(): void {
     this.layer.remove();
     this.els.clear();

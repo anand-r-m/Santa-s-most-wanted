@@ -1,0 +1,118 @@
+/** data/interior.json: parsing + types. */
+import { V, type Json } from '../data/validate';
+
+export interface PromptText { label: string; key: string }
+
+export interface PointLightDef { color: string; intensity: number; distance: number; decay: number; height: number; flicker: number }
+
+export interface NoiseConfig {
+  /** Below this speed Santa makes no footstep noise. */
+  silentBelow: number;
+  /** Above this speed footsteps count as running. */
+  runAbove: number;
+  walk: { radius: number; interval: number };
+  run: { radius: number; interval: number };
+  dashRadius: number;
+  toy: { radius: number; stepRadius: number; cooldown: number; approachRadius: number };
+}
+
+export interface WakeConfig {
+  hearing: number;
+  amounts: Record<string, number>;
+  farFactor: number;
+  decayPerSecond: number;
+  decayDelaySeconds: number;
+  stirringAt: number;
+  markHeight: number;
+}
+
+export interface TripTiming { hopSeconds: number; sinkSeconds: number; fadeSeconds: number; riseSeconds: number; hopHeight: number; sootCount: number; sootColor: string }
+export interface FlowTiming { dropSeconds: number; dropHeight: number; fadeSeconds: number; placeSeconds: number; climbSeconds: number }
+
+export interface InteriorConfig {
+  defaultRoom: string;
+  camera: { zoom: number; boundsMargin: number };
+  player: { tiptoeFraction: number };
+  walls: { backHeight: number; frontHeight: number; innerHeight: number; color: string; capColor: string; skirtColor: string };
+  lights: { fire: PointLightDef; lamp: PointLightDef };
+  trip: TripTiming;
+  flow: FlowTiming;
+  interact: { range: number };
+  noise: NoiseConfig;
+  wake: WakeConfig;
+  kidWoke: { wanted: number };
+  cookies: { heal: number };
+  gift: { model: string; scale: number };
+  text: {
+    prompts: { gift: PromptText; cookies: PromptText; exit: PromptText };
+    wake: { zzz: string; asleep: string; stirring: string; awake: string; woke: string };
+    nom: string; hintKeys: string; hintTouch: string; exitReady: string;
+  };
+}
+
+export function parseInterior(raw: Json, file = 'interior.json'): InteriorConfig {
+  const v = new V(file);
+  const o = v.obj(raw, '$');
+  const nums = <K extends string>(x: Json, p: string, keys: readonly K[], min = 0): Record<K, number> => {
+    const so = v.obj(x, p);
+    const out = {} as Record<K, number>;
+    for (const k of keys) out[k] = v.num(so[k], `${p}.${k}`, min);
+    return out;
+  };
+  const strs = <K extends string>(x: Json, p: string, keys: readonly K[]): Record<K, string> => {
+    const so = v.obj(x, p);
+    const out = {} as Record<K, string>;
+    for (const k of keys) out[k] = v.str(so[k], `${p}.${k}`);
+    return out;
+  };
+  const light = (x: Json, p: string): PointLightDef => ({
+    ...nums(x, p, ['intensity', 'distance', 'decay', 'height', 'flicker'] as const),
+    color: v.color(v.obj(x, p).color, `${p}.color`),
+  });
+  const w = v.obj(o.walls, 'walls');
+  const l = v.obj(o.lights, 'lights');
+  const tr = v.obj(o.trip, 'trip');
+  const n = v.obj(o.noise, 'noise');
+  const wk = v.obj(o.wake, 'wake');
+  const amounts: Record<string, number> = {};
+  for (const [k, a] of Object.entries(v.obj(wk.amounts, 'wake.amounts'))) amounts[k] = v.num(a, `wake.amounts.${k}`, 0, 1);
+  const g = v.obj(o.gift, 'gift');
+  const t = v.obj(o.text, 'text');
+  const pr = v.obj(t.prompts, 'text.prompts');
+  const prompt = (k: string) => strs(pr[k], `text.prompts.${k}`, ['label', 'key'] as const);
+  const cfg: InteriorConfig = {
+    defaultRoom: v.str(o.defaultRoom, 'defaultRoom'),
+    camera: nums(o.camera, 'camera', ['zoom', 'boundsMargin'] as const),
+    player: { tiptoeFraction: v.num(v.obj(o.player, 'player').tiptoeFraction, 'player.tiptoeFraction', 0.05, 1) },
+    walls: {
+      ...nums(w, 'walls', ['backHeight', 'frontHeight', 'innerHeight'] as const, 0.05),
+      color: v.color(w.color, 'walls.color'), capColor: v.color(w.capColor, 'walls.capColor'), skirtColor: v.color(w.skirtColor, 'walls.skirtColor'),
+    },
+    lights: { fire: light(l.fire, 'lights.fire'), lamp: light(l.lamp, 'lights.lamp') },
+    trip: {
+      ...nums(tr, 'trip', ['hopSeconds', 'sinkSeconds', 'fadeSeconds', 'riseSeconds', 'hopHeight', 'sootCount'] as const),
+      sootColor: v.color(tr.sootColor, 'trip.sootColor'),
+    },
+    flow: nums(o.flow, 'flow', ['dropSeconds', 'dropHeight', 'fadeSeconds', 'placeSeconds', 'climbSeconds'] as const),
+    interact: nums(o.interact, 'interact', ['range'] as const),
+    noise: {
+      ...nums(n, 'noise', ['silentBelow', 'runAbove', 'dashRadius'] as const),
+      walk: nums(n.walk, 'noise.walk', ['radius', 'interval'] as const),
+      run: nums(n.run, 'noise.run', ['radius', 'interval'] as const),
+      toy: nums(n.toy, 'noise.toy', ['radius', 'stepRadius', 'cooldown', 'approachRadius'] as const),
+    },
+    wake: { ...nums(wk, 'wake', ['hearing', 'farFactor', 'decayPerSecond', 'decayDelaySeconds', 'stirringAt', 'markHeight'] as const), amounts },
+    kidWoke: nums(o.kidWoke, 'kidWoke', ['wanted'] as const),
+    cookies: nums(o.cookies, 'cookies', ['heal'] as const),
+    gift: { model: v.str(g.model, 'gift.model'), scale: v.num(g.scale, 'gift.scale', 0.01) },
+    text: {
+      prompts: { gift: prompt('gift'), cookies: prompt('cookies'), exit: prompt('exit') },
+      wake: strs(t.wake, 'text.wake', ['zzz', 'asleep', 'stirring', 'awake', 'woke'] as const),
+      ...strs(t, 'text', ['nom', 'hintKeys', 'hintTouch', 'exitReady'] as const),
+    },
+  };
+  if (cfg.noise.walk.interval <= 0 || cfg.noise.run.interval <= 0) v.fail('noise', 'step intervals must be > 0');
+  if (cfg.noise.runAbove <= cfg.noise.silentBelow) v.fail('noise.runAbove', 'must be > silentBelow');
+  if (cfg.wake.stirringAt >= 1) v.fail('wake.stirringAt', 'must be < 1');
+  return cfg;
+}

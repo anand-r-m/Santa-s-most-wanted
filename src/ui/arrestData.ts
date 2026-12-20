@@ -4,6 +4,8 @@ import { V, type Json } from '../data/validate';
 export interface ArrestTypeText {
   officer: string;
   charges: string[];
+  /** Overrides the global locations (e.g. interiors). */
+  locations?: string[];
 }
 
 export interface ArrestConfig {
@@ -34,7 +36,9 @@ export function parseArrest(raw: Json, file = 'arrestCharges.json'): ArrestConfi
     const to = v.obj(t, `types.${id}`);
     const charges = v.arr(to.charges, `types.${id}.charges`).map((c, i) => v.str(c, `types.${id}.charges[${i}]`));
     if (charges.length === 0) v.fail(`types.${id}.charges`, 'needs at least one charge');
-    types[id] = { officer: v.str(to.officer, `types.${id}.officer`), charges };
+    const locs = to.locations === undefined ? undefined : v.arr(to.locations, `types.${id}.locations`).map((c, i) => v.str(c, `types.${id}.locations[${i}]`));
+    if (locs && locs.length === 0) v.fail(`types.${id}.locations`, 'needs at least one location (or leave it out)');
+    types[id] = { officer: v.str(to.officer, `types.${id}.officer`), charges, locations: locs };
   }
   const locations = v.arr(o.locations, 'locations').map((s, i) => v.str(s, `locations[${i}]`));
   if (locations.length === 0) v.fail('locations', 'needs at least one');
@@ -65,6 +69,11 @@ export function pick<T>(list: T[], rng: () => number): T {
 export function chargeFor(cfg: ArrestConfig, type: string, rng: () => number): { officer: string; charge: string } {
   const t = cfg.types[type] ?? Object.values(cfg.types)[0]!;
   return { officer: t.officer, charge: pick(t.charges, rng) };
+}
+
+/** Where it happened: the arresting type's own locations, else the global list. */
+export function locationFor(cfg: ArrestConfig, type: string, rng: () => number): string {
+  return pick(cfg.types[type]?.locations ?? cfg.locations, rng);
 }
 
 /** Night progress 0 (start) → 1 (dawn) as a clock string, e.g. "03:12 AM". */

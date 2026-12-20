@@ -8,7 +8,9 @@ import { DawnSky } from '../../render/dawnSky';
 import { DeliverySystem } from '../../systems/deliverySystem';
 import { dawnWarmth } from '../../systems/dawnTimer';
 import { parseDelivery } from '../../systems/deliveryConfig';
-import { DeliveryAnim } from '../../entities/deliveryAnim';
+import { ChimneyTrip } from '../../systems/chimneyTrip';
+import { INTERIOR } from '../../systems/interiorData';
+import { ChimneyTripView } from './chimneyTripView';
 import { markerSites, TargetMarkers } from '../../entities/targetMarkers';
 import { mountHud, type Hud } from '../../ui/hud';
 import { mountPrompt } from '../../ui/prompt';
@@ -19,14 +21,15 @@ import deliveryJson from '../../data/delivery.json';
 const config = parseDelivery(deliveryJson);
 
 /**
- * Everything the exterior needs for the delivery loop: system, markers, hop animation, dawn sky, HUD,
+ * Everything the exterior needs for the delivery loop: system, markers, chimney trip, dawn sky, HUD,
  * prompt, off-screen arrows and the end cards. The scene only constructs it and calls update().
  */
 export class RegionLoop {
   readonly system: DeliverySystem;
   readonly hud: Hud;
   private markers: TargetMarkers;
-  private anim: DeliveryAnim;
+  readonly trip: ChimneyTrip;
+  private tripView: ChimneyTripView;
   private sky: DawnSky;
   private arrows: OffscreenArrows;
   private skyOverride: number | null = null;
@@ -42,7 +45,8 @@ export class RegionLoop {
     );
     const sites = markerSites(built, targets.map((h) => h.id));
     this.markers = new TargetMarkers(scene, sites, built, ctx.assets, cfg, ctx.config.render.glowMax, ctx.bus);
-    this.anim = new DeliveryAnim(scene, player, sites, ctx.assets, cfg, ctx.bus);
+    this.trip = new ChimneyTrip(ctx.bus, INTERIOR.trip);
+    this.tripView = new ChimneyTripView(scene, this.trip, built, player, ctx.ui, INTERIOR.trip.sootColor);
     this.sky = new DawnSky(scene, lights, cfg.dawn.look);
     this.arrows = new OffscreenArrows(ctx.ui, ctx.inputMode, cfg, sites, this.system.state);
     this.hud = mountHud(ctx.ui, ctx.bus, ctx.inputMode, cfg, level.dawnSeconds, this.system.state.total);
@@ -63,14 +67,25 @@ export class RegionLoop {
     }
   }
 
-  /** True while Santa should ignore input (delivery hop, or the region ended). */
+  /** True while Santa should ignore input (chimney trip, or the region ended). */
   get locked(): boolean {
-    return this.system.locked || this.anim.busy;
+    return this.system.locked || this.trip.busy;
+  }
+
+  /** Inside a house: hide the off-screen arrows. */
+  setSuspended(on: boolean): void {
+    this.arrows.setHidden(on);
+  }
+
+  /** While the interior runs on top: only the dawn clock (and region failure at dawn) keeps going. */
+  background(dt: number, player: Player): void {
+    this.system.update(dt, player.x, player.z);
   }
 
   update(dt: number, t: number, player: Player, camera: THREE.Camera): void {
     this.system.update(dt, player.x, player.z);
-    this.anim.update(dt);
+    this.trip.update(dt);
+    this.tripView.update(dt);
     this.markers.update(dt, t);
     this.sky.set(this.skyOverride ?? dawnWarmth(this.system.dawn.secondsLeft, config.dawn.warnSeconds));
     this.arrows.update(camera, player.x, player.z);
@@ -81,7 +96,8 @@ export class RegionLoop {
     this.cleanups = [];
     this.arrows.dispose();
     this.hud.dispose();
-    this.anim.dispose();
+    this.tripView.dispose();
+    this.trip.dispose();
     this.markers.dispose();
     this.system.dispose();
   }

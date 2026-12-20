@@ -10,7 +10,12 @@ export interface SettingsPatch {
 }
 
 export interface GameEvents {
+  /** Replace the whole scene stack. */
   'scene:change': { to: SceneId; params?: Record<string, unknown> };
+  /** Open a scene on top; the current one is suspended (kept in memory, only `background(dt)` runs). */
+  'scene:push': { to: SceneId; params?: Record<string, unknown> };
+  /** Close the top scene; the one below resumes with `result`. Applied at the start of the next frame. */
+  'scene:pop': { result?: Record<string, unknown> };
   'settings:changed': SettingsPatch;
   'player:moved': { x: number; z: number };
   'player:dashed': { x: number; z: number };
@@ -23,9 +28,18 @@ export interface GameEvents {
   'wanted:changed': { level: number; prev: number };
   'noise:emitted': { x: number; z: number; radius: number; source: string };
   'interact:prompt': { label: string; key: string } | null;
-  /** Santa starts delivering to a house. M3: the exterior plays a short hop; M5: the interior scene takes over. Whoever handles it must emit delivery:complete. */
+  /** Santa starts delivering to a house. The exterior's ChimneyTrip drops him into the interior; it emits delivery:complete when he is back out. */
   'delivery:start': { houseId: string };
   'delivery:complete': { houseId: string };
+  /** Santa is down the chimney: the exterior pushes the interior scene. */
+  'interior:enter': { houseId: string };
+  'interior:giftPlaced': { houseId: string };
+  /** Santa climbed out (the interior pops; the exterior plays the climb-out, then delivery:complete). */
+  'interior:exit': { houseId: string };
+  /** The kid's wake meter filled. M5: sits up, Wanted +2, parent searches. M7 hooks talk-your-way-out here. */
+  'interior:kidWoke': { houseId: string };
+  /** Milk & cookies etc. Health itself is M6. */
+  'player:healed': { amount: number; source: string };
   /** After the system accepted delivery:complete. */
   'delivery:done': { houseId: string; giftsLeft: number; total: number };
   'dawn:tick': { secondsLeft: number };
