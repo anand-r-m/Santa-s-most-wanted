@@ -1,0 +1,9 @@
+node_modules/
+dist/
+third_party/raw/
+.env
+.env.*
+.DS_Store
+*.log
+coverage/
+.vite/
