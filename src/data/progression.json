@@ -39,13 +39,6 @@
     "flySeconds": 1.8
   },
   "text": {
-    "title": {
-      "name": "Santa's Most Wanted",
-      "tag": "He knows if you've been sleeping. You know he's been robbing.",
-      "start": "Start",
-      "continue": "Continue",
-      "newGame": "New game"
-    },
     "summary": {
       "kicker": "DAWN · NIGHT {n} COMPLETE",
       "gifts": "Gifts delivered",
@@ -68,24 +61,6 @@
       "confirm": "Tap again to take it",
       "empty": "You already own everything. Show-off."
     },
-    "map": {
-      "title": "Christmas Eve route",
-      "kicker": "SLEIGH FLIGHT PLAN · FILED WITHOUT PERMISSION",
-      "night": "Night {n} of {total}",
-      "next": "Next stop",
-      "gifts": "{n} gifts",
-      "locked": "LOCKED",
-      "soon": "COMING SOON",
-      "done": "Completed",
-      "fly": "Fly to {name} ›",
-      "flyDisabled": "Pick a stop",
-      "upgrades": "Upgrades",
-      "loadout": "Loadout",
-      "held": "upgrades held",
-      "completed": "regions done",
-      "noUpgrades": "No upgrades yet",
-      "replay": "Replay"
-    },
     "loadout": {
       "title": "Duel loadout",
       "hint": "Pick a slot, then pick an ability. Duels use these three.",
@@ -98,6 +73,51 @@
       "title": "THE END",
       "body": "Placeholder: the real ending arrives with M13.",
       "back": "Back to the map"
+    },
+    "home": {
+      "title1": "SANTA'S",
+      "title2": "MOST WANTED",
+      "subtitle": "Deliver every gift. Evade every auditor.",
+      "play": "PLAY",
+      "next": "Next: {name}",
+      "replay": "Replay: {name}",
+      "levels": "LEVELS",
+      "loadout": "LOADOUT",
+      "settings": "SETTINGS",
+      "held": "Upgrades held: {n}",
+      "none": "none yet",
+      "keys": "↑ ↓ choose · Enter select",
+      "version": "v{v}",
+      "takeoff": "Santa is already at the sleigh…"
+    },
+    "levels": {
+      "title": "Levels",
+      "completed": "DONE",
+      "available": "READY",
+      "locked": "LOCKED",
+      "soon": "COMING SOON",
+      "best": "BEST",
+      "close": "Back",
+      "hint": "Pick a stop on the route",
+      "night": "Night {n}"
+    },
+    "settings": {
+      "title": "Settings",
+      "music": "Music",
+      "sfx": "Sound effects",
+      "shake": "Reduce screen shake",
+      "fullscreen": "Fullscreen",
+      "on": "ON",
+      "off": "OFF",
+      "enter": "Enter",
+      "exit": "Exit",
+      "reset": "RESET PROGRESS",
+      "resetHint": "Erases ratings, upgrades and unlocks.",
+      "confirmTitle": "Are you sure? G.A.S.T. will be thrilled.",
+      "confirmBody": "Every rating, upgrade and unlocked ability will be erased.",
+      "yes": "Erase everything",
+      "no": "Keep my stuff",
+      "close": "Done"
     }
   }
 }

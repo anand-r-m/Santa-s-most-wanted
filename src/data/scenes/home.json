@@ -1,0 +1,459 @@
+{
+ "_note": "Home screen scene (3D behind the menu). Positions of cabin pieces are in kit units (\u00d7 cabin.unit metres); props are in metres. +Z faces the camera. Tune here; no code changes.",
+ "lighting": "home_night",
+ "camera": {
+  "fov": 36,
+  "radius": 20,
+  "height": 4.6,
+  "baseAngleDeg": 16,
+  "driftDeg": 6,
+  "periodSeconds": 80,
+  "push": 1.0,
+  "target": [
+   0.5,
+   2.2,
+   0
+  ],
+  "shift": {
+   "desktop": 0.17,
+   "mobile": 0.24
+  }
+ },
+ "bloom": 0.3,
+ "ground": {
+  "radius": 46,
+  "color": "#E8F0FF",
+  "path": {
+   "color": "#B9C8E8",
+   "from": [
+    0,
+    1.6
+   ],
+   "to": [
+    -1.5,
+    12
+   ],
+   "width": 2.0
+  }
+ },
+ "cabin": {
+  "unit": 2.6,
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "pieces": [
+   {
+    "model": "hol_cabin_window_a",
+    "pos": [
+     -1,
+     0,
+     0.35
+    ],
+    "rotY": 0
+   },
+   {
+    "model": "hol_cabin_door_rotate",
+    "pos": [
+     0,
+     0,
+     0.35
+    ],
+    "rotY": 0
+   },
+   {
+    "model": "hol_cabin_window_large",
+    "pos": [
+     1,
+     0,
+     0.35
+    ],
+    "rotY": 0
+   },
+   {
+    "model": "hol_cabin_wall",
+    "pos": [
+     -1,
+     0,
+     -0.35
+    ],
+    "rotY": 180
+   },
+   {
+    "model": "hol_cabin_wall",
+    "pos": [
+     0,
+     0,
+     -0.35
+    ],
+    "rotY": 180
+   },
+   {
+    "model": "hol_cabin_wall",
+    "pos": [
+     1,
+     0,
+     -0.35
+    ],
+    "rotY": 180
+   },
+   {
+    "model": "hol_cabin_window_b",
+    "pos": [
+     -1.35,
+     0,
+     0
+    ],
+    "rotY": 270
+   },
+   {
+    "model": "hol_cabin_wall",
+    "pos": [
+     1.35,
+     0,
+     0
+    ],
+    "rotY": 90
+   },
+   {
+    "model": "hol_cabin_corner_logs",
+    "pos": [
+     -1.33,
+     0,
+     -0.33
+    ],
+    "rotY": 0
+   },
+   {
+    "model": "hol_cabin_corner_logs",
+    "pos": [
+     -1.33,
+     0,
+     0.33
+    ],
+    "rotY": 0
+   },
+   {
+    "model": "hol_cabin_corner_logs",
+    "pos": [
+     1.33,
+     0,
+     -0.33
+    ],
+    "rotY": 0
+   },
+   {
+    "model": "hol_cabin_corner_logs",
+    "pos": [
+     1.33,
+     0,
+     0.33
+    ],
+    "rotY": 0
+   },
+   {
+    "model": "hol_cabin_roof_snow",
+    "pos": [
+     -1,
+     1,
+     0
+    ],
+    "rotY": 0
+   },
+   {
+    "model": "hol_cabin_roof_snow",
+    "pos": [
+     0,
+     1,
+     0
+    ],
+    "rotY": 0
+   },
+   {
+    "model": "hol_cabin_roof_snow_chimney",
+    "pos": [
+     1,
+     1,
+     0
+    ],
+    "rotY": 0
+   },
+   {
+    "model": "hol_cabin_wall_roof",
+    "pos": [
+     -1.35,
+     1,
+     0
+    ],
+    "rotY": 270
+   },
+   {
+    "model": "hol_cabin_wall_roof",
+    "pos": [
+     1.35,
+     1,
+     0
+    ],
+    "rotY": 90
+   }
+  ],
+  "windowGlow": [
+   {
+    "pos": [
+     -1,
+     0.45,
+     0.52
+    ],
+    "size": [
+     0.5,
+     0.45
+    ]
+   },
+   {
+    "pos": [
+     1,
+     0.45,
+     0.52
+    ],
+    "size": [
+     0.6,
+     0.5
+    ]
+   }
+  ],
+  "doorLight": {
+   "pos": [
+    0,
+    0.6,
+    0.9
+   ],
+   "intensity": 9,
+   "distance": 14
+  },
+  "wreath": {
+   "model": "hol_wreath_decorated",
+   "pos": [
+    0,
+    0.55,
+    0.53
+   ],
+   "scale": 0.8
+  },
+  "smoke": {
+   "pos": [
+    1.2,
+    2.5,
+    -0.2
+   ],
+   "count": 16,
+   "rise": 4.5,
+   "size": 2.2,
+   "seconds": 6
+  },
+  "stringLights": {
+   "from": [
+    -1.62,
+    1.04,
+    0.66
+   ],
+   "to": [
+    1.62,
+    1.04,
+    0.66
+   ],
+   "count": 17,
+   "sag": 0.1,
+   "colors": [
+    "#D6342E",
+    "#F2C94C",
+    "#3F9C5A",
+    "#FFB547",
+    "#9FF3FF"
+   ],
+   "size": 0.09
+  }
+ },
+ "props": [
+  {
+   "model": "hol_lantern",
+   "pos": [
+    -3.6,
+    0,
+    6.2
+   ],
+   "scale": 1.0
+  },
+  {
+   "model": "hol_lantern",
+   "pos": [
+    3.2,
+    0,
+    7.0
+   ],
+   "scale": 1.0
+  },
+  {
+   "model": "hol_snowman",
+   "pos": [
+    -7.5,
+    0,
+    5.0
+   ],
+   "rotY": 25
+  },
+  {
+   "model": "nat_log_stack",
+   "pos": [
+    5.4,
+    0,
+    -0.5
+   ],
+   "rotY": -20
+  },
+  {
+   "model": "hol_present_a_cube",
+   "pos": [
+    1.9,
+    0,
+    3.2
+   ],
+   "rotY": 20
+  },
+  {
+   "model": "hol_present_b_round",
+   "pos": [
+    2.6,
+    0,
+    3.6
+   ],
+   "rotY": -15
+  },
+  {
+   "model": "nat_fence_simple",
+   "pos": [
+    -5.4,
+    0,
+    2.8
+   ],
+   "rotY": 0
+  },
+  {
+   "model": "nat_fence_simple",
+   "pos": [
+    -3.9,
+    0,
+    2.8
+   ],
+   "rotY": 0
+  }
+ ],
+ "sled": {
+  "model": "hol_sled",
+  "pos": [
+   7.2,
+   0,
+   2.4
+  ],
+  "rotY": -40,
+  "scale": 1.5,
+  "reindeer": {
+   "model": "hol_reindeer",
+   "pos": [
+    9.3,
+    0,
+    3.9
+   ],
+   "rotY": -130,
+   "scale": 1.0
+  }
+ },
+ "poster": {
+  "tree": "nat_tree_pine_tall_a",
+  "pos": [
+   -9.0,
+   0,
+   6.2
+  ],
+  "treeScale": 1.0,
+  "model": "wanted_poster",
+  "offset": [
+   0.55,
+   2.1,
+   0.2
+  ],
+  "rotY": 20,
+  "scale": 1.5
+ },
+ "santa": {
+  "pos": [
+   4.4,
+   0,
+   8.6
+  ],
+  "rotY": -25,
+  "scale": 1.0
+ },
+ "trees": {
+  "models": [
+   "hol_tree_snow_a",
+   "hol_tree_snow_b",
+   "hol_tree_snow_c",
+   "nat_tree_pine_tall_a"
+  ],
+  "count": 58,
+  "seed": "home-trees",
+  "scale": [
+   1.4,
+   2.4
+  ],
+  "rings": [
+   {
+    "x": 0,
+    "z": -6,
+    "rx": 22,
+    "rz": 4,
+    "n": 24
+   },
+   {
+    "x": -16,
+    "z": 3,
+    "rx": 3,
+    "rz": 9,
+    "n": 10
+   },
+   {
+    "x": 17,
+    "z": 3,
+    "rx": 3,
+    "rz": 9,
+    "n": 10
+   },
+   {
+    "x": 0,
+    "z": 16,
+    "rx": 24,
+    "rz": 3,
+    "n": 14
+   }
+  ],
+  "keepClear": [
+   {
+    "x": 0,
+    "z": 3,
+    "rx": 14,
+    "rz": 10
+   }
+  ]
+ },
+ "takeoff": {
+  "seconds": 1.7,
+  "fadeFrom": 0.65,
+  "rise": 14,
+  "drift": [
+   16,
+   0,
+   -10
+  ]
+ }
+}

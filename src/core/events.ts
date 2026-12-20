@@ -3,7 +3,7 @@
 import type { FlowEvent, FlowState } from './gameFlow';
 
 export type SceneId =
-  | 'title' | 'intro' | 'worldmap' | 'exterior' | 'interior' | 'duel' | 'boss' | 'summary' | 'draft' | 'ending' | 'gallery';
+  | 'title' | 'intro' | 'home' | 'exterior' | 'interior' | 'duel' | 'boss' | 'summary' | 'draft' | 'ending' | 'gallery';
 
 export interface SettingsPatch {
   musicVolume?: number;

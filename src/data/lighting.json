@@ -40,6 +40,16 @@
     "window": { "color": "#FFB547", "intensity": 1.6 },
     "snow": true
   },
+  "home_night": {
+    "background": "#0F1630",
+    "exposure": 2.6,
+    "fog": { "color": "#1E2A55", "near": 18, "far": 70 },
+    "hemi": { "sky": "#8FA8D8", "ground": "#1E2A55", "intensity": 0.62 },
+    "moon": { "color": "#B9C8E8", "intensity": 0.75, "dir": [-0.8, 1.6, 1.2], "shadow": true },
+    "fill": { "color": "#FFB547", "intensity": 0.06 },
+    "window": { "color": "#FFB547", "intensity": 1.4 },
+    "snow": true
+  },
   "interior": {
     "background": "#10142A",
     "exposure": 3.0,

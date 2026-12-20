@@ -16,6 +16,7 @@ import './ui/styles/interior.css';
 import './ui/styles/combat.css';
 import './ui/styles/talk.css';
 import './ui/styles/flow.css';
+import './ui/styles/home.css';
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -36,8 +37,7 @@ import { PROGRESSION } from './systems/progressionConfig';
 import { REGIONS } from './systems/regions';
 import { UPGRADES } from './systems/upgrades';
 import { ABILITY_IDS } from './systems/combat/combatConfig';
-import { TitleScene } from './scenes/TitleScene';
-import { WorldMapScene } from './scenes/WorldMapScene';
+import { HomeScene } from './scenes/HomeScene';
 import { SummaryScene } from './scenes/SummaryScene';
 import { DraftScene } from './scenes/DraftScene';
 import { EndingScene } from './scenes/EndingScene';
@@ -99,7 +99,7 @@ async function boot(): Promise<void> {
 
   const ctx: GameContext = {
     bus, input, view, post, config, save, progress, ui, debug, assets, audio, params,
-    mobile, pause, inputMode,
+    mobile, pause, inputMode, fullscreen,
     settings: () => settings,
   };
 
@@ -122,8 +122,7 @@ async function boot(): Promise<void> {
   scenes.register('interior', () => new InteriorScene());
   scenes.register('duel', () => new DuelScene());
   scenes.register('gallery', () => new GalleryScene());
-  scenes.register('title', () => new TitleScene());
-  scenes.register('worldmap', () => new WorldMapScene());
+  scenes.register('home', () => new HomeScene());
   scenes.register('summary', () => new SummaryScene());
   scenes.register('draft', () => new DraftScene());
   scenes.register('ending', () => new EndingScene());
@@ -136,7 +135,7 @@ async function boot(): Promise<void> {
     const regionId = REGIONS.find((r) => r.level === level || r.id === level)?.id ?? level;
     flow.state = { name: 'region', regionId, attempt: 1 };
     await scenes.go('exterior', { level, regionId, attempt: 1 });
-  } else await scenes.go('title');
+  } else await scenes.go('home');
   loading.remove();
 
   const loop = new Loop((dt, elapsed) => {

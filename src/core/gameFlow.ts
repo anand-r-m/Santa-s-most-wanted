@@ -1,6 +1,7 @@
 /**
  * The game's top-level state machine:
- *   title → worldmap → region (exterior / interiors / duels) → summary → draft → worldmap → … → ending → worldmap
+ *   home → region (exterior / interiors / duels) → summary → draft → home → … → ending → home
+ * (home = the home screen: Play / Levels / Loadout / Settings over the 3D cabin)
  * `flowStep` is the pure transition table; `GameFlow` applies it, does the bookkeeping (rating, unlocks, autosave) and asks the
  * SceneManager for the matching scene through the bus. Scenes only emit `flow:event`.
  */
@@ -18,8 +19,7 @@ export interface SummaryInfo {
 }
 
 export type FlowState =
-  | { name: 'title' }
-  | { name: 'worldmap' }
+  | { name: 'home' }
   | { name: 'region'; regionId: string; attempt: number }
   | { name: 'summary'; regionId: string; info: SummaryInfo }
   | { name: 'draft'; regionId: string }
@@ -28,7 +28,6 @@ export type FlowState =
 export type FlowStateName = FlowState['name'];
 
 export type FlowEvent =
-  | { type: 'start' }
   | { type: 'fly'; regionId: string }
   /** The exterior finished the region (all gifts delivered). */
   | { type: 'regionDone'; result: RegionResult }
@@ -37,9 +36,9 @@ export type FlowEvent =
   | { type: 'summaryContinue' }
   | { type: 'draftDone' }
   | { type: 'endingDone' }
-  | { type: 'toMap' }
+  | { type: 'toHome' }
   /** Debug / URL jumps. */
-  | { type: 'goto'; to: 'title' | 'worldmap' | 'ending' | 'draft' }
+  | { type: 'goto'; to: 'home' | 'ending' | 'draft' }
   | { type: 'enterRegion'; regionId: string }
   /** Debug: finish a region from any state. */
   | { type: 'forceComplete'; result: RegionResult };
@@ -55,10 +54,8 @@ export interface FlowGuards {
 /** Pure transition. Unknown / illegal events return the same state. */
 export function flowStep(s: FlowState, e: FlowEvent, g: FlowGuards): FlowState {
   switch (e.type) {
-    case 'start':
-      return s.name === 'title' ? { name: 'worldmap' } : s;
     case 'fly':
-      return s.name === 'worldmap' && g.canEnter(e.regionId) ? { name: 'region', regionId: e.regionId, attempt: 1 } : s;
+      return s.name === 'home' && g.canEnter(e.regionId) ? { name: 'region', regionId: e.regionId, attempt: 1 } : s;
     case 'regionDone':
       return s.name === 'region' && s.regionId === e.result.regionId ? { name: 'summary', regionId: s.regionId, info: g.summarise(e.result) } : s;
     case 'retry':
@@ -66,11 +63,11 @@ export function flowStep(s: FlowState, e: FlowEvent, g: FlowGuards): FlowState {
     case 'summaryContinue':
       return s.name === 'summary' ? { name: 'draft', regionId: s.regionId } : s;
     case 'draftDone':
-      return s.name === 'draft' ? (g.routeDone() ? { name: 'ending' } : { name: 'worldmap' }) : s;
+      return s.name === 'draft' ? (g.routeDone() ? { name: 'ending' } : { name: 'home' }) : s;
     case 'endingDone':
-      return s.name === 'ending' ? { name: 'worldmap' } : s;
-    case 'toMap':
-      return s.name === 'title' ? s : { name: 'worldmap' };
+      return s.name === 'ending' ? { name: 'home' } : s;
+    case 'toHome':
+      return s.name === 'home' ? s : { name: 'home' };
     case 'goto':
       return e.to === 'draft' ? { name: 'draft', regionId: 'debug' } : { name: e.to };
     case 'forceComplete':
@@ -81,7 +78,7 @@ export function flowStep(s: FlowState, e: FlowEvent, g: FlowGuards): FlowState {
 }
 
 export class GameFlow {
-  state: FlowState = { name: 'title' };
+  state: FlowState = { name: 'home' };
   private offs: (() => void)[];
 
   constructor(private bus: EventBus, private progress: Progress, private regions: RegionDef[], private rating: RatingConfig) {
@@ -122,10 +119,9 @@ export class GameFlow {
   /** Ask the SceneManager for the scene of a state. */
   private enter(s: FlowState): void {
     this.bus.emit('flow:state', s);
-    const to = (id: 'title' | 'worldmap' | 'summary' | 'draft' | 'ending' | 'exterior', params?: Record<string, unknown>) => this.bus.emit('scene:change', { to: id, params });
+    const to = (id: 'home' | 'summary' | 'draft' | 'ending' | 'exterior', params?: Record<string, unknown>) => this.bus.emit('scene:change', { to: id, params });
     switch (s.name) {
-      case 'title': return to('title');
-      case 'worldmap': return to('worldmap');
+      case 'home': return to('home');
       case 'region': {
         const level = regionById(s.regionId, this.regions)?.level ?? s.regionId;
         return to('exterior', { level, regionId: s.regionId, attempt: s.attempt });

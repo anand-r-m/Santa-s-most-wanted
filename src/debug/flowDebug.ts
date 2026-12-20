@@ -19,8 +19,7 @@ export function mountFlowDebug(d: DebugOverlay, flow: GameFlow, p: Progress, sce
   let upIdx = 0;
   d.info('flow', () => `${flow.state.name}${'regionId' in flow.state ? ` (${flow.state.regionId})` : ''} · scenes ${scenes.depth} · done [${[...p.completed].join(', ')}]`);
   d.info('progress', () => `upgrades [${p.upgrades.join(', ')}] · abilities [${p.abilities.join(', ')}] · loadout [${p.loadout.join(', ')}]`);
-  d.button('flow: title', () => flow.dispatch({ type: 'goto', to: 'title' }));
-  d.button('flow: map', () => flow.dispatch({ type: 'goto', to: 'worldmap' }));
+  d.button('flow: home', () => flow.dispatch({ type: 'goto', to: 'home' }));
   d.button('flow: draft', () => flow.dispatch({ type: 'goto', to: 'draft' }));
   d.button('flow: ending', () => flow.dispatch({ type: 'goto', to: 'ending' }));
   d.button('complete region', () => flow.dispatch({ type: 'forceComplete', result: fakeResult() }));
@@ -44,6 +43,6 @@ export function mountFlowDebug(d: DebugOverlay, flow: GameFlow, p: Progress, sce
   });
   d.button('RESET progress', () => {
     p.reset();
-    flow.dispatch({ type: 'goto', to: 'title' });
+    flow.dispatch({ type: 'goto', to: 'home' });
   });
 }

@@ -6,6 +6,8 @@ export interface RegionDef {
   id: string;
   name: string;
   blurb: string;
+  /** Emoji on the Levels panel card. */
+  icon: string;
   /** data/regions/<level>.json, or null for an unbuilt region. */
   level: string | null;
   order: number;
@@ -26,7 +28,7 @@ export function parseRegions(raw: Json, file = 'regions.json'): RegionDef[] {
     const available = v.bool(o.available, `${p}.available`);
     if (available && !level) v.fail(`${p}.available`, 'an available region needs a level');
     return {
-      id: v.str(o.id, `${p}.id`), name: v.str(o.name, `${p}.name`), blurb: v.str(o.blurb, `${p}.blurb`), level, order: v.num(o.order, `${p}.order`, 1),
+      id: v.str(o.id, `${p}.id`), name: v.str(o.name, `${p}.name`), blurb: v.str(o.blurb, `${p}.blurb`), icon: v.optStr(o.icon, `${p}.icon`) ?? '🎁', level, order: v.num(o.order, `${p}.order`, 1),
       unlocks: o.unlocks === null ? null : v.str(o.unlocks, `${p}.unlocks`), available,
       gifts: o.gifts === undefined || o.gifts === null ? null : v.num(o.gifts, `${p}.gifts`, 1), map: v.vec2(o.map, `${p}.map`),
     };

@@ -12,6 +12,7 @@ import type { AudioManager } from '../core/audio';
 import type { Pause } from '../core/pause';
 import type { InputMode } from '../core/input/mode';
 import type { Progress } from '../core/progress';
+import type { FullscreenControl } from '../ui/fullscreen';
 
 /** Everything a scene may use. Passed in on enter. */
 export interface GameContext {
@@ -32,6 +33,7 @@ export interface GameContext {
   mobile: boolean;
   pause: Pause;
   inputMode: InputMode;
+  fullscreen: FullscreenControl;
 }
 
 export interface Scene {

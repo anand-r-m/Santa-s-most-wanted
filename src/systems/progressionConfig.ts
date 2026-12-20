@@ -4,10 +4,11 @@ import { parseRating, type RatingConfig } from './rating';
 import progressionJson from '../data/progression.json';
 
 export interface ProgressionText {
-  title: { name: string; tag: string; start: string; continue: string; newGame: string };
+  home: Record<'title1' | 'title2' | 'subtitle' | 'play' | 'next' | 'replay' | 'levels' | 'loadout' | 'settings' | 'held' | 'none' | 'keys' | 'version' | 'takeoff', string>;
+  levels: Record<'title' | 'completed' | 'available' | 'locked' | 'soon' | 'best' | 'close' | 'hint' | 'night', string>;
+  settings: Record<'title' | 'music' | 'sfx' | 'shake' | 'fullscreen' | 'on' | 'off' | 'enter' | 'exit' | 'reset' | 'resetHint' | 'confirmTitle' | 'confirmBody' | 'yes' | 'no' | 'close', string>;
   summary: Record<'kicker' | 'gifts' | 'right' | 'spotted' | 'woken' | 'duels' | 'time' | 'ratingTitle' | 'kidsTitle' | 'newAbility' | 'best' | 'continue' | 'allRight', string>;
   draft: Record<'kicker' | 'title' | 'hint' | 'confirm' | 'empty', string>;
-  map: Record<'title' | 'kicker' | 'night' | 'next' | 'gifts' | 'locked' | 'soon' | 'done' | 'fly' | 'flyDisabled' | 'upgrades' | 'loadout' | 'held' | 'completed' | 'noUpgrades' | 'replay', string>;
   loadout: Record<'title' | 'hint' | 'slot' | 'locked' | 'close' | 'cooldown', string>;
   ending: Record<'title' | 'body' | 'back', string>;
 }
@@ -32,10 +33,11 @@ export function parseProgression(raw: Json, file = 'progression.json'): Progress
     rating: parseRating(o.rating, file),
     flySeconds: v.num(v.obj(o.flow, 'flow').flySeconds, 'flow.flySeconds', 0.2, 10),
     text: {
-      title: group('title', ['name', 'tag', 'start', 'continue', 'newGame'] as const),
+      home: group('home', ['title1', 'title2', 'subtitle', 'play', 'next', 'replay', 'levels', 'loadout', 'settings', 'held', 'none', 'keys', 'version', 'takeoff'] as const),
+      levels: group('levels', ['title', 'completed', 'available', 'locked', 'soon', 'best', 'close', 'hint', 'night'] as const),
+      settings: group('settings', ['title', 'music', 'sfx', 'shake', 'fullscreen', 'on', 'off', 'enter', 'exit', 'reset', 'resetHint', 'confirmTitle', 'confirmBody', 'yes', 'no', 'close'] as const),
       summary: group('summary', ['kicker', 'gifts', 'right', 'spotted', 'woken', 'duels', 'time', 'ratingTitle', 'kidsTitle', 'newAbility', 'best', 'continue', 'allRight'] as const),
       draft: group('draft', ['kicker', 'title', 'hint', 'confirm', 'empty'] as const),
-      map: group('map', ['title', 'kicker', 'night', 'next', 'gifts', 'locked', 'soon', 'done', 'fly', 'flyDisabled', 'upgrades', 'loadout', 'held', 'completed', 'noUpgrades', 'replay'] as const),
       loadout: group('loadout', ['title', 'hint', 'slot', 'locked', 'close', 'cooldown'] as const),
       ending: group('ending', ['title', 'body', 'back'] as const),
     },

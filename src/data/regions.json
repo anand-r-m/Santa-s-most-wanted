@@ -1,8 +1,61 @@
 {
   "regions": [
-    { "id": "r1_village", "name": "Snowy Village", "blurb": "Night 1 · cosy, snowy, suspiciously well patrolled", "level": "r1_village", "order": 1, "unlocks": "reindeer_charge", "available": true, "gifts": 5, "map": [600, 250] },
-    { "id": "r2_city", "name": "Big City Rooftops", "blurb": "Night 2 · drones, searchlights and one very bad parking job", "level": null, "order": 2, "unlocks": "gift_decoy", "available": false, "map": [290, 300] },
-    { "id": "r3_kerala", "name": "Kerala Backwaters", "blurb": "Night 3 · canals, lanterns and an Aunty who sees everything", "level": null, "order": 3, "unlocks": "candy_cane_hook", "available": false, "map": [880, 400] },
-    { "id": "r4_pole", "name": "North Pole HQ", "blurb": "Taken over by G.A.S.T.", "level": null, "order": 4, "unlocks": null, "available": false, "map": [640, 84] }
+    {
+      "id": "r1_village",
+      "name": "Snowy Village",
+      "blurb": "Night 1 · cosy, snowy, suspiciously well patrolled",
+      "level": "r1_village",
+      "order": 1,
+      "unlocks": "reindeer_charge",
+      "available": true,
+      "gifts": 5,
+      "map": [
+        600,
+        250
+      ],
+      "icon": "🏘️"
+    },
+    {
+      "id": "r2_city",
+      "name": "Big City Rooftops",
+      "blurb": "Night 2 · drones, searchlights and one very bad parking job",
+      "level": null,
+      "order": 2,
+      "unlocks": "gift_decoy",
+      "available": false,
+      "map": [
+        290,
+        300
+      ],
+      "icon": "🌆"
+    },
+    {
+      "id": "r3_kerala",
+      "name": "Kerala Backwaters",
+      "blurb": "Night 3 · canals, lanterns and an Aunty who sees everything",
+      "level": null,
+      "order": 3,
+      "unlocks": "candy_cane_hook",
+      "available": false,
+      "map": [
+        880,
+        400
+      ],
+      "icon": "🛶"
+    },
+    {
+      "id": "r4_pole",
+      "name": "North Pole HQ",
+      "blurb": "Taken over by G.A.S.T.",
+      "level": null,
+      "order": 4,
+      "unlocks": null,
+      "available": false,
+      "map": [
+        640,
+        84
+      ],
+      "icon": "🏰"
+    }
   ]
 }

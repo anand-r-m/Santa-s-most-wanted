@@ -25,7 +25,7 @@ const _s = new THREE.Vector3();
 const _p = new THREE.Vector3();
 const _up = new THREE.Vector3(0, 1, 0);
 
-function canInstance(inst: ModelInstance): boolean {
+export function canInstance(inst: ModelInstance): boolean {
   if (inst.mixer) return false;
   let ok = true;
   inst.root.traverse((o) => {
@@ -35,7 +35,7 @@ function canInstance(inst: ModelInstance): boolean {
 }
 
 /** Turn a model into InstancedMeshes, one per sub-mesh, placed at each transform. */
-function instanceModel(proto: ModelInstance, transforms: THREE.Matrix4[], out: THREE.Group): number {
+export function instanceModel(proto: ModelInstance, transforms: THREE.Matrix4[], out: THREE.Group): number {
   proto.root.updateMatrixWorld(true);
   let n = 0;
   proto.root.traverse((o) => {

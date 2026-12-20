@@ -38,10 +38,8 @@ const guards = (over: Partial<FlowGuards> = {}): FlowGuards => ({
 
 describe('flowStep (pure transitions)', () => {
   const s = (name: FlowState['name']): FlowState => (name === 'region' ? { name, regionId: 'r1', attempt: 1 } : name === 'draft' ? { name, regionId: 'r1' } : { name } as FlowState);
-  it('title → map → region → summary → draft → map', () => {
-    let st: FlowState = { name: 'title' };
-    st = flowStep(st, { type: 'start' }, guards());
-    expect(st.name).toBe('worldmap');
+  it('home → region → summary → draft → home', () => {
+    let st: FlowState = { name: 'home' };
     st = flowStep(st, { type: 'fly', regionId: 'r1' }, guards());
     expect(st).toEqual({ name: 'region', regionId: 'r1', attempt: 1 });
     st = flowStep(st, { type: 'regionDone', result: result('r1') }, guards());
@@ -49,21 +47,21 @@ describe('flowStep (pure transitions)', () => {
     st = flowStep(st, { type: 'summaryContinue' }, guards());
     expect(st).toEqual({ name: 'draft', regionId: 'r1' });
     st = flowStep(st, { type: 'draftDone' }, guards());
-    expect(st.name).toBe('worldmap');
+    expect(st.name).toBe('home');
   });
   it('the draft leads to the ending once the whole route is done, and the ending back to the map', () => {
     expect(flowStep(s('draft'), { type: 'draftDone' }, guards({ routeDone: () => true })).name).toBe('ending');
-    expect(flowStep(s('ending'), { type: 'endingDone' }, guards()).name).toBe('worldmap');
+    expect(flowStep(s('ending'), { type: 'endingDone' }, guards()).name).toBe('home');
   });
   it('refuses regions that cannot be entered', () => {
-    const w = s('worldmap');
+    const w = s('home');
     expect(flowStep(w, { type: 'fly', regionId: 'r2' }, guards({ canEnter: () => false }))).toBe(w);
   });
   it('ignores events from the wrong state', () => {
-    const t = s('title');
+    const t = s('home');
     expect(flowStep(t, { type: 'summaryContinue' }, guards())).toBe(t);
     expect(flowStep(t, { type: 'draftDone' }, guards())).toBe(t);
-    const w = s('worldmap');
+    const w = s('home');
     expect(flowStep(w, { type: 'regionDone', result: result('r1') }, guards())).toBe(w);
     // A result for another region is not this region's result.
     const r = s('region');
@@ -71,33 +69,30 @@ describe('flowStep (pure transitions)', () => {
   });
   it('retry restarts the same region with a new attempt number', () => {
     expect(flowStep(s('region'), { type: 'retry' }, guards())).toEqual({ name: 'region', regionId: 'r1', attempt: 2 });
-    expect(flowStep(s('worldmap'), { type: 'retry' }, guards()).name).toBe('worldmap');
+    expect(flowStep(s('home'), { type: 'retry' }, guards()).name).toBe('home');
   });
 });
 
 describe('GameFlow', () => {
-  it('walks title → map → R1 → summary → draft → map and asks for the right scenes', () => {
+  it('walks home → R1 → summary → draft → home and asks for the right scenes', () => {
     const { flow, scenes, progress } = setup();
-    flow.dispatch({ type: 'start' });
     flow.dispatch({ type: 'fly', regionId: 'r1_village' });
     flow.dispatch({ type: 'regionDone', result: result('r1_village') });
     expect(flow.state.name).toBe('summary');
     flow.dispatch({ type: 'summaryContinue' });
     flow.dispatch({ type: 'draftDone' });
-    expect(scenes.map((x) => x.to)).toEqual(['worldmap', 'exterior', 'summary', 'draft', 'worldmap']);
-    expect(scenes[1]!.params).toMatchObject({ level: 'r1_village', regionId: 'r1_village', attempt: 1 });
+    expect(scenes.map((x) => x.to)).toEqual(['exterior', 'summary', 'draft', 'home']);
+    expect(scenes[0]!.params).toMatchObject({ level: 'r1_village', regionId: 'r1_village', attempt: 1 });
     expect(progress.completed.has('r1_village')).toBe(true);
   });
   it('cannot fly into an unbuilt region ("coming soon") or one the route has not reached', () => {
     const { flow } = setup();
-    flow.dispatch({ type: 'start' });
     expect(flow.dispatch({ type: 'fly', regionId: 'r2_city' })).toBe(false);
     expect(flow.dispatch({ type: 'fly', regionId: 'r4_pole' })).toBe(false);
-    expect(flow.state.name).toBe('worldmap');
+    expect(flow.state.name).toBe('home');
   });
   it('completing R1 saves immediately (autosave at the summary): rating, unlocked ability', () => {
     const { flow, storage, progress } = setup();
-    flow.dispatch({ type: 'start' });
     flow.dispatch({ type: 'fly', regionId: 'r1_village' });
     flow.dispatch({ type: 'regionDone', result: result('r1_village') });
     const s = flow.state as FlowState;
@@ -122,7 +117,7 @@ describe('GameFlow', () => {
     const { flow, progress, scenes } = setup();
     progress.completeRegion('r1_village', 'naughty');
     progress.addUpgrade('cardio');
-    flow.state = { name: 'worldmap' };
+    flow.state = { name: 'home' };
     flow.dispatch({ type: 'fly', regionId: 'r1_village' });
     scenes.length = 0;
     flow.dispatch({ type: 'retry' });
@@ -135,13 +130,12 @@ describe('GameFlow', () => {
   });
   it('flow events travel over the bus, so scenes never import the flow', () => {
     const { bus, flow } = setup();
-    bus.emit('flow:event', { type: 'start' });
-    expect(flow.state.name).toBe('worldmap');
+    bus.emit('flow:event', { type: 'fly', regionId: 'r1_village' });
+    expect(flow.state.name).toBe('region');
   });
   it('with every region built, finishing the last one ends the game after the draft', () => {
     const all = parseRegions({ regions: REGIONS.map((r) => ({ ...r, level: r.level ?? 'r1_village', available: true })) });
     const { flow } = setup(all);
-    flow.dispatch({ type: 'start' });
     for (const r of all) {
       expect(flow.dispatch({ type: 'fly', regionId: r.id })).toBe(true);
       flow.dispatch({ type: 'regionDone', result: result(r.id) });
@@ -150,7 +144,7 @@ describe('GameFlow', () => {
     }
     expect(flow.state.name).toBe('ending');
     flow.dispatch({ type: 'endingDone' });
-    expect(flow.state.name).toBe('worldmap');
+    expect(flow.state.name).toBe('home');
   });
   it('debug: forceComplete finishes a region from any state', () => {
     const { flow } = setup();
