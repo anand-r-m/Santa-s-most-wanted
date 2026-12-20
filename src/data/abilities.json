@@ -5,42 +5,35 @@
     "icon": "❄",
     "cooldown": 4,
     "count": 3,
-    "fanDeg": 22,
+    "fanDeg": 16,
     "speed": 14,
-    "range": 9,
-    "hitRadius": 0.35,
+    "range": 12,
+    "hitRadius": 0.3,
     "damage": 1,
-    "knockback": 2.5,
-    "slow": { "factor": 0.5, "seconds": 1.5 },
-    "lensSeconds": 10,
-    "phoneSeconds": 6,
-    "noiseRadius": 2.5
+    "knockback": 2,
+    "slow": { "factor": 0.6, "seconds": 1 }
   },
   "coal_bomb": {
     "slot": 2,
     "label": "Coal Bomb",
     "icon": "●",
     "cooldown": 8,
-    "lobDistance": 4,
     "flightSeconds": 0.6,
     "arcHeight": 2.2,
-    "radius": 2.2,
+    "radius": 2,
     "damage": 2,
-    "knockback": 4,
-    "slow": { "factor": 0.45, "seconds": 2.5 },
-    "cloud": { "radius": 2.4, "seconds": 4, "fadeSeconds": 0.8 },
-    "shake": 0.5,
-    "noiseRadius": 6
+    "knockback": 3,
+    "blindSeconds": 2,
+    "shake": 0.4
   },
   "ho_ho_ho": {
     "slot": 3,
     "label": "HO HO HO!",
     "icon": "🎅",
     "cooldown": 12,
-    "radius": 5,
+    "radius": 5.5,
     "stunSeconds": 2.5,
-    "shake": 0.9,
-    "noise": { "radius": 18, "awarenessBoost": 0.5 },
+    "shake": 0.7,
     "text": "HO HO HO!"
   },
   "ui": {
@@ -49,7 +42,6 @@
     "readyFlashSeconds": 0.6
   },
   "text": {
-    "mmph": "mmph!",
-    "noPhone": "📵"
+    "mmph": "mmph!"
   }
 }

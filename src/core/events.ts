@@ -1,7 +1,7 @@
 /** Typed event bus. Entities and systems talk through this, never by importing each other. */
 
 export type SceneId =
-  | 'title' | 'intro' | 'worldmap' | 'exterior' | 'interior' | 'boss' | 'summary' | 'ending' | 'gallery';
+  | 'title' | 'intro' | 'worldmap' | 'exterior' | 'interior' | 'duel' | 'boss' | 'summary' | 'ending' | 'gallery';
 
 export interface SettingsPatch {
   musicVolume?: number;
@@ -27,7 +27,7 @@ export interface GameEvents {
   /** Raise (or lower) the Wanted meter. Spottings, traps, failed riddles (M7), woken kids (M5)… */
   'wanted:add': { amount: number; source: string };
   'wanted:changed': { level: number; prev: number };
-  'noise:emitted': { x: number; z: number; radius: number; source: string; boost?: number };
+  'noise:emitted': { x: number; z: number; radius: number; source: string };
   'interact:prompt': { label: string; key: string } | null;
   /** Santa starts delivering to a house. The exterior's ChimneyTrip drops him into the interior; it emits delivery:complete when he is back out. */
   'delivery:start': { houseId: string };
@@ -47,8 +47,13 @@ export interface GameEvents {
   'player:health': { hp: number; max: number };
   /** Santa swung the candy cane (combo step 1..3). SFX hook. */
   'combat:swing': { combo: number };
-  /** Something got hit. `kind`: melee / snowball / coal / hohoho / lunge. SFX hook. */
+  /** Something got hit in a duel. `kind`: melee / snowball / coal / hohoho / swipe / charge / form / net. SFX hook. */
   'combat:hit': { x: number; z: number; kind: string; targetId: string };
+  /** A duel began / ended (outcome: win / lose / escape). SFX + music hooks. */
+  'duel:start': { enemyId: string; duelId: string };
+  'duel:end': { outcome: 'win' | 'lose' | 'escape'; enemyId: string };
+  /** An enemy wound up a named move (SFX hook; the name floats over its head). */
+  'duel:telegraph': { move: string };
   'combat:defeated': { x: number; z: number; enemyId: string };
   /** After the system accepted delivery:complete. */
   'delivery:done': { houseId: string; giftsLeft: number; total: number };

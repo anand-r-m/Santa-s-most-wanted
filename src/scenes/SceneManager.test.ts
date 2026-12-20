@@ -81,3 +81,24 @@ describe('SceneManager stack', () => {
     expect(log).toEqual(['exterior:update']);
   });
 });
+
+describe('duel on top of the exterior', () => {
+  it('the exterior (and so every other enemy) is frozen: only its background clock runs while the duel is on top', async () => {
+    const log: string[] = [];
+    const bus = new EventBus();
+    const ctx = { bus, pause: new Pause(), input: { releaseAll() {} }, post: { render() {} } } as unknown as GameContext;
+    const sm = new SceneManager(ctx);
+    sm.register('exterior', () => fake('exterior', log));
+    sm.register('duel', () => fake('duel', log));
+    await sm.go('exterior');
+    await sm.push('duel');
+    log.length = 0;
+    sm.frame(0.016, 0);
+    expect(log).toEqual(['exterior:bg', 'duel:update']);
+    bus.emit('scene:pop', { result: { outcome: 'win' } });
+    log.length = 0;
+    sm.frame(0.016, 0);
+    expect(log).toContain('exterior:update');
+    expect(sm.depth).toBe(1);
+  });
+});

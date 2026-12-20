@@ -14,6 +14,8 @@ export interface Snowball {
   vz: number;
   left: number;
   alive: boolean;
+  /** Whatever the caller wants back when it lands (damage, kind…). */
+  data?: unknown;
 }
 
 export interface SnowballEnd {
@@ -36,8 +38,8 @@ export function fanDirections(dx: number, dz: number, count: number, fanDeg: num
 export class Snowballs {
   readonly balls: Snowball[] = [];
 
-  spawn(x: number, z: number, dir: { x: number; z: number }, speed: number, range: number): Snowball {
-    const b = { x, z, vx: dir.x * speed, vz: dir.z * speed, left: range, alive: true };
+  spawn(x: number, z: number, dir: { x: number; z: number }, speed: number, range: number, data?: unknown): Snowball {
+    const b: Snowball = { x, z, vx: dir.x * speed, vz: dir.z * speed, left: range, alive: true, data };
     this.balls.push(b);
     return b;
   }

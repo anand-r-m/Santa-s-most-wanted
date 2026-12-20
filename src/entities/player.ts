@@ -22,6 +22,8 @@ export class Player {
   lift = 0;
   /** Visual-only pose override (chimney drop / climb). Motion and collision are untouched. */
   pose: { x: number; y: number; z: number; scale: number } | null = null;
+  /** Attack / ability presses become bus events only in duels (the exterior has no combat). */
+  combatEnabled = false;
   /** Max speed as a fraction of run speed while tiptoeing (hold C). 1 = no tiptoe. */
   tiptoeFraction = 1;
   private puffTimer = 0;
@@ -62,10 +64,12 @@ export class Player {
       dir.z *= this.tiptoeFraction;
     }
     if (controlled) {
-      if (input.pressed('attack')) this.bus.emit('input:attack', {});
-      if (input.pressed('ability1')) this.bus.emit('input:ability', { slot: 1 });
-      if (input.pressed('ability2')) this.bus.emit('input:ability', { slot: 2 });
-      if (input.pressed('ability3')) this.bus.emit('input:ability', { slot: 3 });
+      if (this.combatEnabled) {
+        if (input.pressed('attack')) this.bus.emit('input:attack', {});
+        if (input.pressed('ability1')) this.bus.emit('input:ability', { slot: 1 });
+        if (input.pressed('ability2')) this.bus.emit('input:ability', { slot: 2 });
+        if (input.pressed('ability3')) this.bus.emit('input:ability', { slot: 3 });
+      }
       if (input.pressed('interact')) this.bus.emit('input:interact', {});
     }
     const dashed = m.update(dt, dir.x, dir.z, controlled && input.pressed('dash'));

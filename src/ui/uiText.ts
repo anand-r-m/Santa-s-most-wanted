@@ -3,7 +3,7 @@ import { V, type Json } from '../data/validate';
 export interface UiText {
   rotate: { title: string; body: string };
   paused: { title: string; body: string; resume: string };
-  hints: { keys: string[]; label: string }[];
+  hints: { keys: string[]; label: string; duelOnly: boolean }[];
   touch: { attack: string; dash: string; interact: string; pause: string };
   fullscreen: { enter: string; exit: string; resumeTitle: string; resumeBody: string };
   iosTip: { text: string; dismiss: string };
@@ -32,6 +32,7 @@ export function parseUiText(raw: Json, file = 'ui.json'): UiText {
       return {
         keys: v.arr(ho.keys, `hints[${i}].keys`).map((k, j) => v.str(k, `hints[${i}].keys[${j}]`)),
         label: v.str(ho.label, `hints[${i}].label`),
+        duelOnly: v.optBool(ho.duelOnly, `hints[${i}].duelOnly`, false),
       };
     }),
     touch: {

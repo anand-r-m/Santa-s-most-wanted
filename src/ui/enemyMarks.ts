@@ -5,14 +5,12 @@
 import * as THREE from 'three';
 import { h, type UIRoot } from './root';
 
-export type MarkKind = 'none' | 'sus' | 'alert' | 'live' | 'nophone' | 'lens';
+export type MarkKind = 'none' | 'sus' | 'alert' | 'live';
 
 export interface MarkTexts {
   suspicious: string;
   alert: string;
   live: string;
-  noPhone: string;
-  lens: string;
 }
 
 const _v = new THREE.Vector3();
@@ -36,7 +34,7 @@ export class EnemyMarks {
     if (m.kind !== kind) {
       m.kind = kind;
       m.el.className = `enemy-mark ${kind === 'none' ? '' : `on ${kind}`}`;
-      m.el.textContent = kind === 'sus' ? this.text.suspicious : kind === 'alert' ? this.text.alert : kind === 'live' ? this.text.live : kind === 'nophone' ? this.text.noPhone : kind === 'lens' ? this.text.lens : '';
+      m.el.textContent = kind === 'sus' ? this.text.suspicious : kind === 'alert' ? this.text.alert : kind === 'live' ? this.text.live : '';
     }
     if (kind === 'none') return;
     _v.set(x, y, z).project(camera);

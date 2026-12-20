@@ -3,12 +3,12 @@ import type { GameContext } from '../Scene';
 import type { Level } from '../../world/levelLoader';
 import type { Player } from '../../entities/player';
 import { DetectionSystem } from '../../world/detection';
-import { CloudField } from '../../systems/combat/clouds';
 import { Enemy } from '../../entities/enemies/enemy';
 import { parseEnemies } from '../../entities/enemies/enemyConfig';
 import { StreamerBrain } from '../../entities/enemies/youtuberKid';
 import { enemyModels, enemyType, spawnLevelEnemies, type TrapLink } from '../../entities/enemies/spawn';
 import { pickSpawnPoint, rowsReached, WantedSystem } from '../../systems/wanted';
+import { catchAction } from '../../systems/duel/duelRules';
 import { Flashes } from '../../render/particles/flash';
 import { EnemyMarks, mountSpottedToast, showBusted, type MarkKind } from '../../ui/enemyMarks';
 import { showArrest } from '../../ui/arrest';
@@ -30,8 +30,6 @@ export function stealthModels(level: Level): string[] {
  */
 export class StealthLoop {
   readonly detection: DetectionSystem;
-  /** Coal dust: wraps the grid for detection + cones, so a cloud blocks sight. */
-  readonly clouds: CloudField;
   readonly wanted: WantedSystem;
   readonly enemies: Enemy[];
   private traps: TrapLink[];
@@ -61,10 +59,9 @@ export class StealthLoop {
     private rng: () => number = Math.random,
   ) {
     const cfg = ENEMIES;
-    this.clouds = new CloudField(level.grid);
-    this.detection = new DetectionSystem(this.clouds, cfg.detectionHz);
+    this.detection = new DetectionSystem(level.grid, cfg.detectionHz);
     this.wanted = new WantedSystem(ctx.bus, cfg.wanted);
-    const { enemies, traps } = spawnLevelEnemies(cfg, level, ctx.assets, rng, this.clouds);
+    const { enemies, traps } = spawnLevelEnemies(cfg, level, ctx.assets, rng);
     this.enemies = enemies;
     this.traps = traps;
     for (const e of enemies) this.addEnemy(e);
@@ -99,9 +96,19 @@ export class StealthLoop {
     this.marks.setHidden(on);
   }
 
-  /** Santa is frozen (busted beat / arrest screen). */
+  /** Santa is frozen (busted beat / arrest screen / the wipe into a duel). */
   get locked(): boolean {
-    return this.busted !== null;
+    return this.busted !== null || this.duelPending;
+  }
+
+  /** Called when a duelling enemy catches Santa. The owner starts the duel and later calls `endDuel()`. */
+  onCatch: ((e: Enemy) => void) | null = null;
+  private duelPending = false;
+  /** Seconds Santa is invisible and cannot be caught (after a duel). */
+  graceLeft = 0;
+
+  endDuel(): void {
+    this.duelPending = false;
   }
 
   /** `detectable` false while Santa is out of play (delivery hop, inside a house). */
@@ -110,17 +117,27 @@ export class StealthLoop {
     this.pz = player.z;
     this.clock += dt;
     this.flashes.update(dt);
-    this.clouds.update(dt);
+    this.graceLeft = Math.max(0, this.graceLeft - dt);
     if (this.busted) return this.updateBusted(dt, t, camera);
-    const visible = detectable && !this.undetectable;
+    const visible = detectable && !this.undetectable && this.graceLeft <= 0;
     this.detection.update(dt, { x: player.x, z: player.z, detectable: visible });
     let seen = false;
     for (const e of this.enemies) {
-      for (const ev of e.update(dt, t, visible ? player : undefined)) this.onEvent(e, ev);
+      for (const ev of e.update(dt, t)) this.onEvent(e, ev);
       const p = e.watcher.perception;
       if (e.active && p.sees && p.spotted) seen = true;
       if (e.brain instanceof StreamerBrain && e.brain.filming && visible) this.wanted.add(e.type.filmWantedPerSecond * dt);
-      if (visible && e.canCatch && !player.invulnerable && Math.hypot(e.x - player.x, e.z - player.z) <= ENEMIES.catchRadius) {
+      const act = e.active ? catchAction(
+        { arrests: e.type.arrests, duel: e.type.duel, state: e.state, stunned: e.stunLeft > 0, wrapped: !!e.wrapped },
+        { dist: Math.hypot(e.x - player.x, e.z - player.z), radius: ENEMIES.catchRadius, santaInvulnerable: player.invulnerable, santaHidden: !visible, duelRunning: this.duelPending },
+      ) : null;
+      // Tax / elite agents start a duel; parents and the camera dad still arrest on touch.
+      if (act === 'duel' && this.onCatch) {
+        this.duelPending = true;
+        this.onCatch(e);
+        break;
+      }
+      if (act) {
         this.arrest(e);
         break;
       }
@@ -137,7 +154,6 @@ export class StealthLoop {
       const a = e.watcher.perception.awareness;
       let kind: MarkKind = 'none';
       if (!e.active) kind = 'none';
-      else if (e.disabled) kind = e.disabled.kind === 'phone' ? 'nophone' : 'lens';
       else if (s === 'chase') kind = 'alert';
       else if (s === 'film') kind = 'live';
       else if (s === 'suspicious' || s === 'search') kind = 'sus';
@@ -189,7 +205,7 @@ export class StealthLoop {
   spawn(typeId: string, x: number, z: number, id?: string, waypoints: { x: number; z: number }[] = []): Enemy {
     const type = enemyType(ENEMIES, typeId, 'spawn');
     this.extras += id ? 0 : 1;
-    const e = new Enemy({ id: id ?? `${typeId}*${this.extras}`, type, x, z, facing: 0, waypoints, rng: this.rng }, this.level.grid, this.ctx.assets, ENEMIES, this.clouds);
+    const e = new Enemy({ id: id ?? `${typeId}*${this.extras}`, type, x, z, facing: 0, waypoints, rng: this.rng }, this.level.grid, this.ctx.assets, ENEMIES);
     this.enemies.push(e);
     this.addEnemy(e);
     return e;

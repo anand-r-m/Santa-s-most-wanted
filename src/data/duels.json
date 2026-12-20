@@ -1,0 +1,73 @@
+{
+  "timing": {
+    "wipeSeconds": 0.45,
+    "vsSeconds": 1.5,
+    "victorySeconds": 1.9,
+    "defeatSeconds": 1.2,
+    "escapeAfterSeconds": 8,
+    "escapeCost": 1,
+    "escapeGraceSeconds": 3,
+    "escapeStunSeconds": 4,
+    "winGraceSeconds": 4,
+    "winWanted": 1,
+    "netMashSeconds": 0.3
+  },
+  "arena": {
+    "radius": 6.5,
+    "gridSize": 18,
+    "santaStartDist": 3.2,
+    "enemyStartDist": 3.2,
+    "viewHeight": 12,
+    "viewHeightMobile": 11,
+    "hitShake": 0.18,
+    "bigHitShake": 0.3,
+    "damageNumberSeconds": 0.7
+  },
+  "arenas": {
+    "default": { "name": "Snowy Square", "ground": "#CFDDF2", "ring": "#8FA8D8", "lanterns": 8, "lanternColor": "#FFB547", "stringLights": true, "villagers": 8 },
+    "r1_village": { "name": "Village Square", "ground": "#D5E1F4", "ring": "#8FA8D8", "lanterns": 8, "lanternColor": "#FFB547", "stringLights": true, "villagers": 10 }
+  },
+  "text": {
+    "vs": "VS",
+    "santaName": "SANTA",
+    "santaTitle": "Delivery man. One night a year. No licence.",
+    "skip": "Tap to skip",
+    "victory": "VICTORY!",
+    "defeat": "BUSTED!",
+    "escape": "ESCAPE  (−1 🍪)",
+    "blind": "blind!",
+    "stunned": "STUNNED",
+    "netted": "NETTED! MASH!",
+    "miss": "miss!"
+  },
+  "enemies": {
+    "tax_agent": {
+      "name": "TAX AGENT",
+      "title": "Senior Auditor, 14 years without a smile",
+      "hp": 12,
+      "radius": 0.4,
+      "walkSpeed": 2.3,
+      "closeIn": 1.3,
+      "pauseSeconds": [0.5, 1.0],
+      "moves": [
+        { "id": "clipboard_swipe", "name": "Clipboard Swipe", "kind": "swipe", "weight": 3, "minDist": 0, "maxDist": 2.4, "windup": 0.35, "active": 0.15, "recover": 0.45, "damage": 1, "reach": 1.8, "arcDeg": 110, "knockback": 4 },
+        { "id": "audit_lunge", "name": "Audit Lunge", "kind": "charge", "weight": 2, "minDist": 2.4, "maxDist": 9, "windup": 0.85, "active": 0.4, "recover": 1.2, "damage": 2, "speed": 10, "hitRadius": 0.8, "knockback": 6 },
+        { "id": "paperwork_barrage", "name": "Paperwork Barrage", "kind": "volley", "weight": 2, "minDist": 2.5, "maxDist": 10, "windup": 0.6, "active": 0.1, "recover": 0.8, "damage": 1, "count": 3, "fanDeg": 18, "speed": 6.5, "projectileRadius": 0.3, "range": 13 }
+      ]
+    },
+    "elite_agent": {
+      "name": "ELITE AGENT",
+      "title": "Compliance Division. Has never lost an argument.",
+      "hp": 20,
+      "radius": 0.4,
+      "walkSpeed": 2.7,
+      "closeIn": 1.4,
+      "pauseSeconds": [0.4, 0.8],
+      "moves": [
+        { "id": "taser_jab", "name": "Taser Jab", "kind": "swipe", "weight": 3, "minDist": 0, "maxDist": 2.6, "windup": 0.28, "active": 0.15, "recover": 0.4, "damage": 1, "reach": 2, "arcDeg": 80, "knockback": 4 },
+        { "id": "compliance_charge", "name": "Compliance Charge", "kind": "charge", "weight": 2, "minDist": 2.6, "maxDist": 9, "windup": 0.7, "active": 0.4, "recover": 1, "damage": 2, "speed": 12, "hitRadius": 0.85, "knockback": 6 },
+        { "id": "net_launcher", "name": "Net Launcher", "kind": "net", "weight": 2, "minDist": 3, "maxDist": 11, "windup": 0.75, "active": 0.1, "recover": 1, "damage": 0, "speed": 4.2, "projectileRadius": 0.5, "range": 13, "netSeconds": 1.5 }
+      ]
+    }
+  }
+}

@@ -72,8 +72,8 @@ export class WorldPops {
     this.layer = ui.layer('world-tags pop-layer');
   }
 
-  show(text: string, x: number, y: number, z: number): void {
-    const el = h('div', { class: 'world-pop' }, h('span', {}, text));
+  show(text: string, x: number, y: number, z: number, cls = ''): void {
+    const el = h('div', { class: `world-pop ${cls}` }, h('span', {}, text));
     this.layer.append(el);
     this.items.push({ el, p: new THREE.Vector3(x, y, z), t: 0 });
   }

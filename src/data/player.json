@@ -27,7 +27,11 @@
     "hurtKnockback": 5.5,
     "hurtShake": 0.35,
     "melee": {
-      "damage": 1,
+      "damage": [
+        1,
+        1,
+        2
+      ],
       "range": 1.7,
       "arcDeg": 120,
       "seconds": 0.35,
@@ -38,18 +42,8 @@
         2.5,
         6
       ],
-      "hitStopMs": 50,
-      "noiseRadius": 4,
+      "hitStopMs": 60,
       "step": 3.5
-    },
-    "aim": {
-      "range": 7,
-      "coneDeg": 90,
-      "fallbackAhead": 4
-    },
-    "fight": {
-      "wantedAmount": 1,
-      "cooldownSeconds": 6
     }
   }
 }

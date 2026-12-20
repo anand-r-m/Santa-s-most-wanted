@@ -29,7 +29,8 @@
         "J",
         "Space"
       ],
-      "label": "Attack"
+      "label": "Attack",
+      "duelOnly": true
     },
     {
       "keys": [
@@ -37,7 +38,8 @@
         "2",
         "3"
       ],
-      "label": "Abilities"
+      "label": "Abilities",
+      "duelOnly": true
     },
     {
       "keys": [

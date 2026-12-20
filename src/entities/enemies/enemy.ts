@@ -4,11 +4,8 @@ import type { Grid } from '../../world/grid';
 import { NO_MODS, makeWatcher, type Watcher } from '../../world/detection';
 import { angleDiff, yawTo } from '../../world/sight';
 import { findPath } from '../../world/pathfinding';
-import { moveAndCollide } from '../../world/collision';
 import type { SightGrid } from '../../world/sight';
-import { HitFlash } from '../../render/hitFlash';
-import { EnemyCombat } from '../../systems/combat/enemyCombat';
-import { Lunge } from '../../systems/combat/lunge';
+import { WrapPresent } from '../../render/wrapPresent';
 import { VisionConeMesh } from '../../render/visionCone';
 import { animWeights } from '../playerMotion';
 import type { EnemiesConfig, EnemyType } from './enemyConfig';
@@ -53,17 +50,10 @@ export class Enemy {
   readonly mover: Mover;
   readonly root: THREE.Object3D;
   facing: number;
-  readonly combat: EnemyCombat;
-  /** Telegraphed attack (tax agents); null for enemies that arrest on touch or never fight. */
-  readonly lunge: Lunge | null;
-  /** Phone knocked away / lens covered: it cannot see for a while. */
-  disabled: { kind: 'phone' | 'lens'; left: number } | null = null;
-  /** The gift-wrapped present that replaces the model once defeated. */
-  wrapRoot: THREE.Object3D | null = null;
-  private wrapT = 0;
-  private mmphT = 0;
-  private mmph = false;
-  private flashFx: HitFlash;
+  /** Defeated in a duel: a gift-wrapped present stands here for the rest of the region. */
+  wrapped: WrapPresent | null = null;
+  /** Seconds left stunned (it stands still). Set after Santa escapes a duel. */
+  stunLeft = 0;
   private scanBase = 0;
   private wasScanning = false;
 
@@ -86,9 +76,6 @@ export class Enemy {
     if (t.modelScale !== 1) this.root.scale.multiplyScalar(t.modelScale);
     this.model.blend({ idle: 1 });
     this.cone = new VisionConeMesh(sight, cfg.cone);
-    this.combat = new EnemyCombat(t.hp, t.hurtFlashSeconds);
-    this.lunge = t.attack ? new Lunge(t.attack) : null;
-    this.flashFx = new HitFlash(this.root);
     this.syncActive();
     this.place();
   }
@@ -98,68 +85,19 @@ export class Enemy {
   get x(): number { return this.mover.x; }
   get z(): number { return this.mover.z; }
   get state(): EnemyBrain['state'] { return this.brain.state; }
-  get active(): boolean { return !this.combat.wrapped && this.brain.state !== 'inactive'; }
-  get wrapped(): boolean { return this.combat.wrapped; }
-  /** Santa's cane / snowballs can hurt it. */
-  get hittable(): boolean { return this.active && this.combat.hittable; }
-  /** True once after each "mmph!" of a wrapped enemy. */
-  takeMmph(): boolean {
-    const m = this.mmph;
-    this.mmph = false;
-    return m;
-  }
+  get active(): boolean { return !this.wrapped && this.brain.state !== 'inactive'; }
+  /** Touching Santa now starts a duel / arrests him (never while stunned or wrapped). */
+  get canCatch(): boolean { return (this.type.arrests || !!this.type.duel) && this.brain.state === 'chase' && this.stunLeft <= 0 && !this.wrapped; }
 
-  /** Hit it: damage + knockback (a direction and speed). Returns 'defeated' when it is gift-wrapped. */
-  hurt(damage: number, dirX: number, dirZ: number, knock: number) {
-    const r = this.combat.hit(damage, dirX * knock, dirZ * knock);
-    if (r === 'defeated') this.wrap();
-    else if (r === 'hurt') this.lunge?.interrupt();
-    return r;
-  }
-
-  /** Knock the phone away / cover the lens for `seconds`. */
-  disable(kind: 'phone' | 'lens', seconds: number): void {
-    this.disabled = { kind, left: seconds };
-    if (kind === 'phone') this.brain.standDown();
-    this.watcher.awareness.reset();
-    this.watcher.enabled = false;
-  }
-
-  /** Pop into a gift-wrapped present that stays for the rest of the region. */
-  private wrap(): void {
-    const w = this.cfg.wrap;
-    this.lunge?.interrupt();
+  /** Defeated in a duel: pop into a gift-wrapped present that stays for the rest of the region. */
+  wrap(): void {
+    if (this.wrapped) return;
     this.watcher.enabled = false;
     this.watcher.awareness.reset();
     this.root.visible = false;
     this.cone.visible = false;
-    this.disabled = null;
-    const g = this.assets.create(w.model).root;
-    g.position.set(this.mover.x, 0, this.mover.z);
-    g.scale.setScalar(0.001);
-    this.root.parent?.add(g);
-    this.wrapRoot = g;
-    this.wrapT = 0;
-    this.mmphT = 0.6;
+    this.wrapped = new WrapPresent(this.assets, this.cfg.wrap, this.root.parent ?? this.root, this.mover.x, this.mover.z);
   }
-
-  private updateWrap(dt: number): void {
-    const g = this.wrapRoot;
-    const w = this.cfg.wrap;
-    if (!g) return;
-    this.wrapT += dt;
-    const k = Math.min(1, this.wrapT / Math.max(0.01, w.popSeconds));
-    const pop = k < 1 ? 1 + 0.35 * Math.sin(k * Math.PI) : 1; // overshoot, settle
-    g.scale.setScalar(Math.max(0.001, w.scale * k * pop));
-    g.rotation.z = Math.sin(this.wrapT * w.wiggleHz * Math.PI * 2) * ((w.wiggleDeg * Math.PI) / 180) * k;
-    this.mmphT -= dt;
-    if (this.mmphT <= 0) {
-      this.mmphT = w.mmphEverySeconds;
-      this.mmph = true;
-    }
-  }
-  /** Touching Santa now arrests him. */
-  get canCatch(): boolean { return this.type.arrests && this.brain.state === 'chase'; }
 
   /** Move a hidden responder to its door, then send it to search around a point. */
   dispatchFrom(doorX: number, doorZ: number, x: number, z: number): void {
@@ -171,14 +109,13 @@ export class Enemy {
   }
 
   /** Brain + movement + facing. Call every frame; returns the brain's events. */
-  update(dt: number, t: number, foe?: Pt): BrainEvent[] {
-    const b = this.brain, ty = this.type, m = this.mover, c = this.combat;
-    c.update(dt);
-    this.flashFx.set(c.flash);
-    if (c.wrapped) {
-      this.updateWrap(dt);
+  update(dt: number, t: number): BrainEvent[] {
+    const b = this.brain, ty = this.type, m = this.mover;
+    if (this.wrapped) {
+      this.wrapped.update(dt);
       return [];
     }
+    this.stunLeft = Math.max(0, this.stunLeft - dt);
     b.update({ dt, arrived: m.arrived, p: this.watcher.perception });
     const events = b.drain();
     if (events.includes('despawn') || events.includes('dispatched')) this.syncActive();
@@ -187,18 +124,10 @@ export class Enemy {
       this.watcher.enabled = false;
     }
     if (events.includes('rearmed')) this.watcher.enabled = true;
-    if (this.disabled) {
-      this.disabled.left -= dt;
-      this.watcher.enabled = false;
-      if (this.disabled.left <= 0) {
-        this.disabled = null;
-        this.watcher.enabled = this.active && b.state !== 'cooldown';
-      }
-    }
     if (!this.active) return events;
 
     m.setGoal(b.goal);
-    this.fight(dt, foe);
+    m.update(dt, b.pace === 'stop' || this.stunLeft > 0 ? 0 : ty.speed[b.pace]);
     this.turn(dt, t, Math.hypot(m.vx, m.vz));
     const w = this.watcher;
     w.pose.x = m.x;
@@ -209,33 +138,6 @@ export class Enemy {
     this.model.blend(animWeights(Math.hypot(m.vx, m.vz), Math.max(0.1, ty.speed.patrol), Math.max(0.2, ty.speed.chase)));
     this.model.update(dt);
     return events;
-  }
-
-  /** Movement for this frame: walk (slowed / stunned), the lunge's windup + dash, and knockback. */
-  private fight(dt: number, foe?: Pt): void {
-    const b = this.brain, ty = this.type, m = this.mover, c = this.combat, lg = this.lunge;
-    let walk = b.pace === 'stop' ? 0 : ty.speed[b.pace] * c.speedMul;
-    if (lg) {
-      if (c.stunned) lg.interrupt();
-      const near = foe && ty.attack ? Math.hypot(foe.x - m.x, foe.z - m.z) <= ty.attack.triggerRange : false;
-      const want = !!foe && near && b.state === 'chase' && this.watcher.perception.sees && !c.stunned;
-      lg.update(dt, want, (foe?.x ?? 0) - m.x, (foe?.z ?? 0) - m.z);
-      if (lg.busy) walk = 0;
-    }
-    m.update(dt, walk);
-    if (lg && lg.phase === 'dash') {
-      const r = moveAndCollide(this.grid, m.x, m.z, lg.vx * dt, lg.vz * dt, ty.radius);
-      m.x = r.x;
-      m.z = r.z;
-      m.vx = lg.vx;
-      m.vz = lg.vz;
-    }
-    const k = c.takeKnock(dt);
-    if (k) {
-      const r = moveAndCollide(this.grid, m.x, m.z, k.dx, k.dz, ty.radius);
-      m.x = r.x;
-      m.z = r.z;
-    }
   }
 
   /** Cone drawing (every frame; cheap). `t` drives the pulse. */
@@ -255,8 +157,7 @@ export class Enemy {
     const ty = this.type, b = this.brain, tm = ty.timing;
     if (ty.turnRate <= 0) return;
     let target: number | null = null;
-    if (this.lunge?.phase === 'windup') target = Math.atan2(this.lunge.dx, this.lunge.dz);
-    else if (speed > 0.2) target = Math.atan2(this.mover.vx, this.mover.vz);
+    if (speed > 0.2) target = Math.atan2(this.mover.vx, this.mover.vz);
     else if (b.look) target = yawTo(this.x, this.z, b.look.x, b.look.z);
     else if (b.scan) {
       if (!this.wasScanning) this.scanBase = this.facing;
@@ -295,8 +196,7 @@ export class Enemy {
 
   dispose(): void {
     this.cone.dispose();
-    this.flashFx.dispose();
-    this.wrapRoot?.removeFromParent();
+    this.wrapped?.dispose();
     this.root.removeFromParent();
   }
 }

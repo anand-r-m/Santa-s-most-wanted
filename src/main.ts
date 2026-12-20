@@ -40,6 +40,7 @@ import { UIRoot } from './ui/root';
 import { SceneManager } from './scenes/SceneManager';
 import { ExteriorScene } from './scenes/ExteriorScene';
 import { InteriorScene } from './scenes/InteriorScene';
+import { DuelScene } from './scenes/DuelScene';
 import { GalleryScene } from './scenes/GalleryScene';
 import type { GameContext } from './scenes/Scene';
 import settingsJson from './data/settings.json';
@@ -102,6 +103,7 @@ async function boot(): Promise<void> {
   const scenes = new SceneManager(ctx);
   scenes.register('exterior', () => new ExteriorScene());
   scenes.register('interior', () => new InteriorScene());
+  scenes.register('duel', () => new DuelScene());
   scenes.register('gallery', () => new GalleryScene());
   await scenes.go(params.has('gallery') ? 'gallery' : 'exterior');
   loading.remove();

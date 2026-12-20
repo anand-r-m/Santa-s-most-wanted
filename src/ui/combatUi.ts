@@ -1,9 +1,8 @@
 /**
  * Combat DOM: the desktop ability bar (board 19 pin 7: keycaps J · Shift · 1 2 3, cooldown sweep + seconds), the same
- * sweep on the touch thumb-arc buttons, a "ready" flash, greyed-out state indoors, enemy HP pips and the big
- * "HO HO HO!" text. Pure DOM; the CombatLoop feeds it numbers every frame.
+ * sweep on the touch thumb-arc buttons, a "ready" flash, a greyed-out state and the big "HO HO HO!" text.
+ * Pure DOM; the DuelScene mounts it (combat exists only in duels) and feeds it numbers every frame.
  */
-import * as THREE from 'three';
 import type { InputMode } from '../core/input/mode';
 import type { AbilitiesConfig } from '../systems/combat/combatConfig';
 import { h, type UIRoot } from './root';
@@ -38,6 +37,12 @@ class Badge {
     host.append(this.sweep, this.num);
   }
 
+  dispose(): void {
+    this.sweep.remove();
+    this.num.remove();
+    this.host.classList.remove('cd-active', 'cd-off', 'cd-ready');
+  }
+
   set(s: SlotState, dt: number, off: boolean): void {
     const cooling = s.remaining > 0;
     this.host.classList.toggle('cd-active', cooling);
@@ -57,15 +62,11 @@ export class CombatUi {
   private badges = new Map<SlotId, Badge>();
   private touchBadges = new Map<SlotId, Badge>();
   private offMode: () => void;
-  private pipLayer: HTMLDivElement;
-  private pips = new Map<string, HTMLDivElement>();
   private bigLayer: HTMLDivElement;
   private bigEl: HTMLDivElement;
   private bigTimer = 0;
-  private v = new THREE.Vector3();
 
   constructor(private ui: UIRoot, private mode: InputMode, private cfg: AbilitiesConfig) {
-    this.pipLayer = ui.layer('enemy-pips');
     this.bigLayer = ui.layer('combat-big');
     this.bigEl = h('div', { class: 'combat-big-text' });
     this.bigLayer.append(this.bigEl);
@@ -98,6 +99,7 @@ export class CombatUi {
   /** Touch buttons are (re)mounted by the scene; find them by data-action and decorate them once. */
   private syncTouch(): void {
     if (this.mode.kind !== 'touch') {
+      for (const b of this.touchBadges.values()) b.dispose();
       this.touchBadges.clear();
       return;
     }
@@ -131,35 +133,10 @@ export class CombatUi {
     this.bigTimer = seconds;
   }
 
-  /** HP pips over an enemy's head: only for enemies that have been hit. */
-  setPips(id: string, hp: number, max: number, show: boolean, x: number, y: number, z: number, camera: THREE.Camera): void {
-    let el = this.pips.get(id);
-    if (!show) {
-      if (el) el.style.display = 'none';
-      return;
-    }
-    if (!el) {
-      el = h('div', { class: 'enemy-pips' });
-      for (let i = 0; i < max; i++) el.append(h('span', { class: 'pip' }));
-      this.pipLayer.append(el);
-      this.pips.set(id, el);
-    }
-    el.style.display = '';
-    el.childNodes.forEach((n, i) => (n as HTMLElement).classList.toggle('lost', i >= hp));
-    this.v.set(x, y, z).project(camera);
-    const off = this.v.z > 1 || Math.abs(this.v.x) > 1.2 || Math.abs(this.v.y) > 1.2;
-    el.style.visibility = off ? 'hidden' : 'visible';
-    el.style.transform = `translate(${((this.v.x + 1) / 2) * this.pipLayer.clientWidth}px, ${((1 - this.v.y) / 2) * this.pipLayer.clientHeight}px) translate(-50%, -100%)`;
-  }
-
-  setHidden(on: boolean): void {
-    this.pipLayer.style.display = on ? 'none' : '';
-  }
-
   dispose(): void {
     this.offMode();
+    for (const b of this.touchBadges.values()) b.dispose();
     this.barLayer?.remove();
-    this.pipLayer.remove();
     this.bigLayer.remove();
   }
 }

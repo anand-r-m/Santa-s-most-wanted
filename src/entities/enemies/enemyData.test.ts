@@ -39,7 +39,7 @@ describe('enemies.json', () => {
 
 describe('arrestCharges.json', () => {
   it('has 5 charges for every type that can appear on the report', () => {
-    for (const id of ['tax_agent', 'youtuber_kid', 'camera_dad']) expect(arrest.types[id]?.charges).toHaveLength(5);
+    for (const id of ['tax_agent', 'youtuber_kid', 'camera_dad', 'resisting']) expect(arrest.types[id]?.charges).toHaveLength(5);
     for (const t of Object.values(enemies.types).filter((x) => x.arrests)) expect(arrest.types[t.id], t.id).toBeDefined();
   });
 

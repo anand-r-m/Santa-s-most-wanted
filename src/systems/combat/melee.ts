@@ -66,7 +66,7 @@ export class MeleeCombo {
       this.t += dt;
       if (!this.landed && this.t >= c.seconds * c.hitAt) {
         this.landed = true;
-        hit = { combo: this.combo, knockback: c.knockback[this.combo - 1]!, damage: c.damage };
+        hit = { combo: this.combo, knockback: c.knockback[this.combo - 1]!, damage: c.damage[this.combo - 1]! };
       }
       if (this.t >= c.seconds) {
         this.swinging = false;

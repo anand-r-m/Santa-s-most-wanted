@@ -22,23 +22,6 @@ export interface BrainTiming {
   scanHz: number;
 }
 
-/** Telegraphed lunge (handcuff grab) of a chaser that fights instead of arresting on touch. */
-export interface AttackConfig {
-  /** Starts the windup when Santa is this close (and visible) while chasing. */
-  triggerRange: number;
-  windupSeconds: number;
-  dashSpeed: number;
-  dashSeconds: number;
-  /** Standing still after the dash (the punish window). */
-  recoverSeconds: number;
-  cooldownSeconds: number;
-  hitRadius: number;
-  damage: number;
-  knockback: number;
-  /** Ground marker width (m). */
-  markerWidth: number;
-}
-
 export interface WrapConfig { model: string; scale: number; wiggleHz: number; wiggleDeg: number; mmphEverySeconds: number; popSeconds: number }
 
 export interface EnemyType {
@@ -59,12 +42,10 @@ export interface EnemyType {
   timing: BrainTiming;
   repathSeconds: number;
   wantedOnSpot: number;
-  /** Touching Santa while chasing arrests him (parents, camera dad). Tax agents attack with `attack` instead. */
+  /** Touching Santa while chasing arrests him (parents, camera dad). */
   arrests: boolean;
-  /** Hit points. 0 = Santa never hurts it (kids, parents, camera traps). */
-  hp: number;
-  attack: AttackConfig | null;
-  hurtFlashSeconds: number;
+  /** Touching Santa while chasing starts this duel (an id in data/duels.json) instead of an arrest. */
+  duel?: string;
   wanderRadius: number;
   filmWantedPerSecond: number;
   rearmSeconds: number;
@@ -82,7 +63,7 @@ export interface EnemiesConfig {
     idleColor: string; buildColor: string; spottedColor: string; pulseHz: number;
   };
   flash: { seconds: number; size: number; color: string };
-  text: { suspicious: string; alert: string; live: string; spotted: string; busted: string; noPhone: string; lens: string };
+  text: { suspicious: string; alert: string; live: string; spotted: string; busted: string };
   wrap: WrapConfig;
   types: Record<string, EnemyType>;
 }
@@ -133,9 +114,7 @@ export function parseEnemies(raw: Json, file = 'enemies.json'): EnemiesConfig {
       repathSeconds: v.num(t.repathSeconds, `${p}.repathSeconds`, 0.05),
       wantedOnSpot: v.num(t.wantedOnSpot, `${p}.wantedOnSpot`, 0, 5),
       arrests: v.bool(t.arrests, `${p}.arrests`),
-      hp: v.optNum(t.hp, `${p}.hp`, 0, 0),
-      attack: t.attack === undefined ? null : parseAttack(v, t.attack, `${p}.attack`),
-      hurtFlashSeconds: v.optNum(t.hurtFlashSeconds, `${p}.hurtFlashSeconds`, 0.15, 0),
+      duel: v.optStr(t.duel, `${p}.duel`),
       wanderRadius: v.optNum(t.wanderRadius, `${p}.wanderRadius`, 3, 0),
       filmWantedPerSecond: v.optNum(t.filmWantedPerSecond, `${p}.filmWantedPerSecond`, 0, 0),
       rearmSeconds: v.optNum(t.rearmSeconds, `${p}.rearmSeconds`, 10, 0),
@@ -161,18 +140,8 @@ export function parseEnemies(raw: Json, file = 'enemies.json'): EnemiesConfig {
       spottedColor: v.color(c.spottedColor, 'cone.spottedColor'),
     },
     flash: { seconds: v.num(f.seconds, 'flash.seconds', 0.01), size: v.num(f.size, 'flash.size', 0), color: v.color(f.color, 'flash.color') },
-    text: strs(o.text, 'text', ['suspicious', 'alert', 'live', 'spotted', 'busted', 'noPhone', 'lens'] as const),
+    text: strs(o.text, 'text', ['suspicious', 'alert', 'live', 'spotted', 'busted'] as const),
     wrap: { model: v.str(w.model, 'wrap.model'), ...nums(w, 'wrap', ['scale', 'wiggleHz', 'wiggleDeg', 'mmphEverySeconds', 'popSeconds'] as const, 0) },
     types,
-  };
-}
-
-function parseAttack(v: V, raw: Json, p: string): AttackConfig {
-  const a = v.obj(raw, p);
-  const n = (k: keyof AttackConfig, min = 0) => v.num(a[k], `${p}.${k}`, min);
-  return {
-    triggerRange: n('triggerRange', 0.1), windupSeconds: n('windupSeconds', 0.05), dashSpeed: n('dashSpeed', 0.1),
-    dashSeconds: n('dashSeconds', 0.05), recoverSeconds: n('recoverSeconds'), cooldownSeconds: n('cooldownSeconds'),
-    hitRadius: n('hitRadius', 0.1), damage: n('damage'), knockback: n('knockback'), markerWidth: n('markerWidth', 0.1),
   };
 }

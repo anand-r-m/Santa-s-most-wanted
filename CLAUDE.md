@@ -46,7 +46,7 @@ src/
   world/             grid, levelLoader, levelBuilder, collision, pathfinding, detection
   entities/          player, enemies (one file per type), npcs, pickups
   systems/           combat, abilities, wanted, delivery, noise, dawn timer, interior stealth
-  scenes/            Title, Intro, WorldMap, Exterior, Interior, Boss, Summary, Ending, Gallery
+  scenes/            Title, Intro, WorldMap, Exterior, Interior, Duel (also the Krampus boss), Summary, Ending, Gallery
   ui/                DOM components: hud, joystick, dialogue, riddle, letter/gift picker, upgrade cards, arrest, menus
   data/              JSON (assets, lighting, settings, regions/, enemies, abilities, upgrades, riddles, dialogues,
                      letters, arrestCharges, rooms/) + validate.ts + types.ts

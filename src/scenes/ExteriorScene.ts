@@ -14,7 +14,7 @@ import { mountKeyHints } from '../ui/keyHints';
 import { gridOverlay } from '../debug/gridOverlay';
 import { RegionLoop } from './exterior/regionLoop';
 import { StealthLoop, stealthModels } from './exterior/stealthLoop';
-import { CombatLoop } from './exterior/combatLoop';
+import { DuelLink } from './exterior/duelLink';
 import { setFade } from '../ui/fade';
 import type { InteriorParams } from './InteriorScene';
 import lightingJson from '../data/lighting.json';
@@ -46,7 +46,7 @@ export class ExteriorScene implements Scene {
   private puffs!: Puffs;
   private region!: RegionLoop;
   private stealth!: StealthLoop;
-  private combat!: CombatLoop;
+  private duels!: DuelLink;
   private hints: ReturnType<typeof mountKeyHints> | null = null;
   private controlsOff: (() => void) | null = null;
   private lookX = 0;
@@ -98,7 +98,9 @@ export class ExteriorScene implements Scene {
     this.region = new RegionLoop(ctx, this.three, this.level, this.built, this.player, this.lights);
     const dawn = this.region.system.dawn;
     this.stealth = new StealthLoop(ctx, this.three, this.level, () => 1 - dawn.secondsLeft / dawn.total);
-    this.combat = new CombatLoop(ctx, this.three, this.level, this.player, this.stealth, this.rig, this.puffs, () => !this.region.locked && !this.stealth.locked);
+    this.duels = new DuelLink(ctx, this.level, this.player, this.stealth, ctx.config.player.combat.hp, ctx.config.player.combat.invulnSeconds);
+    const debugDuel = ctx.params.get('duel');
+    if (debugDuel) queueMicrotask(() => this.duels.start(this.stealth.spawn(debugDuel, this.player.x + 2, this.player.z)));
     this.mountControls();
     setFade(ctx.ui, 0);
     this.cleanups.push(
@@ -157,13 +159,12 @@ export class ExteriorScene implements Scene {
   }
 
   suspend(): void {
-    this.combat.setSuspended(true);
     this.region.setSuspended(true);
     this.stealth.setSuspended(true);
   }
 
-  resume(): void {
-    this.combat.setSuspended(false);
+  resume(result?: Record<string, unknown>): void {
+    if (result && 'outcome' in result) this.duels.onResult(result);
     this.region.setSuspended(false);
     this.stealth.setSuspended(false);
   }
@@ -171,7 +172,6 @@ export class ExteriorScene implements Scene {
   /** Inside a house: only the dawn clock runs (enemies, camera and Santa are frozen). */
   background(dt: number): void {
     this.region.background(dt, this.player);
-    this.combat.background(dt);
   }
 
   update(dt: number, t: number): void {
@@ -179,9 +179,7 @@ export class ExteriorScene implements Scene {
     const pc = config.player;
     if (input.pressed('debugGrid') && this.ctx.debug) this.toggleGrid();
     const g = this.level.grid;
-    // Melee hit-stop: Santa and the enemies freeze for ~50 ms (the camera, UI and clocks keep going).
-    const gdt = this.combat.frozen ? 0 : dt;
-    this.player.update(gdt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked);
+    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked);
     this.hints?.update(dt);
     this.puffs.update(dt);
     if (this.freeCam) {
@@ -206,8 +204,8 @@ export class ExteriorScene implements Scene {
     }
     this.rig.update(dt);
     this.region.update(this.stealth.locked ? 0 : dt, t, this.player, this.rig.camera);
-    this.stealth.update(gdt, t, this.player, this.rig.camera, !this.region.locked);
-    this.combat.update(dt, t, this.rig.camera);
+    this.stealth.update(dt, t, this.player, this.rig.camera, !this.region.locked);
+    this.duels.update(dt, t, this.rig.camera);
     this.lights.follow(this.rig.focus);
     this.snow?.update(dt, t, this.rig.focus);
     for (const m of this.built.animated) m.update(dt);
@@ -218,7 +216,7 @@ export class ExteriorScene implements Scene {
     for (const c of this.cleanups) c();
     this.cleanups = [];
     this.region.dispose();
-    this.combat.dispose();
+    this.duels.dispose();
     this.stealth.dispose();
     this.snow?.dispose();
     this.controlsOff?.();

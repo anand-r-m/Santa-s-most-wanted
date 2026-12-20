@@ -6,7 +6,7 @@ export function mountKeyHints(ui: UIRoot, text: UiText, seconds: number): { upda
   const layer = ui.layer('key-hints');
   const bar = h('div', { class: 'hint-bar' });
   for (const hint of text.hints) {
-    const item = h('div', { class: 'hint-item' });
+    const item = h('div', { class: hint.duelOnly ? 'hint-item duel-only' : 'hint-item' });
     for (const k of hint.keys) item.append(h('span', { class: 'key' }, k));
     item.append(h('span', { class: 'hint-label' }, hint.label));
     bar.append(item);

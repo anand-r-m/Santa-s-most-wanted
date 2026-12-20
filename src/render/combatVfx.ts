@@ -1,18 +1,15 @@
 import * as THREE from 'three';
 import type { Bomb, Snowball } from '../systems/combat/projectiles';
 import { bombPose } from '../systems/combat/projectiles';
-import type { Cloud } from '../systems/combat/clouds';
 import { Puffs } from './particles/puffs';
 import { Sparkles } from './particles/sparkles';
 
 const SNOW_Y = 0.9;
-const CLOUD_BLOBS = 7;
 
 interface Ring { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; t: number; max: number; radius: number }
 
 /**
- * All combat effects that are not tied to one enemy: snowballs with a trail and splat, the lobbed coal bomb, the
- * black dust cloud, shockwave rings, the candy-cane swing arc and the gift-wrap ribbon burst. Particle counts are
+ * All combat effects that are not tied to one enemy: snowballs with a trail and splat, the lobbed coal bomb, shockwave rings, the candy-cane swing arc and the gift-wrap ribbon burst. Particle counts are
  * small (mobile): trail/splat share one 40-puff pool, coal puffs another, ribbons three 20-piece sparkle pools.
  */
 export class CombatVfx {
@@ -25,9 +22,6 @@ export class CombatVfx {
   private balls: THREE.Mesh[] = [];
   private bombMesh: THREE.Mesh;
   private bombMeshes: THREE.Mesh[] = [];
-  private blobGeo = new THREE.IcosahedronGeometry(1, 1);
-  private blobMat = new THREE.MeshBasicMaterial({ color: 0x15151b, transparent: true, opacity: 0.88, depthWrite: false });
-  private cloudGroups = new Map<Cloud, THREE.Group>();
   private rings: Ring[] = [];
   private ringGeo = new THREE.RingGeometry(0.9, 1, 40).rotateX(-Math.PI / 2);
   private arc: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; geo: THREE.BufferGeometry; t: number } | null = null;
@@ -126,39 +120,10 @@ export class CombatVfx {
     a.mesh.visible = true;
   }
 
-  private syncClouds(clouds: readonly Cloud[], t: number, fade: number): void {
-    for (const [c, g] of this.cloudGroups) {
-      if (!clouds.includes(c)) {
-        g.removeFromParent();
-        this.cloudGroups.delete(c);
-      }
-    }
-    for (const c of clouds) {
-      let g = this.cloudGroups.get(c);
-      if (!g) {
-        g = new THREE.Group();
-        for (let i = 0; i < CLOUD_BLOBS; i++) g.add(new THREE.Mesh(this.blobGeo, this.blobMat));
-        g.position.set(c.x, 0, c.z);
-        this.root.add(g);
-        this.cloudGroups.set(c, g);
-      }
-      const k = fade > 0 ? Math.min(1, c.left / fade) : 1;
-      const grow = Math.min(1, (c.total - c.left) / 0.3);
-      g.children.forEach((m, i) => {
-        const a = (i / CLOUD_BLOBS) * Math.PI * 2 + i * 0.7;
-        const d = i === 0 ? 0 : c.radius * (0.35 + 0.4 * ((i * 37) % 10) / 10) * grow;
-        const s = c.radius * (0.42 + 0.1 * Math.sin(t * 1.6 + i)) * grow * (0.4 + 0.6 * k);
-        m.position.set(Math.cos(a) * d, 0.55 + 0.15 * Math.sin(t * 1.3 + i * 2), Math.sin(a) * d);
-        m.scale.setScalar(Math.max(0.01, s));
-      });
-    }
-  }
-
-  update(dt: number, t: number, clouds: readonly Cloud[], cloudFade: number): void {
+  update(dt: number): void {
     this.snowPuffs.update(dt);
     this.coalPuffs.update(dt);
     for (const r of this.ribbons) r.update(dt);
-    this.syncClouds(clouds, t, cloudFade);
     for (const r of this.rings) {
       if (r.t >= r.max) {
         r.mesh.visible = false;
@@ -185,8 +150,6 @@ export class CombatVfx {
     this.ballMat.dispose();
     this.bombMesh.geometry.dispose();
     (this.bombMesh.material as THREE.Material).dispose();
-    this.blobGeo.dispose();
-    this.blobMat.dispose();
     this.ringGeo.dispose();
     for (const r of this.rings) r.mat.dispose();
     if (this.arc) {

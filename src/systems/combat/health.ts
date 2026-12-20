@@ -28,6 +28,11 @@ export class PlayerHealth {
     return true;
   }
 
+  /** A cost Santa pays on purpose (duel escape): ignores i-frames, never goes below 1 cookie. */
+  pay(amount: number): void {
+    this.hp = Math.max(1, this.hp - amount);
+  }
+
   /** Returns the amount actually healed (0 when full). */
   heal(amount: number): number {
     const before = this.hp;
