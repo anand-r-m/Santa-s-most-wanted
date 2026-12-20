@@ -8,7 +8,7 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 
 ## SETUP
 - [x] **S1 Docs**: CLAUDE.md, GDD.md, TASKS.md, design/INDEX.md, design/STYLE.md. Done when: all five exist and STYLE.md holds palette, fonts, lighting, UI and cast notes.
-- [ ] **M0 Scaffold**: Vite/TS/Three, folders, ESLint, Vitest, scripts, deploy workflow, debug overlay shell. Done when: a blank scene is live on GitHub Pages.
+- [x] **M0 Scaffold**: Vite/TS/Three, folders, ESLint, Vitest, scripts, deploy workflow, debug overlay shell. Done when: a blank scene is live on GitHub Pages.
 - [ ] **A1 Assets**: downloads, optimization, assets.json, CREDITS.md, ASSETS_TODO.md, procedural props, characters, gallery. Done when: `?gallery=1` shows everything live.
 
 ## DAY 1 — playable core
@@ -38,4 +38,5 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - Validation: hand-written type guards, no schema library (no new deps).
 
 ## Session log
+- 2026-12-20: M0 scaffold: Vite/TS/Three, typed bus, input, save/settings, asset registry with fallbacks, debug overlay, Pages workflow.
 - 2026-12-20: S1 docs written; STYLE.md extracted from A1–A4.

@@ -1,0 +1,90 @@
+import '@fontsource/lilita-one/400.css';
+import '@fontsource/nunito/700.css';
+import '@fontsource/nunito/800.css';
+import '@fontsource/nunito/900.css';
+import '@fontsource/special-elite/400.css';
+import '@fontsource/courier-prime/400.css';
+import '@fontsource/courier-prime/700.css';
+import '@fontsource/gochi-hand/400.css';
+import './ui/styles/tokens.css';
+import './ui/styles/base.css';
+
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { EventBus } from './core/events';
+import { Input, attachKeyboard } from './core/input/input';
+import { Loop } from './core/loop';
+import { applySettingsPatch, isMobile, parseSettings } from './core/settings';
+import { loadSave, writeSave } from './core/save';
+import { parseAssets } from './core/assets/parse';
+import { AssetRegistry } from './core/assets/registry';
+import { AudioManager } from './core/audio';
+import { View } from './render/renderer';
+import { Post } from './render/post';
+import { FACTORIES } from './render/procedural';
+import { DebugOverlay } from './debug/overlay';
+import { UIRoot } from './ui/root';
+import { SceneManager } from './scenes/SceneManager';
+import { ExteriorScene } from './scenes/ExteriorScene';
+import type { GameContext } from './scenes/Scene';
+import settingsJson from './data/settings.json';
+import assetsJson from './data/assets.json';
+
+const BASE = import.meta.env.BASE_URL; // "/Santa-s-most-wanted/"
+
+async function boot(): Promise<void> {
+  const params = new URLSearchParams(location.search);
+  const config = parseSettings(settingsJson);
+  const assetsData = parseAssets(assetsJson);
+  const save = loadSave(config.defaults);
+  let settings = save.settings;
+
+  const bus = new EventBus();
+  const input = new Input();
+  attachKeyboard(input);
+  const view = new View(document.getElementById('game')!, config.render);
+  const post = new Post(view);
+  const ui = new UIRoot(document.getElementById('ui')!);
+  const debug = params.has('debug') ? new DebugOverlay(document.body) : null;
+  const loader = new GLTFLoader();
+  const assets = new AssetRegistry(assetsData, FACTORIES, (url) => loader.loadAsync(url), `${BASE}assets/`);
+  const audio = new AudioManager(assetsData.audio, `${BASE}assets/`, bus);
+  audio.applySettings(settings);
+
+  const ctx: GameContext = {
+    bus, input, view, post, config, save, ui, debug, assets, audio, params,
+    mobile: isMobile(),
+    settings: () => settings,
+  };
+
+  // Settings changes are persisted and broadcast by the bus itself.
+  bus.on('settings:changed', (patch) => {
+    settings = applySettingsPatch(settings, patch);
+    save.settings = settings;
+    writeSave(save);
+    audio.applySettings(settings);
+    post.setPixelFilter(settings.pixelFilter);
+  });
+  post.setPixelFilter(settings.pixelFilter);
+
+  await assets.preload();
+  if (debug) for (const w of assets.warnings) console.warn(w);
+
+  const scenes = new SceneManager(ctx);
+  scenes.register('exterior', () => new ExteriorScene());
+  await scenes.go('exterior');
+
+  const loop = new Loop((dt, elapsed) => {
+    scenes.frame(dt, elapsed);
+    debug?.frame(dt);
+    input.endFrame();
+  });
+  loop.start();
+}
+
+boot().catch((e: unknown) => {
+  console.error(e);
+  const el = document.createElement('div');
+  el.className = 'fatal';
+  el.textContent = `Santa tripped on the chimney.\n\n${e instanceof Error ? e.message : String(e)}`;
+  document.body.appendChild(el);
+});

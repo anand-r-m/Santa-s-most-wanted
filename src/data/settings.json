@@ -1,0 +1,28 @@
+{
+  "defaults": {
+    "musicVolume": 0.6,
+    "sfxVolume": 0.8,
+    "pixelFilter": false,
+    "outline": true
+  },
+  "camera": {
+    "pitchDeg": 35,
+    "yawDeg": 45,
+    "viewHeight": 16,
+    "viewHeightMobile": 12,
+    "distance": 60,
+    "followLerp": 6
+  },
+  "render": {
+    "maxDpr": 2,
+    "pixelScaleDesktop": 3,
+    "pixelScaleMobile": 2.5,
+    "shadowMapSize": 2048,
+    "bloom": { "strength": 0.9, "radius": 0.5, "threshold": 0.82 },
+    "snowCount": 400,
+    "snowCountMobile": 150
+  },
+  "debug": {
+    "flySpeed": 10
+  }
+}

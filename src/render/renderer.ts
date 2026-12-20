@@ -1,0 +1,57 @@
+import * as THREE from 'three';
+import type { RenderConfig } from '../core/settings';
+
+export type ResizeFn = (w: number, h: number) => void;
+
+/** Owns the WebGLRenderer + canvas sizing. Post-processing is layered on top by render/post.ts. */
+export class View {
+  readonly renderer: THREE.WebGLRenderer;
+  readonly canvas: HTMLCanvasElement;
+  width = 1;
+  height = 1;
+  private listeners = new Set<ResizeFn>();
+
+  constructor(container: HTMLElement, readonly cfg: RenderConfig) {
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.NoToneMapping;
+    this.canvas = this.renderer.domElement;
+    this.canvas.id = 'game-canvas';
+    container.appendChild(this.canvas);
+    window.addEventListener('resize', () => this.resize());
+    window.visualViewport?.addEventListener('resize', () => this.resize());
+    this.resize();
+  }
+
+  get dpr(): number {
+    return Math.min(window.devicePixelRatio || 1, this.cfg.maxDpr);
+  }
+
+  onResize(fn: ResizeFn): () => void {
+    this.listeners.add(fn);
+    fn(this.width, this.height);
+    return () => this.listeners.delete(fn);
+  }
+
+  resize(): void {
+    this.width = Math.max(1, window.innerWidth);
+    this.height = Math.max(1, window.innerHeight);
+    this.renderer.setPixelRatio(this.dpr);
+    this.renderer.setSize(this.width, this.height, false);
+    for (const fn of this.listeners) fn(this.width, this.height);
+  }
+}
+
+/** Dispose every geometry/material/texture under an object. Call on scene exit. */
+export function disposeObject(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.geometry) m.geometry.dispose();
+    const mat = m.material as THREE.Material | THREE.Material[] | undefined;
+    if (!mat) return;
+    for (const mm of Array.isArray(mat) ? mat : [mat]) {
+      for (const v of Object.values(mm)) if (v instanceof THREE.Texture) v.dispose();
+      mm.dispose();
+    }
+  });
+}

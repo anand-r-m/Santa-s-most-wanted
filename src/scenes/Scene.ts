@@ -1,0 +1,39 @@
+import type * as THREE from 'three';
+import type { EventBus, SceneId } from '../core/events';
+import type { Input } from '../core/input/input';
+import type { GameConfig, Settings } from '../core/settings';
+import type { SaveData } from '../core/save';
+import type { View } from '../render/renderer';
+import type { DebugOverlay } from '../debug/overlay';
+import type { UIRoot } from '../ui/root';
+import type { AssetRegistry } from '../core/assets/registry';
+import type { Post } from '../render/post';
+import type { AudioManager } from '../core/audio';
+
+/** Everything a scene may use. Passed in on enter. */
+export interface GameContext {
+  bus: EventBus;
+  input: Input;
+  view: View;
+  post: Post;
+  config: GameConfig;
+  save: SaveData;
+  settings(): Settings;
+  ui: UIRoot;
+  debug: DebugOverlay | null;
+  assets: AssetRegistry;
+  audio: AudioManager;
+  params: URLSearchParams;
+  mobile: boolean;
+}
+
+export interface Scene {
+  readonly id: SceneId;
+  /** The Three.js scene + camera to draw. Null for pure-DOM screens. */
+  readonly three: THREE.Scene | null;
+  readonly camera: THREE.Camera | null;
+  enter(ctx: GameContext, params?: Record<string, unknown>): Promise<void> | void;
+  update(dt: number, elapsed: number): void;
+  /** Must dispose GPU resources, DOM nodes and bus listeners it created. */
+  exit(): void;
+}

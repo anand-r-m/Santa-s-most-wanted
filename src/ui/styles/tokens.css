@@ -1,0 +1,64 @@
+/* Design tokens from docs/design/STYLE.md. Use these vars; never hard-code new colours. */
+:root {
+  /* Night */
+  --night-navy: #0F1630;
+  --deep-blue: #1E2A55;
+  --dusk-blue: #2E3F78;
+  --moon-blue: #8FA8D8;
+  --snow-shadow: #B9C8E8;
+  --snow: #E8F0FF;
+  /* Warmth */
+  --window-amber: #FFB547;
+  --fire-orange: #FF7A2F;
+  --gold: #F2C94C;
+  --gold-shade: #CFA632;
+  --kraft: #C9A06A;
+  --kraft-shade: #8A6A3E;
+  --kraft-light: #E2C190;
+  --wood: #7A4A2C;
+  --cocoa-ink: #3A2A1A;
+  /* Festive & cast */
+  --santa-red: #D6342E;
+  --santa-red-lit: #E8574F;
+  --santa-red-shade: #A8282A;
+  --deep-red: #8E1F23;
+  --pine-green: #1F5E43;
+  --holly-green: #3F9C5A;
+  --beard-white: #F7F3EA;
+  --skin: #F2B48C;
+  /* Danger & G.A.S.T. */
+  --danger-cyan: #9FF3FF;
+  --gast-grey: #5B6272;
+  --gast-dark: #343946;
+  --gast-yellow: #F5D90A;
+  --gast-yellow-shade: #A89400;
+  --ink-black: #23202B;
+  --paper: #F3F0E6;
+  --paper-shade: #B9B4A4;
+  --outline: #0A0E20;
+  /* Regions */
+  --lantern-cyan: #3FD0D4;
+  --magenta: #E0468C;
+  --teal-night: #10302F;
+  --neon-violet: #8A5CFF;
+  --neon-pink: #FF4FA3;
+  /* Rarity */
+  --rarity-common: #3F9C5A;
+  --rarity-rare: #8FA8D8;
+  --rarity-epic: #E0468C;
+  --rarity-legendary: #F2C94C;
+
+  /* Type */
+  --font-display: 'Lilita One', system-ui, sans-serif;
+  --font-ui: 'Nunito', system-ui, sans-serif;
+  --font-paper: 'Special Elite', 'Courier New', monospace;
+  --font-mono: 'Courier Prime', 'Courier New', monospace;
+  --font-letter: 'Gochi Hand', cursive;
+
+  /* Layout */
+  --safe-top: calc(env(safe-area-inset-top, 0px) + 16px);
+  --safe-right: calc(env(safe-area-inset-right, 0px) + 16px);
+  --safe-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  --safe-left: calc(env(safe-area-inset-left, 0px) + 16px);
+  --touch-min: 48px;
+}
