@@ -1,0 +1,58 @@
+{
+  "form": "GLOBAL ANTI-SANTA TASKFORCE · FORM 99-X",
+  "title": "ARREST REPORT",
+  "stamp": "ARRESTED",
+  "subject": "CLAUS, S. (a.k.a. Kris Kringle, Father Christmas)",
+  "placard": ["G.A.S.T. #000001", "CLAUS, S."],
+  "labels": {
+    "subject": "SUBJECT",
+    "arrestedBy": "ARRESTED BY",
+    "location": "LOCATION",
+    "time": "TIME",
+    "charge": "CHARGE",
+    "extra": "ADDITIONAL COUNT"
+  },
+  "retry": "Appeal (Retry)",
+  "quit": "Accept fate",
+  "date": "Dec 25",
+  "night": { "startHour": 22, "endHour": 6 },
+  "locations": [
+    "Chimney, 14 Lantern Lane",
+    "Front lawn, 3 Holly Close",
+    "Snowbank behind the bakery",
+    "Under the town Christmas tree",
+    "Halfway up a drainpipe, Mistletoe Row"
+  ],
+  "types": {
+    "tax_agent": {
+      "officer": "Agent D. Bitt, Tax Agent",
+      "charges": [
+        "Failure to declare 600 billion cookies as income.",
+        "Operating an unlicensed international delivery service. Sleigh not road-legal.",
+        "Undeclared employment of 3,000 elves. No pension scheme on file.",
+        "Importing toys across every border at once without a single customs form.",
+        "Claiming the reindeer as dependants. All nine of them."
+      ]
+    },
+    "youtuber_kid": {
+      "officer": "@xX_SantaHunter_Xx, Content Creator",
+      "charges": [
+        "Unlicensed appearance in monetised content. 2.1M views.",
+        "Failing to like and subscribe while trespassing.",
+        "Ruining the thumbnail. Twice.",
+        "Unauthorised collab. No sponsorship disclosed.",
+        "Breaking the internet (minor damage, mostly comment sections)."
+      ]
+    },
+    "camera_dad": {
+      "officer": "Gary, Concerned Dad (in bathrobe)",
+      "charges": [
+        "Caught on 14 cameras. Trespassing (count 2,100,000,001).",
+        "Loitering on a doorbell camera for 0.8 seconds. Motion detected.",
+        "Disturbing a man who was 'just checking the bins'.",
+        "Stepping on a lawn that was literally just snowed on.",
+        "Making the neighbourhood WhatsApp group go off at 3 AM."
+      ]
+    }
+  }
+}

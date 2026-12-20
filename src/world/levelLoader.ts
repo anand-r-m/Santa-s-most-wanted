@@ -4,6 +4,8 @@ import { Grid } from './grid';
 export interface LegendEntry {
   floor: string;
   solid: boolean;
+  /** Blocks line of sight. Default = solid (set false for fences, lamps). */
+  opaque: boolean;
   /** Model placed on this tile (instanced if repeated). */
   model?: string;
   rotY: number;
@@ -39,6 +41,8 @@ export interface PropDef {
   tile: [number, number];
   rotY: number;
   solid: boolean;
+  /** Blocks line of sight (default false: props are small). */
+  opaque: boolean;
   scale: number;
 }
 
@@ -46,6 +50,24 @@ export interface EnemySpawn {
   type: string;
   tile: [number, number];
   patrol: [number, number][];
+  /** Initial yaw in degrees (0 = +z / screen-down-right, 90 = +x). Static watchers keep it. */
+  facing: number;
+  /** Camera trap: the house its responder lives in, and the tile he steps out on. */
+  house?: string;
+  door?: [number, number];
+}
+
+export interface WantedSpawnRow {
+  level: number;
+  type: string;
+  count: number;
+}
+
+/** Extra chasers that arrive from the map edges when the Wanted level rises. */
+export interface WantedSpawns {
+  points: [number, number][];
+  table: WantedSpawnRow[];
+  maxExtra: number;
 }
 
 export interface Level {
@@ -59,6 +81,7 @@ export interface Level {
   houses: HouseDef[];
   props: PropDef[];
   spawns: { player: [number, number]; enemies: EnemySpawn[] };
+  wanted: WantedSpawns;
   /** Chimney model id per lock kind (target houses). */
   chimneyModels?: Partial<Record<LockKind, string>>;
   windowColor: string;
@@ -94,6 +117,7 @@ export function loadLevel(raw: Json, file = 'level'): Level {
     legend[ch] = {
       floor,
       solid: v.optBool(eo.solid, `legend.${ch}.solid`, false),
+      opaque: v.optBool(eo.opaque ?? eo.solid, `legend.${ch}.opaque`, false),
       model: v.optStr(eo.model, `legend.${ch}.model`),
       rotY: v.optNum(eo.rotY, `legend.${ch}.rotY`, 0),
       jitter: v.optBool(eo.jitter, `legend.${ch}.jitter`, false),
@@ -108,6 +132,7 @@ export function loadLevel(raw: Json, file = 'level'): Level {
       if (!e) v.fail(`tiles[${z}][${x}]`, `character "${ch}" is not in the legend`);
       grid.setFloor(x, z, e.floor);
       if (e.solid) grid.setSolid(x, z);
+      if (e.opaque) grid.setOpaque(x, z);
     }
   });
 
@@ -138,6 +163,7 @@ export function loadLevel(raw: Json, file = 'level'): Level {
       windows: v.optBool(ho.windows, `${p}.windows`, true),
     };
     grid.fillSolid(t[0], t[1], size[0], size[1]);
+    grid.fillOpaque(t[0], t[1], size[0], size[1]);
     return house;
   });
   const ids = new Set<string>();
@@ -154,9 +180,11 @@ export function loadLevel(raw: Json, file = 'level'): Level {
       tile: tile(po.tile, `${p}.tile`),
       rotY: v.optNum(po.rotY, `${p}.rotY`, 0),
       solid: v.optBool(po.solid, `${p}.solid`, false),
+      opaque: v.optBool(po.opaque, `${p}.opaque`, false),
       scale: v.optNum(po.scale, `${p}.scale`, 1, 0),
     };
     if (prop.solid) grid.setSolid(prop.tile[0], prop.tile[1]);
+    if (prop.opaque) grid.setOpaque(prop.tile[0], prop.tile[1]);
     return prop;
   });
 
@@ -166,12 +194,41 @@ export function loadLevel(raw: Json, file = 'level'): Level {
   const enemies: EnemySpawn[] = v.arr(so.enemies ?? [], 'spawns.enemies').map((er, i) => {
     const p = `spawns.enemies[${i}]`;
     const eo = v.obj(er, p);
+    const walkable = (val: Json, q: string): [number, number] => {
+      const t = tile(val, q);
+      if (grid.isSolid(t[0], t[1])) v.fail(q, `tile [${t}] is solid (enemies must stand on walkable tiles)`);
+      return t;
+    };
+    const house = v.optStr(eo.house, `${p}.house`);
+    if (house !== undefined && !houses.some((hs) => hs.id === house)) v.fail(`${p}.house`, `unknown house "${house}"`);
     return {
       type: v.str(eo.type, `${p}.type`),
-      tile: tile(eo.tile, `${p}.tile`),
-      patrol: v.arr(eo.patrol ?? [], `${p}.patrol`).map((pt, j) => tile(pt, `${p}.patrol[${j}]`)),
+      tile: walkable(eo.tile, `${p}.tile`),
+      patrol: v.arr(eo.patrol ?? [], `${p}.patrol`).map((pt, j) => walkable(pt, `${p}.patrol[${j}]`)),
+      facing: v.optNum(eo.facing, `${p}.facing`, 0),
+      house,
+      door: eo.door === undefined ? undefined : walkable(eo.door, `${p}.door`),
     };
   });
+
+  const wo = v.obj(o.wanted ?? {}, 'wanted');
+  const wanted: WantedSpawns = {
+    points: v.arr(wo.spawnPoints ?? [], 'wanted.spawnPoints').map((pt, j) => {
+      const t = tile(pt, `wanted.spawnPoints[${j}]`);
+      if (grid.isSolid(t[0], t[1])) v.fail(`wanted.spawnPoints[${j}]`, `tile [${t}] is solid`);
+      return t;
+    }),
+    table: v.arr(wo.table ?? [], 'wanted.table').map((r, j) => {
+      const ro = v.obj(r, `wanted.table[${j}]`);
+      return {
+        level: v.num(ro.level, `wanted.table[${j}].level`, 1, 5),
+        type: v.str(ro.type, `wanted.table[${j}].type`),
+        count: v.num(ro.count, `wanted.table[${j}].count`, 0, 10),
+      };
+    }),
+    maxExtra: v.optNum(wo.maxExtra, 'wanted.maxExtra', 4, 0, 20),
+  };
+  if (wanted.table.length > 0 && wanted.points.length === 0) v.fail('wanted.spawnPoints', 'needs at least one point when wanted.table is set');
 
   let chimneyModels: Level['chimneyModels'];
   if (o.chimneyModels !== undefined) {
@@ -196,6 +253,7 @@ export function loadLevel(raw: Json, file = 'level'): Level {
     houses,
     props,
     spawns: { player, enemies },
+    wanted,
     grid,
   };
 }

@@ -13,6 +13,7 @@ import { mountTouchControls } from '../ui/touchControls';
 import { mountKeyHints } from '../ui/keyHints';
 import { gridOverlay } from '../debug/gridOverlay';
 import { RegionLoop } from './exterior/regionLoop';
+import { StealthLoop, stealthModels } from './exterior/stealthLoop';
 import lightingJson from '../data/lighting.json';
 
 const LEVELS = import.meta.glob('../data/regions/*.json', { eager: true, import: 'default' }) as Record<string, unknown>;
@@ -37,6 +38,7 @@ export class ExteriorScene implements Scene {
   private player!: Player;
   private puffs!: Puffs;
   private region!: RegionLoop;
+  private stealth!: StealthLoop;
   private hints: ReturnType<typeof mountKeyHints> | null = null;
   private controlsOff: (() => void) | null = null;
   private lookX = 0;
@@ -69,6 +71,7 @@ export class ExteriorScene implements Scene {
       ...l.houses.map((h) => h.model),
       ...l.props.map((p) => p.model),
       ...Object.values(l.chimneyModels ?? {}),
+      ...stealthModels(l),
       'santa',
     ]);
     if (ctx.debug) for (const w of ctx.assets.warnings) console.warn(w);
@@ -85,6 +88,8 @@ export class ExteriorScene implements Scene {
     this.three.add(this.player.root);
     this.rig.snap(px + 0.5, pz + 0.5);
     this.region = new RegionLoop(ctx, this.three, this.level, this.built, this.player, this.lights);
+    const dawn = this.region.system.dawn;
+    this.stealth = new StealthLoop(ctx, this.three, this.level, () => 1 - dawn.secondsLeft / dawn.total);
     this.mountControls();
     this.cleanups.push(ctx.inputMode.onChange(() => this.mountControls()));
 
@@ -139,7 +144,7 @@ export class ExteriorScene implements Scene {
     const pc = config.player;
     if (input.pressed('debugGrid') && this.ctx.debug) this.toggleGrid();
     const g = this.level.grid;
-    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked);
+    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked);
     this.hints?.update(dt);
     this.puffs.update(dt);
     if (this.freeCam) {
@@ -163,7 +168,8 @@ export class ExteriorScene implements Scene {
       this.rig.follow(clampAxis(this.player.x + this.lookX, g.w, m), clampAxis(this.player.z + this.lookZ, g.h, m));
     }
     this.rig.update(dt);
-    this.region.update(dt, t, this.player, this.rig.camera);
+    this.region.update(this.stealth.locked ? 0 : dt, t, this.player, this.rig.camera);
+    this.stealth.update(dt, t, this.player, this.rig.camera, !this.region.locked);
     this.lights.follow(this.rig.focus);
     this.snow?.update(dt, t, this.rig.focus);
     for (const m of this.built.animated) m.update(dt);
@@ -174,6 +180,7 @@ export class ExteriorScene implements Scene {
     for (const c of this.cleanups) c();
     this.cleanups = [];
     this.region.dispose();
+    this.stealth.dispose();
     this.snow?.dispose();
     this.controlsOff?.();
     this.hints?.dispose();

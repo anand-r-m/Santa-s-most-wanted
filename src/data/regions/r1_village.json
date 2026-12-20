@@ -41,12 +41,14 @@
   "L": {
    "floor": "snow",
    "solid": true,
-   "model": "lamp_r1"
+   "model": "lamp_r1",
+   "opaque": false
   },
   "#": {
    "floor": "snow",
    "solid": true,
-   "model": "fence_tile"
+   "model": "fence_tile",
+   "opaque": false
   }
  },
  "chimneyModels": {
@@ -414,37 +416,163 @@
    {
     "type": "tax_agent",
     "tile": [
-     10,
-     14
+     3,
+     3
     ],
     "patrol": [
      [
-      4,
-      14
+      3,
+      3
      ],
      [
-      16,
-      14
+      17,
+      3
+     ],
+     [
+      17,
+      9
+     ],
+     [
+      3,
+      9
      ]
     ]
    },
    {
     "type": "tax_agent",
     "tile": [
-     28,
-     15
+     36,
+     10
     ],
     "patrol": [
      [
-      24,
-      15
+      29,
+      10
      ],
      [
       36,
-      15
+      10
+     ],
+     [
+      36,
+      16
+     ],
+     [
+      29,
+      16
      ]
+    ]
+   },
+   {
+    "type": "tax_agent",
+    "tile": [
+     16,
+     27
+    ],
+    "patrol": [
+     [
+      3,
+      22
+     ],
+     [
+      16,
+      22
+     ],
+     [
+      16,
+      27
+     ],
+     [
+      3,
+      27
+     ]
+    ]
+   },
+   {
+    "type": "youtuber_kid",
+    "tile": [
+     28,
+     12
+    ],
+    "facing": 180
+   },
+   {
+    "type": "youtuber_kid",
+    "tile": [
+     23,
+     2
+    ],
+    "facing": 0
+   },
+   {
+    "type": "camera_trap",
+    "tile": [
+     36,
+     7
+    ],
+    "facing": -90,
+    "house": "h4",
+    "door": [
+     33,
+     7
+    ]
+   },
+   {
+    "type": "camera_trap",
+    "tile": [
+     2,
+     17
+    ],
+    "facing": 90,
+    "house": "h5",
+    "door": [
+     7,
+     17
     ]
    }
   ]
+ },
+ "wanted": {
+  "spawnPoints": [
+   [
+    2,
+    14
+   ],
+   [
+    37,
+    15
+   ],
+   [
+    19,
+    2
+   ],
+   [
+    19,
+    27
+   ]
+  ],
+  "table": [
+   {
+    "level": 2,
+    "type": "tax_agent",
+    "count": 1
+   },
+   {
+    "level": 3,
+    "type": "tax_agent",
+    "count": 1
+   },
+   {
+    "level": 4,
+    "type": "tax_agent",
+    "count": 1
+   },
+   {
+    "level": 5,
+    "type": "tax_agent",
+    "count": 2
+   }
+  ],
+  "maxExtra": 5
  }
 }

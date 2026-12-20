@@ -16,7 +16,10 @@ export interface GameEvents {
   'player:dashed': { x: number; z: number };
   'player:damaged': { amount: number; hp: number; source: string };
   'player:spotted': { enemyId: string; enemyType: string };
-  'player:arrested': { enemyType: string };
+  /** An enemy caught Santa. The stealth loop freezes play, then shows the arrest screen. */
+  'player:arrested': { enemyType: string; enemyId: string };
+  /** Raise (or lower) the Wanted meter. Spottings, traps, failed riddles (M7), woken kids (M5)… */
+  'wanted:add': { amount: number; source: string };
   'wanted:changed': { level: number; prev: number };
   'noise:emitted': { x: number; z: number; radius: number; source: string };
   'interact:prompt': { label: string; key: string } | null;

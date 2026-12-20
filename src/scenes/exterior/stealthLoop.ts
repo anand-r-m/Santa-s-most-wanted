@@ -1,0 +1,218 @@
+import type * as THREE from 'three';
+import type { GameContext } from '../Scene';
+import type { Level } from '../../world/levelLoader';
+import type { Player } from '../../entities/player';
+import { DetectionSystem } from '../../world/detection';
+import { Enemy } from '../../entities/enemies/enemy';
+import { parseEnemies } from '../../entities/enemies/enemyConfig';
+import { StreamerBrain } from '../../entities/enemies/youtuberKid';
+import { enemyModels, enemyType, spawnLevelEnemies, type TrapLink } from '../../entities/enemies/spawn';
+import { pickSpawnPoint, rowsReached, WantedSystem } from '../../systems/wanted';
+import { Flashes } from '../../render/particles/flash';
+import { EnemyMarks, mountSpottedToast, showBusted, type MarkKind } from '../../ui/enemyMarks';
+import { showArrest } from '../../ui/arrest';
+import { chargeFor, nightClock, parseArrest, pick } from '../../ui/arrestData';
+import { mountStealthDebug } from './stealthDebug';
+import enemiesJson from '../../data/enemies.json';
+import arrestJson from '../../data/arrestCharges.json';
+
+export const ENEMIES = parseEnemies(enemiesJson);
+const ARREST = parseArrest(arrestJson);
+
+export function stealthModels(level: Level): string[] {
+  return enemyModels(ENEMIES, level);
+}
+
+/**
+ * Enemies + detection + Wanted + arrest for one exterior. The scene constructs it, calls update() each
+ * frame and reads `locked` (Santa frozen while busted). Detection runs at a fixed tick inside DetectionSystem.
+ */
+export class StealthLoop {
+  readonly detection: DetectionSystem;
+  readonly wanted: WantedSystem;
+  readonly enemies: Enemy[];
+  private traps: TrapLink[];
+  private flashes: Flashes;
+  private marks: EnemyMarks;
+  private toast: ReturnType<typeof mountSpottedToast>;
+  private lastSpot = new Map<string, number>();
+  private lastSpotterType: string | null = null;
+  private maxLevel = 0;
+  private extras = 0;
+  private px = 0;
+  private pz = 0;
+  private clock = 0;
+  private busted: { enemy: Enemy; t: number; screen: boolean } | null = null;
+  private cleanups: (() => void)[] = [];
+  private debugDraw: (() => void) | null = null;
+  /** Debug: Santa can't be seen, heard or caught. */
+  undetectable = false;
+
+  constructor(
+    private ctx: GameContext,
+    private scene: THREE.Scene,
+    private level: Level,
+    private nightProgress: () => number,
+    private rng: () => number = Math.random,
+  ) {
+    const cfg = ENEMIES;
+    this.detection = new DetectionSystem(level.grid, cfg.detectionHz);
+    this.wanted = new WantedSystem(ctx.bus, cfg.wanted);
+    const { enemies, traps } = spawnLevelEnemies(cfg, level, ctx.assets, rng);
+    this.enemies = enemies;
+    this.traps = traps;
+    for (const e of enemies) this.addEnemy(e);
+    this.flashes = new Flashes(cfg.flash.seconds, cfg.flash.size, cfg.flash.color);
+    scene.add(this.flashes.root);
+    this.marks = new EnemyMarks(ctx.ui, cfg.text);
+    this.toast = mountSpottedToast(ctx.ui, cfg.text.spotted);
+    const bus = ctx.bus;
+    this.cleanups.push(
+      bus.on('noise:emitted', (n) => {
+        if (!this.undetectable) this.detection.noise(n);
+      }),
+      bus.on('player:dashed', ({ x, z }) => bus.emit('noise:emitted', { x, z, radius: cfg.playerNoise.dashRadius, source: 'dash' })),
+      bus.on('wanted:changed', ({ level: l }) => this.onWanted(l)),
+    );
+    if (ctx.debug) {
+      const dbg = mountStealthDebug(ctx.debug, scene, this);
+      this.debugDraw = dbg.update;
+      this.cleanups.push(dbg.dispose);
+    }
+  }
+
+  private addEnemy(e: Enemy): void {
+    this.scene.add(e.root, e.cone.root);
+    this.detection.add(e.watcher);
+  }
+
+  /** Santa is frozen (busted beat / arrest screen). */
+  get locked(): boolean {
+    return this.busted !== null;
+  }
+
+  /** `detectable` false while Santa is out of play (delivery hop, inside a house). */
+  update(dt: number, t: number, player: Player, camera: THREE.Camera, detectable: boolean): void {
+    this.px = player.x;
+    this.pz = player.z;
+    this.clock += dt;
+    this.flashes.update(dt);
+    if (this.busted) return this.updateBusted(dt, t, camera);
+    const visible = detectable && !this.undetectable;
+    this.detection.update(dt, { x: player.x, z: player.z, detectable: visible });
+    let seen = false;
+    for (const e of this.enemies) {
+      for (const ev of e.update(dt, t)) this.onEvent(e, ev);
+      const p = e.watcher.perception;
+      if (e.active && p.sees && p.spotted) seen = true;
+      if (e.brain instanceof StreamerBrain && e.brain.filming && visible) this.wanted.add(e.type.filmWantedPerSecond * dt);
+      if (visible && e.canCatch && !player.invulnerable && Math.hypot(e.x - player.x, e.z - player.z) <= ENEMIES.catchRadius) {
+        this.arrest(e);
+        break;
+      }
+    }
+    this.wanted.update(dt, seen);
+    this.draw(t, camera);
+  }
+
+  private draw(t: number, camera: THREE.Camera): void {
+    this.debugDraw?.();
+    for (const e of this.enemies) {
+      e.updateCone(t);
+      const s = e.state;
+      const a = e.watcher.perception.awareness;
+      let kind: MarkKind = 'none';
+      if (!e.active) kind = 'none';
+      else if (s === 'chase') kind = 'alert';
+      else if (s === 'film') kind = 'live';
+      else if (s === 'suspicious' || s === 'search') kind = 'sus';
+      else if (a >= e.type.timing.suspiciousAt && e.watcher.perception.sees) kind = 'sus';
+      this.marks.set(e.id, kind, e.x, e.type.markHeight, e.z, camera, kind === 'sus' && s === 'patrol' ? 0.5 + a / 2 : 1);
+    }
+  }
+
+  private onEvent(e: Enemy, ev: string): void {
+    const bus = this.ctx.bus;
+    if (ev !== 'spotted' && ev !== 'trigger') return;
+    bus.emit('player:spotted', { enemyId: e.id, enemyType: e.type.id });
+    const last = this.lastSpot.get(e.id) ?? -Infinity;
+    if (e.type.wantedOnSpot > 0 && this.clock - last >= ENEMIES.wanted.spotCooldownSeconds) {
+      this.lastSpot.set(e.id, this.clock);
+      this.lastSpotterType = e.type.responder ?? e.type.id;
+      bus.emit('wanted:add', { amount: e.type.wantedOnSpot, source: e.type.id });
+      this.toast.show();
+    }
+    if (ev === 'trigger') {
+      this.flashes.emit(e.x, 1.1, e.z);
+      const link = this.traps.find((l) => l.trap === e);
+      if (link?.responder && !link.responder.active) {
+        link.responder.dispatchFrom(link.door[0] + 0.5, link.door[1] + 0.5, this.px, this.pz);
+      }
+    }
+  }
+
+  /** Wanted level rose: reinforcements from the spawn table, once per row per attempt. */
+  private onWanted(level: number): void {
+    const w = this.level.wanted;
+    const rows = rowsReached(w.table, this.maxLevel, level);
+    this.maxLevel = Math.max(this.maxLevel, level);
+    for (const r of rows) {
+      for (let i = 0; i < r.count && this.extras < w.maxExtra; i++) {
+        const pt = pickSpawnPoint(w.points, this.px, this.pz, ENEMIES.wanted.spawnMinDistance);
+        if (!pt) return;
+        const type = enemyType(ENEMIES, r.type, `${this.level.id} wanted.table`);
+        this.extras++;
+        const x = pt[0] + 0.5, z = pt[1] + 0.5;
+        const santa = { x: Math.floor(this.px) + 0.5, z: Math.floor(this.pz) + 0.5 };
+        const e = new Enemy({ id: `${r.type}+${this.extras}`, type, x, z, facing: 0, waypoints: [{ x, z }, santa], rng: this.rng }, this.level.grid, this.ctx.assets, ENEMIES);
+        this.enemies.push(e);
+        this.addEnemy(e);
+        e.brain.dispatch(this.px, this.pz);
+      }
+    }
+  }
+
+  private arrest(e: Enemy): void {
+    this.busted = { enemy: e, t: 0, screen: false };
+    this.ctx.bus.emit('player:arrested', { enemyType: e.type.id, enemyId: e.id });
+    this.cleanups.push(showBusted(this.ctx.ui, ENEMIES.text.busted));
+  }
+
+  private updateBusted(dt: number, t: number, camera: THREE.Camera): void {
+    const b = this.busted!;
+    b.t += dt;
+    for (const e of this.enemies) e.model.update(dt);
+    this.draw(t, camera);
+    if (b.screen || b.t < ENEMIES.bustSeconds) return;
+    b.screen = true;
+    const type = b.enemy.type.id;
+    const { officer, charge } = chargeFor(ARREST, type, this.rng);
+    const extraType = this.lastSpotterType && this.lastSpotterType !== type && ARREST.types[this.lastSpotterType] ? this.lastSpotterType : null;
+    const pause = this.ctx.pause;
+    pause.set('arrest', true);
+    const restart = () => {
+      pause.set('arrest', false);
+      this.ctx.bus.emit('scene:change', { to: 'exterior', params: { level: this.level.id } });
+    };
+    this.cleanups.push(
+      showArrest(this.ctx.ui, ARREST, {
+        arrestedBy: `${officer}, ${this.level.name}`,
+        location: pick(ARREST.locations, this.rng),
+        time: nightClock(this.nightProgress(), ARREST.night.startHour, ARREST.night.endHour),
+        charge,
+        extra: extraType ? chargeFor(ARREST, extraType, this.rng).charge : undefined,
+      }, restart, restart),
+      () => pause.set('arrest', false),
+    );
+  }
+
+  dispose(): void {
+    for (const c of this.cleanups) c();
+    this.cleanups = [];
+    for (const e of this.enemies) e.dispose();
+    this.flashes.dispose();
+    this.marks.dispose();
+    this.toast.dispose();
+    this.wanted.dispose();
+  }
+}

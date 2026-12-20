@@ -1,0 +1,85 @@
+/* Arrest / game over (board 23 · SysArrest). G.A.S.T. document on cell bars. Typewriter fonts only. */
+.arrest-layer { pointer-events: auto; z-index: 30; }
+.arrest-screen { position: absolute; inset: 0; background: var(--gast-dark); overflow: hidden; font-family: var(--font-mono); }
+.arrest-bars { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 60px, rgba(15, 22, 48, 0.35) 60px 72px); }
+.arrest-sheet {
+  position: absolute; left: max(90px, 7vw); right: max(90px, 7vw); top: 8vh; bottom: 9vh;
+  transform: translateY(110vh) rotate(-1deg); transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+.arrest-screen.in .arrest-sheet { transform: translateY(0) rotate(-1deg); }
+.arrest-paper {
+  position: relative; width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; display: flex; gap: 28px;
+  background: var(--paper); color: var(--ink-black); border-radius: 3px; box-shadow: 0 10px 0 #B9B4A4; padding: 26px 32px; font-size: 16px;
+}
+.arrest-tape { position: absolute; top: 22px; right: -40px; width: 220px; height: 26px; background: var(--gast-yellow); transform: rotate(30deg); }
+.arrest-mug { flex-shrink: 0; width: min(260px, 26vw); }
+.arrest-mug svg { width: 100%; height: auto; display: block; }
+.arrest-fields { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.arrest-form { font-family: var(--font-paper); font-size: 15px; letter-spacing: 2px; color: var(--gast-grey); }
+.arrest-title { font-family: var(--font-paper); font-size: 40px; line-height: 1; }
+.arrest-row { display: flex; gap: 10px; border-bottom: 1px dashed #B9B4A4; padding: 4px 0; }
+.arrest-key { width: 130px; flex-shrink: 0; color: var(--gast-grey); }
+.arrest-val { font-weight: 700; }
+.arrest-charge { margin-top: 6px; background: #E8DCC4; padding: 12px 14px; border-left: 5px solid var(--santa-red); }
+.arrest-charge-lbl { color: var(--gast-grey); font-size: 13px; letter-spacing: 1px; }
+.arrest-charge-text { font-weight: 700; font-size: 20px; line-height: 1.3; min-height: 1.3em; }
+.arrest-extra { display: flex; gap: 10px; font-size: 14px; }
+.arrest-buttons { display: flex; gap: 14px; margin-top: auto; }
+.arrest-buttons .btn { height: 58px; padding: 0 28px; font-family: var(--font-paper); font-size: 22px; border-radius: 6px; }
+.arrest-quit { background: var(--gast-grey); color: var(--paper); box-shadow: 0 5px 0 var(--gast-dark); font-size: 20px; }
+.arrest-quit:active { box-shadow: 0 1px 0 var(--gast-dark); }
+.arrest-stamp {
+  position: absolute; left: 30px; top: 55%; border: 7px solid var(--santa-red); color: var(--santa-red); font-family: var(--font-paper);
+  font-size: 64px; padding: 0 16px; border-radius: 6px; opacity: 0; transform: rotate(-16deg) scale(2.4); pointer-events: none;
+}
+.arrest-screen.stamped .arrest-stamp { opacity: 0.9; transform: rotate(-16deg) scale(1); transition: transform 0.12s ease-in, opacity 0.12s; }
+.arrest-screen.stamped .arrest-paper { animation: arrest-shake 0.2s 0.12s linear; }
+@keyframes arrest-shake { 25% { transform: translate(-6px, 3px); } 50% { transform: translate(5px, -4px); } 75% { transform: translate(-3px, 2px); } }
+.arrest-flash { position: absolute; inset: 0; background: #fff; opacity: 1; pointer-events: none; animation: arrest-flash 0.32s 0.08s forwards; }
+@keyframes arrest-flash { to { opacity: 0; } }
+
+/* Phones in landscape (board 23 mobile: 844×390). */
+@media (max-height: 500px) {
+  .arrest-sheet { left: calc(var(--safe-left) + 28px); right: calc(var(--safe-right) + 28px); top: 14px; bottom: 18px; }
+  .arrest-paper { padding: 12px 16px; gap: 14px; font-size: 12px; }
+  .arrest-tape { top: 14px; width: 160px; height: 18px; }
+  .arrest-mug { width: 150px; }
+  .arrest-fields { gap: 4px; }
+  .arrest-form { font-size: 11px; }
+  .arrest-title { font-size: 24px; }
+  .arrest-row { padding: 2px 0; }
+  .arrest-key { width: 90px; }
+  .arrest-charge { padding: 6px 8px; margin-top: 2px; }
+  .arrest-charge-lbl { font-size: 10px; }
+  .arrest-charge-text { font-size: 13px; }
+  .arrest-extra { font-size: 11px; }
+  .arrest-buttons .btn { height: 46px; padding: 0 18px; font-size: 17px; }
+  .arrest-stamp { left: 20px; top: 50%; border-width: 4px; font-size: 30px; padding: 0 8px; }
+}
+
+/* Busted beat + enemy head marks + spotted toast. */
+.busted-layer { display: flex; align-items: center; justify-content: center; z-index: 25; }
+.busted-text {
+  font-family: var(--font-display); font-size: 72px; color: var(--gast-yellow); text-shadow: 0 6px 0 var(--ink-black);
+  transform: rotate(-6deg) scale(0.3); opacity: 0; animation: busted-in 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) forwards;
+}
+@keyframes busted-in { to { transform: rotate(-6deg) scale(1); opacity: 1; } }
+.enemy-marks { z-index: 5; }
+.enemy-mark {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); font-family: var(--font-display); font-size: 30px;
+  line-height: 1; text-shadow: 0 3px 0 var(--night-navy); white-space: nowrap; display: none; will-change: transform;
+}
+.enemy-mark.on { display: block; }
+.enemy-mark.sus { color: var(--window-amber); }
+.enemy-mark.alert { color: var(--santa-red); font-size: 38px; }
+.enemy-mark.live {
+  font-family: var(--font-ui); font-weight: 900; font-size: 15px; color: var(--beard-white); background: var(--santa-red);
+  padding: 3px 8px; border-radius: 6px; text-shadow: none; animation: live-blink 1s steps(2) infinite;
+}
+@keyframes live-blink { 50% { background: var(--deep-red); } }
+.spotted-toast {
+  position: absolute; left: 50%; top: calc(var(--safe-top) + 78px); transform: translate(-50%, -12px); opacity: 0;
+  background: var(--night-navy); color: var(--danger-cyan); border: 3px solid var(--danger-cyan); border-radius: 999px;
+  padding: 6px 16px; font-family: var(--font-ui); font-weight: 900; font-size: 16px; transition: opacity 0.2s, transform 0.2s; white-space: nowrap;
+}
+.spotted-toast.on { opacity: 1; transform: translate(-50%, 0); }
