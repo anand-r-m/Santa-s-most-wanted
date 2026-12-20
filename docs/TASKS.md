@@ -9,7 +9,7 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 ## SETUP
 - [x] **S1 Docs**: CLAUDE.md, GDD.md, TASKS.md, design/INDEX.md, design/STYLE.md. Done when: all five exist and STYLE.md holds palette, fonts, lighting, UI and cast notes.
 - [x] **M0 Scaffold**: Vite/TS/Three, folders, ESLint, Vitest, scripts, deploy workflow, debug overlay shell. Done when: a blank scene is live on GitHub Pages.
-- [ ] **A1 Assets**: downloads, optimization, assets.json, CREDITS.md, ASSETS_TODO.md, procedural props, characters, gallery. Done when: `?gallery=1` shows everything live.
+- [x] **A1 Assets**: downloads, optimization, assets.json, CREDITS.md, ASSETS_TODO.md, procedural props, characters, gallery. Done when: `?gallery=1` shows everything live.
 
 ## DAY 1 — playable core
 - [ ] **M1 World + rendering**: grid level loader, iso ortho camera, R1 night lighting, fog, snow, bloom on windows, pixel filter toggle. Done when: the R1 layout renders from JSON at 60 fps.
@@ -36,7 +36,12 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 ## Decisions / simplifications
 - Bloom: UnrealBloomPass with a high luminance threshold instead of selective-layer bloom (cheaper; only emissives exceed it).
 - Validation: hand-written type guards, no schema library (no new deps).
+- Kenney models are ~0.5 m per unit: assets.json scales them ×2 (×2.6 for city buildings). Change per entry in `scale`.
+- Kenney characters/holiday/city share one `colormap` atlas: `tints` multiply the whole model. Characters get their look from accessories (render/procedural/acc_*.ts) instead. Per-part palette remap is an M14 option.
+- Accessory placement (`attach` pos/scale on bones head/torso/arm-left/arm-right) is a first guess. Tune it in assets.json against ?gallery=1.
+- No CC0 Kerala/city-rooftop/boss music, and no Kerala architecture pack: see docs/ASSETS_TODO.md. Kerala buildings use procedural props.
 
 ## Session log
+- 2026-12-20: A1: 13 Kenney packs + 8 OGA CC0 tracks (18 MB), 343 model ids (10 cast roles with accessories, 74 procedural), gallery at ?gallery=1. Inventory in docs/ASSETS_INVENTORY.md.
 - 2026-12-20: M0 scaffold: Vite/TS/Three, typed bus, input, save/settings, asset registry with fallbacks, debug overlay, Pages workflow.
 - 2026-12-20: S1 docs written; STYLE.md extracted from A1–A4.

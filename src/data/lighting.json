@@ -1,0 +1,52 @@
+{
+  "_note": "Values from STYLE.md §3. 'exposure' multiplies every light intensity (three.js physical units need ~x3 vs the design's legacy values). Fog near/far are metres BEHIND the camera focus point (ortho iso camera), so negative = between focus and camera.",
+  "r1_night": {
+    "background": "#0F1630",
+    "exposure": 3.0,
+    "fog": { "color": "#1E2A55", "near": 4, "far": 34 },
+    "hemi": { "sky": "#8FA8D8", "ground": "#0F1630", "intensity": 0.55 },
+    "moon": { "color": "#8FA8D8", "intensity": 0.6, "dir": [-1, 2, 0.7], "shadow": true },
+    "fill": { "color": "#FFB547", "intensity": 0.08 },
+    "window": { "color": "#FFB547", "intensity": 1.6 },
+    "snow": true
+  },
+  "r2_city": {
+    "background": "#0F1630",
+    "exposure": 3.0,
+    "fog": { "color": "#1E2A55", "near": 2, "far": 30 },
+    "hemi": { "sky": "#8A5CFF", "ground": "#0F1630", "intensity": 0.5 },
+    "moon": { "color": "#8FA8D8", "intensity": 0.5, "dir": [-1, 2, 0.7], "shadow": true },
+    "fill": { "color": "#FFA15C", "intensity": 0.12 },
+    "window": { "color": "#FFA15C", "intensity": 1.6 },
+    "snow": true
+  },
+  "r3_kerala": {
+    "background": "#10302F",
+    "exposure": 3.0,
+    "fog": { "color": "#10302F", "near": 0, "far": 26 },
+    "hemi": { "sky": "#3FD0D4", "ground": "#0B2423", "intensity": 0.45 },
+    "moon": { "color": "#8FA8D8", "intensity": 0.45, "dir": [-1, 2, 0.7], "shadow": true },
+    "fill": { "color": "#E0468C", "intensity": 0.1 },
+    "window": { "color": "#FFB547", "intensity": 1.6 },
+    "snow": false
+  },
+  "r4_pole": {
+    "background": "#0F1630",
+    "exposure": 3.0,
+    "fog": { "color": "#1E2A55", "near": 4, "far": 34 },
+    "hemi": { "sky": "#8FA8D8", "ground": "#0F1630", "intensity": 0.5 },
+    "moon": { "color": "#8FA8D8", "intensity": 0.6, "dir": [-1, 2, 0.7], "shadow": true },
+    "fill": { "color": "#F08AA8", "intensity": 0.1 },
+    "window": { "color": "#FFB547", "intensity": 1.6 },
+    "snow": true
+  },
+  "interior": {
+    "background": "#2A1C14",
+    "exposure": 3.0,
+    "hemi": { "sky": "#FFB547", "ground": "#2A1C14", "intensity": 0.4 },
+    "moon": { "color": "#FFB547", "intensity": 0.25, "dir": [-1, 2, 1], "shadow": false },
+    "fill": { "color": "#FF7A2F", "intensity": 0.1 },
+    "window": { "color": "#FFB547", "intensity": 1.6 },
+    "snow": false
+  }
+}

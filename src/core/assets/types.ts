@@ -39,6 +39,8 @@ export interface ModelDef {
   /** nodes to hide by name (e.g. unwanted accessories in a pack model). */
   hide: string[];
   fallback?: FallbackDef;
+  /** Recentre a GLB so its footprint centre is at x=z=0 and its base at y=0 (default: true except characters). */
+  center: boolean;
   tags: string[];
   label?: string;
 }

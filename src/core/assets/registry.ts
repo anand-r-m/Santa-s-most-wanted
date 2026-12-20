@@ -54,6 +54,7 @@ export class ModelInstance {
 /** id → model. Never throws on missing art: falls back to a coloured primitive. */
 export class AssetRegistry {
   private gltfs = new Map<string, GLTF>();
+  private centers = new Map<string, THREE.Vector3>();
   private failed = new Set<string>();
   readonly warnings: string[] = [];
 
@@ -116,6 +117,19 @@ export class AssetRegistry {
       inner = SkeletonUtils.clone(gltf.scene);
       clips = gltf.animations;
       applyMaterialStyle(id, inner, d);
+      if (d.center) {
+        let c = this.centers.get(id);
+        if (!c) {
+          const b = new THREE.Box3().setFromObject(inner);
+          c = new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2);
+          if (!Number.isFinite(c.x)) c.set(0, 0, 0);
+          this.centers.set(id, c);
+        }
+        const wrap = new THREE.Group();
+        inner.position.sub(c);
+        wrap.add(inner);
+        inner = wrap;
+      }
       for (const name of d.hide) {
         const n = inner.getObjectByName(name);
         if (n) n.visible = false;

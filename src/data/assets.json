@@ -1,10 +1,3786 @@
 {
-  "models": {
-    "gift_classic": {
-      "fallback": { "shape": "box", "color": "#D6342E", "size": [0.6, 0.5, 0.6] },
-      "tags": ["prop"]
+ "models": {
+  "santa": {
+   "src": "models/characters/character_male_c.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "player"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   },
+   "attach": [
+    {
+     "factory": "acc_santa_hat",
+     "bone": "head",
+     "pos": [
+      0,
+      0.3,
+      0
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_beard",
+     "bone": "head",
+     "pos": [
+      0,
+      0.1,
+      0.14
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_belly",
+     "bone": "torso",
+     "pos": [
+      0,
+      0.12,
+      0.06
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_sack",
+     "bone": "torso",
+     "pos": [
+      0,
+      0.08,
+      -0.2
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_candy_cane",
+     "bone": "arm-right",
+     "pos": [
+      0,
+      -0.25,
+      0.05
+     ],
+     "scale": 0.5
     }
+   ],
+   "fallback": {
+    "shape": "capsule",
+    "color": "#D6342E",
+    "size": [
+     0.5,
+     1.4,
+     0.5
+    ]
+   },
+   "tints": {
+    "*": "#F2B4A8"
+   }
   },
-  "audio": {},
-  "vfx": {}
+  "tax_agent": {
+   "src": "models/characters/character_male_e.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "enemy",
+    "r1"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   },
+   "attach": [
+    {
+     "factory": "acc_sunglasses",
+     "bone": "head",
+     "pos": [
+      0,
+      0.16,
+      0.15
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_clipboard",
+     "bone": "arm-left",
+     "pos": [
+      0,
+      -0.2,
+      0.08
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_lanyard",
+     "bone": "torso",
+     "pos": [
+      0,
+      0.3,
+      0.12
+     ],
+     "scale": 0.5
+    }
+   ],
+   "fallback": {
+    "shape": "capsule",
+    "color": "#5B6272",
+    "size": [
+     0.5,
+     1.4,
+     0.5
+    ]
+   },
+   "tints": {
+    "*": "#B9C0CC"
+   }
+  },
+  "youtuber_kid": {
+   "src": "models/characters/character_female_b.glb",
+   "scale": 1.6,
+   "tags": [
+    "character",
+    "enemy",
+    "r1"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   },
+   "attach": [
+    {
+     "factory": "acc_phone",
+     "bone": "arm-right",
+     "pos": [
+      0,
+      -0.22,
+      0.06
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_ring_light",
+     "bone": "head",
+     "pos": [
+      0,
+      0.6,
+      0
+     ],
+     "scale": 0.5
+    }
+   ],
+   "fallback": {
+    "shape": "capsule",
+    "color": "#5B6272",
+    "size": [
+     0.5,
+     1.4,
+     0.5
+    ]
+   }
+  },
+  "camera_dad": {
+   "src": "models/characters/character_male_g.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "enemy",
+    "r1"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   },
+   "attach": [
+    {
+     "factory": "acc_bathrobe",
+     "bone": "torso",
+     "pos": [
+      0,
+      0.15,
+      0
+     ],
+     "scale": 0.5,
+     "params": {
+      "color": "duskBlue"
+     }
+    },
+    {
+     "factory": "acc_tripod_cam",
+     "pos": [
+      0.55,
+      0,
+      0.2
+     ],
+     "scale": 0.5
+    }
+   ],
+   "fallback": {
+    "shape": "capsule",
+    "color": "#5B6272",
+    "size": [
+     0.5,
+     1.4,
+     0.5
+    ]
+   }
+  },
+  "aunty": {
+   "src": "models/characters/character_female_d.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "enemy",
+    "r3"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   },
+   "attach": [
+    {
+     "factory": "acc_saree",
+     "bone": "torso",
+     "pos": [
+      0,
+      0.15,
+      0
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_hair_bun",
+     "bone": "head",
+     "pos": [
+      0,
+      0.25,
+      -0.12
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_round_glasses",
+     "bone": "head",
+     "pos": [
+      0,
+      0.15,
+      0.15
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_tiffin",
+     "bone": "arm-right",
+     "pos": [
+      0,
+      -0.15,
+      0.05
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_shawl",
+     "bone": "torso",
+     "pos": [
+      0,
+      0.32,
+      0
+     ],
+     "scale": 0.5
+    }
+   ],
+   "fallback": {
+    "shape": "capsule",
+    "color": "#5B6272",
+    "size": [
+     0.5,
+     1.4,
+     0.5
+    ]
+   }
+  },
+  "elite_agent": {
+   "src": "models/characters/character_soldier.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "enemy",
+    "r4"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   },
+   "attach": [
+    {
+     "factory": "acc_vest",
+     "bone": "torso",
+     "pos": [
+      0,
+      0.3,
+      0
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_helmet",
+     "bone": "head",
+     "pos": [
+      0,
+      0.22,
+      0
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_net_launcher",
+     "bone": "arm-right",
+     "pos": [
+      0,
+      -0.2,
+      0.1
+     ],
+     "scale": 0.5
+    }
+   ],
+   "fallback": {
+    "shape": "capsule",
+    "color": "#5B6272",
+    "size": [
+     0.5,
+     1.4,
+     0.5
+    ]
+   }
+  },
+  "kid_sleeping": {
+   "src": "models/characters/character_female_f.glb",
+   "scale": 1.5,
+   "tags": [
+    "character",
+    "npc",
+    "interior"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   },
+   "attach": [
+    {
+     "factory": "acc_nightcap",
+     "bone": "head",
+     "pos": [
+      0,
+      0.28,
+      0
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_teddy",
+     "bone": "arm-left",
+     "pos": [
+      0,
+      -0.25,
+      0.08
+     ],
+     "scale": 0.5
+    }
+   ],
+   "fallback": {
+    "shape": "capsule",
+    "color": "#5B6272",
+    "size": [
+     0.5,
+     1.4,
+     0.5
+    ]
+   }
+  },
+  "parent": {
+   "src": "models/characters/character_female_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "enemy",
+    "interior"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   },
+   "attach": [
+    {
+     "factory": "acc_curlers",
+     "bone": "head",
+     "pos": [
+      0,
+      0.3,
+      0
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_flashlight",
+     "bone": "arm-right",
+     "pos": [
+      0,
+      -0.22,
+      0.08
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_bathrobe",
+     "bone": "torso",
+     "pos": [
+      0,
+      0.15,
+      0
+     ],
+     "scale": 0.5,
+     "params": {
+      "color": "pine"
+     }
+    }
+   ],
+   "fallback": {
+    "shape": "capsule",
+    "color": "#5B6272",
+    "size": [
+     0.5,
+     1.4,
+     0.5
+    ]
+   }
+  },
+  "grandpa": {
+   "src": "models/characters/character_male_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "npc",
+    "interior",
+    "r3"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   },
+   "attach": [
+    {
+     "factory": "acc_mundu",
+     "bone": "torso",
+     "pos": [
+      0,
+      0.15,
+      0
+     ],
+     "scale": 0.5
+    },
+    {
+     "factory": "acc_round_glasses",
+     "bone": "head",
+     "pos": [
+      0,
+      0.15,
+      0.15
+     ],
+     "scale": 0.5,
+     "params": {
+      "color": "gastGrey"
+     }
+    },
+    {
+     "factory": "acc_walking_stick",
+     "bone": "arm-right",
+     "pos": [
+      0,
+      0,
+      0.05
+     ],
+     "scale": 0.5
+    }
+   ],
+   "fallback": {
+    "shape": "capsule",
+    "color": "#5B6272",
+    "size": [
+     0.5,
+     1.4,
+     0.5
+    ]
+   }
+  },
+  "elf": {
+   "src": "models/characters/character_male_b.glb",
+   "scale": 1.3,
+   "tags": [
+    "character",
+    "npc",
+    "r4"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   },
+   "attach": [
+    {
+     "factory": "acc_elf_hat",
+     "bone": "head",
+     "pos": [
+      0,
+      0.28,
+      0
+     ],
+     "scale": 0.5
+    }
+   ],
+   "fallback": {
+    "shape": "capsule",
+    "color": "#5B6272",
+    "size": [
+     0.5,
+     1.4,
+     0.5
+    ]
+   }
+  },
+  "chr_alien": {
+   "src": "models/characters/character_alien.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_female_a": {
+   "src": "models/characters/character_female_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_female_b": {
+   "src": "models/characters/character_female_b.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_female_c": {
+   "src": "models/characters/character_female_c.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_female_d": {
+   "src": "models/characters/character_female_d.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_female_e": {
+   "src": "models/characters/character_female_e.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_female_f": {
+   "src": "models/characters/character_female_f.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_knight": {
+   "src": "models/characters/character_knight.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_male_a": {
+   "src": "models/characters/character_male_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_male_b": {
+   "src": "models/characters/character_male_b.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_male_c": {
+   "src": "models/characters/character_male_c.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_male_d": {
+   "src": "models/characters/character_male_d.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_male_e": {
+   "src": "models/characters/character_male_e.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_male_f": {
+   "src": "models/characters/character_male_f.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_male_g": {
+   "src": "models/characters/character_male_g.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_raider": {
+   "src": "models/characters/character_raider.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_robot": {
+   "src": "models/characters/character_robot.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_soldier": {
+   "src": "models/characters/character_soldier.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_worker": {
+   "src": "models/characters/character_worker.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "chr_zombie": {
+   "src": "models/characters/character_zombie.glb",
+   "scale": 2.0,
+   "tags": [
+    "character",
+    "base"
+   ],
+   "anims": {
+    "idle": "idle",
+    "walk": "walk",
+    "run": "sprint",
+    "attack": "attack-melee-right",
+    "hit": "emote-no",
+    "stunned": "die",
+    "celebrate": "emote-yes"
+   }
+  },
+  "lantern_star_gold": {
+   "factory": "keralaStarLantern",
+   "params": {
+    "color": "gold"
+   },
+   "tags": [
+    "prop",
+    "r3",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "lantern_star_magenta": {
+   "factory": "keralaStarLantern",
+   "params": {
+    "color": "magenta"
+   },
+   "tags": [
+    "prop",
+    "r3",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "lantern_star_cyan": {
+   "factory": "keralaStarLantern",
+   "params": {
+    "color": "lanternCyan"
+   },
+   "tags": [
+    "prop",
+    "r3",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "coconut_palm": {
+   "factory": "coconutPalm",
+   "params": {},
+   "tags": [
+    "nature",
+    "r3",
+    "procedural"
+   ]
+  },
+  "coconut_palm_tall": {
+   "factory": "coconutPalm",
+   "params": {
+    "height": 6,
+    "lean": 12
+   },
+   "tags": [
+    "nature",
+    "r3",
+    "procedural"
+   ]
+  },
+  "houseboat": {
+   "factory": "houseboat",
+   "params": {},
+   "tags": [
+    "prop",
+    "r3",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "church_facade": {
+   "factory": "churchFacade",
+   "params": {
+    "lit": true
+   },
+   "tags": [
+    "building",
+    "r3",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "church_facade_dark": {
+   "factory": "churchFacade",
+   "params": {
+    "lit": false
+   },
+   "tags": [
+    "building",
+    "r3",
+    "procedural"
+   ]
+  },
+  "chimney_brick": {
+   "factory": "chimney",
+   "params": {
+    "variant": "brick"
+   },
+   "tags": [
+    "prop",
+    "r1",
+    "procedural"
+   ]
+  },
+  "chimney_brick_locked": {
+   "factory": "chimney",
+   "params": {
+    "variant": "brick",
+    "locked": true
+   },
+   "tags": [
+    "prop",
+    "r1",
+    "procedural"
+   ]
+  },
+  "chimney_clay": {
+   "factory": "chimney",
+   "params": {
+    "variant": "clay"
+   },
+   "tags": [
+    "prop",
+    "r3",
+    "procedural"
+   ]
+  },
+  "chimney_clay_locked": {
+   "factory": "chimney",
+   "params": {
+    "variant": "clay",
+    "locked": true
+   },
+   "tags": [
+    "prop",
+    "r3",
+    "procedural"
+   ]
+  },
+  "chimney_vent": {
+   "factory": "chimney",
+   "params": {
+    "variant": "vent"
+   },
+   "tags": [
+    "prop",
+    "r2",
+    "procedural"
+   ]
+  },
+  "chimney_vent_locked": {
+   "factory": "chimney",
+   "params": {
+    "variant": "vent",
+    "locked": true
+   },
+   "tags": [
+    "prop",
+    "r2",
+    "procedural"
+   ]
+  },
+  "chimney_hq": {
+   "factory": "chimney",
+   "params": {
+    "variant": "hq"
+   },
+   "tags": [
+    "prop",
+    "r4",
+    "procedural"
+   ]
+  },
+  "chimney_hq_locked": {
+   "factory": "chimney",
+   "params": {
+    "variant": "hq",
+    "locked": true
+   },
+   "tags": [
+    "prop",
+    "r4",
+    "procedural"
+   ]
+  },
+  "gift_classic": {
+   "factory": "gift",
+   "params": {
+    "variant": "classic"
+   },
+   "tags": [
+    "prop",
+    "r1",
+    "procedural"
+   ]
+  },
+  "gift_holly": {
+   "factory": "gift",
+   "params": {
+    "variant": "holly"
+   },
+   "tags": [
+    "prop",
+    "r1",
+    "procedural"
+   ]
+  },
+  "gift_snowflake": {
+   "factory": "gift",
+   "params": {
+    "variant": "snowflake"
+   },
+   "tags": [
+    "prop",
+    "r2",
+    "procedural"
+   ]
+  },
+  "gift_golden": {
+   "factory": "gift",
+   "params": {
+    "variant": "golden"
+   },
+   "tags": [
+    "prop",
+    "procedural"
+   ]
+  },
+  "gift_star": {
+   "factory": "gift",
+   "params": {
+    "variant": "star"
+   },
+   "tags": [
+    "prop",
+    "r3",
+    "procedural"
+   ]
+  },
+  "milk_cookies": {
+   "factory": "milkCookies",
+   "params": {},
+   "tags": [
+    "interior",
+    "procedural"
+   ]
+  },
+  "plum_cake": {
+   "factory": "milkCookies",
+   "params": {
+    "kerala": true
+   },
+   "tags": [
+    "interior",
+    "r3",
+    "procedural"
+   ]
+  },
+  "toy_train": {
+   "factory": "noisyToy",
+   "params": {
+    "variant": "train"
+   },
+   "tags": [
+    "interior",
+    "procedural"
+   ]
+  },
+  "toy_duck": {
+   "factory": "noisyToy",
+   "params": {
+    "variant": "duck"
+   },
+   "tags": [
+    "interior",
+    "procedural"
+   ]
+  },
+  "toy_blocks": {
+   "factory": "noisyToy",
+   "params": {
+    "variant": "blocks"
+   },
+   "tags": [
+    "interior",
+    "procedural"
+   ]
+  },
+  "snow_pile": {
+   "factory": "snowPile",
+   "params": {},
+   "tags": [
+    "prop",
+    "r1",
+    "procedural"
+   ]
+  },
+  "snow_pile_big": {
+   "factory": "snowPile",
+   "params": {
+    "size": 1.8
+   },
+   "tags": [
+    "prop",
+    "r1",
+    "procedural"
+   ]
+  },
+  "snow_cap": {
+   "factory": "snowCap",
+   "params": {
+    "w": 3,
+    "d": 2
+   },
+   "tags": [
+    "prop",
+    "r1",
+    "procedural"
+   ]
+  },
+  "canal_water": {
+   "factory": "canalWater",
+   "params": {
+    "w": 8,
+    "d": 8
+   },
+   "tags": [
+    "prop",
+    "r3",
+    "procedural"
+   ]
+  },
+  "lamp_post_kerala": {
+   "factory": "lampPostKerala",
+   "params": {},
+   "tags": [
+    "prop",
+    "r3",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "drone": {
+   "factory": "surveillanceDrone",
+   "params": {},
+   "tags": [
+    "enemy",
+    "r2",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "gast_barrier": {
+   "factory": "gastBarrier",
+   "params": {},
+   "tags": [
+    "prop",
+    "r1",
+    "r2",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "gast_sign": {
+   "factory": "gastSign",
+   "params": {},
+   "tags": [
+    "prop",
+    "r1",
+    "r2",
+    "r4",
+    "procedural"
+   ]
+  },
+  "gast_sign_wall": {
+   "factory": "gastSign",
+   "params": {
+    "kind": "wall"
+   },
+   "tags": [
+    "prop",
+    "r4",
+    "procedural"
+   ]
+  },
+  "searchlight": {
+   "factory": "searchlight",
+   "params": {},
+   "tags": [
+    "enemy",
+    "r2",
+    "r4",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "wanted_poster": {
+   "factory": "wantedPoster",
+   "params": {},
+   "tags": [
+    "prop",
+    "r1",
+    "r2",
+    "procedural"
+   ]
+  },
+  "wanted_poster_post": {
+   "factory": "wantedPoster",
+   "params": {
+    "kind": "post"
+   },
+   "tags": [
+    "prop",
+    "r1",
+    "procedural"
+   ]
+  },
+  "krampus": {
+   "factory": "krampus",
+   "params": {},
+   "tags": [
+    "boss",
+    "r4",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "scanner_gate": {
+   "factory": "scannerGate",
+   "params": {},
+   "tags": [
+    "prop",
+    "r2",
+    "r4",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "neon_sign": {
+   "factory": "neonSign",
+   "params": {},
+   "tags": [
+    "prop",
+    "r2",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "neon_sign_violet": {
+   "factory": "neonSign",
+   "params": {
+    "color": "neonViolet",
+    "text": "SANTA-FREE ZONE"
+   },
+   "tags": [
+    "prop",
+    "r2",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "water_tower": {
+   "factory": "waterTower",
+   "params": {},
+   "tags": [
+    "prop",
+    "r2",
+    "procedural"
+   ]
+  },
+  "candy_cane_tower": {
+   "factory": "candyCaneTower",
+   "params": {},
+   "tags": [
+    "building",
+    "r4",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "elf_pen": {
+   "factory": "elfPen",
+   "params": {},
+   "tags": [
+    "prop",
+    "r4",
+    "procedural"
+   ]
+  },
+  "krampus_bell": {
+   "factory": "krampusBell",
+   "params": {},
+   "tags": [
+    "prop",
+    "r4",
+    "procedural"
+   ]
+  },
+  "smart_speaker": {
+   "factory": "smartSpeaker",
+   "params": {},
+   "tags": [
+    "interior",
+    "r2",
+    "procedural",
+    "emissive"
+   ]
+  },
+  "acc_santa_hat": {
+   "factory": "acc_santa_hat",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_beard": {
+   "factory": "acc_beard",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_belly": {
+   "factory": "acc_belly",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_sack": {
+   "factory": "acc_sack",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_candy_cane": {
+   "factory": "acc_candy_cane",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_sunglasses": {
+   "factory": "acc_sunglasses",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_clipboard": {
+   "factory": "acc_clipboard",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_lanyard": {
+   "factory": "acc_lanyard",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_phone": {
+   "factory": "acc_phone",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_ring_light": {
+   "factory": "acc_ring_light",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_bathrobe": {
+   "factory": "acc_bathrobe",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_tripod_cam": {
+   "factory": "acc_tripod_cam",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_saree": {
+   "factory": "acc_saree",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_shawl": {
+   "factory": "acc_shawl",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_tiffin": {
+   "factory": "acc_tiffin",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_hair_bun": {
+   "factory": "acc_hair_bun",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_round_glasses": {
+   "factory": "acc_round_glasses",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_vest": {
+   "factory": "acc_vest",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_net_launcher": {
+   "factory": "acc_net_launcher",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_helmet": {
+   "factory": "acc_helmet",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_nightcap": {
+   "factory": "acc_nightcap",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_teddy": {
+   "factory": "acc_teddy",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_curlers": {
+   "factory": "acc_curlers",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_flashlight": {
+   "factory": "acc_flashlight",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_elf_hat": {
+   "factory": "acc_elf_hat",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_mundu": {
+   "factory": "acc_mundu",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "acc_walking_stick": {
+   "factory": "acc_walking_stick",
+   "tags": [
+    "accessory",
+    "procedural"
+   ],
+   "scale": 2
+  },
+  "glow_bulb": {
+   "factory": "glow_bulb",
+   "tags": [
+    "accessory",
+    "procedural"
+   ]
+  },
+  "city_building_a": {
+   "src": "models/city/building_a.glb",
+   "scale": 2.6,
+   "tags": [
+    "building",
+    "r2"
+   ]
+  },
+  "city_building_b": {
+   "src": "models/city/building_b.glb",
+   "scale": 2.6,
+   "tags": [
+    "building",
+    "r2"
+   ]
+  },
+  "city_building_c": {
+   "src": "models/city/building_c.glb",
+   "scale": 2.6,
+   "tags": [
+    "building",
+    "r2"
+   ]
+  },
+  "city_building_d": {
+   "src": "models/city/building_d.glb",
+   "scale": 2.6,
+   "tags": [
+    "building",
+    "r2"
+   ]
+  },
+  "city_building_e": {
+   "src": "models/city/building_e.glb",
+   "scale": 2.6,
+   "tags": [
+    "building",
+    "r2"
+   ]
+  },
+  "city_building_f": {
+   "src": "models/city/building_f.glb",
+   "scale": 2.6,
+   "tags": [
+    "building",
+    "r2"
+   ]
+  },
+  "city_building_g": {
+   "src": "models/city/building_g.glb",
+   "scale": 2.6,
+   "tags": [
+    "building",
+    "r2"
+   ]
+  },
+  "city_building_h": {
+   "src": "models/city/building_h.glb",
+   "scale": 2.6,
+   "tags": [
+    "building",
+    "r2"
+   ]
+  },
+  "city_building_skyscraper_a": {
+   "src": "models/city/building_skyscraper_a.glb",
+   "scale": 2.6,
+   "tags": [
+    "building",
+    "r2"
+   ]
+  },
+  "city_building_skyscraper_b": {
+   "src": "models/city/building_skyscraper_b.glb",
+   "scale": 2.6,
+   "tags": [
+    "building",
+    "r2"
+   ]
+  },
+  "city_building_type_a": {
+   "src": "models/city/building_type_a.glb",
+   "scale": 2.6,
+   "tags": [
+    "house",
+    "r1",
+    "r2"
+   ]
+  },
+  "city_building_type_b": {
+   "src": "models/city/building_type_b.glb",
+   "scale": 2.6,
+   "tags": [
+    "house",
+    "r1",
+    "r2"
+   ]
+  },
+  "city_building_type_c": {
+   "src": "models/city/building_type_c.glb",
+   "scale": 2.6,
+   "tags": [
+    "house",
+    "r1",
+    "r2"
+   ]
+  },
+  "city_building_type_d": {
+   "src": "models/city/building_type_d.glb",
+   "scale": 2.6,
+   "tags": [
+    "house",
+    "r1",
+    "r2"
+   ]
+  },
+  "city_building_type_e": {
+   "src": "models/city/building_type_e.glb",
+   "scale": 2.6,
+   "tags": [
+    "house",
+    "r1",
+    "r2"
+   ]
+  },
+  "city_building_type_f": {
+   "src": "models/city/building_type_f.glb",
+   "scale": 2.6,
+   "tags": [
+    "house",
+    "r1",
+    "r2"
+   ]
+  },
+  "city_building_type_g": {
+   "src": "models/city/building_type_g.glb",
+   "scale": 2.6,
+   "tags": [
+    "house",
+    "r1",
+    "r2"
+   ]
+  },
+  "city_building_type_h": {
+   "src": "models/city/building_type_h.glb",
+   "scale": 2.6,
+   "tags": [
+    "house",
+    "r1",
+    "r2"
+   ]
+  },
+  "city_construction_barrier": {
+   "src": "models/city/construction_barrier.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_construction_cone": {
+   "src": "models/city/construction_cone.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_detail_awning": {
+   "src": "models/city/detail_awning.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_detail_awning_wide": {
+   "src": "models/city/detail_awning_wide.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_detail_parasol_a": {
+   "src": "models/city/detail_parasol_a.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_driveway_short": {
+   "src": "models/city/driveway_short.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_dumpster": {
+   "src": "models/city/dumpster.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_electricity_pole": {
+   "src": "models/city/electricity_pole.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_electricity_wires": {
+   "src": "models/city/electricity_wires.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_fence": {
+   "src": "models/city/fence.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_light_curved": {
+   "src": "models/city/light_curved.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_light_square": {
+   "src": "models/city/light_square.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_low_detail_building_a": {
+   "src": "models/city/low_detail_building_a.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_low_detail_building_b": {
+   "src": "models/city/low_detail_building_b.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_low_detail_building_c": {
+   "src": "models/city/low_detail_building_c.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_low_detail_building_wide_a": {
+   "src": "models/city/low_detail_building_wide_a.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_path_short": {
+   "src": "models/city/path_short.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_planter": {
+   "src": "models/city/planter.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_road_bend": {
+   "src": "models/city/road_bend.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_road_crossing": {
+   "src": "models/city/road_crossing.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_road_crossroad": {
+   "src": "models/city/road_crossroad.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_road_end": {
+   "src": "models/city/road_end.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_road_intersection": {
+   "src": "models/city/road_intersection.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_road_side": {
+   "src": "models/city/road_side.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_road_sign_stop": {
+   "src": "models/city/road_sign_stop.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_road_sign_street": {
+   "src": "models/city/road_sign_street.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_road_square": {
+   "src": "models/city/road_square.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_road_straight": {
+   "src": "models/city/road_straight.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_road_straight_barrier": {
+   "src": "models/city/road_straight_barrier.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_sign_highway": {
+   "src": "models/city/sign_highway.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_tile_low": {
+   "src": "models/city/tile_low.glb",
+   "scale": 2.6,
+   "tags": [
+    "road",
+    "r2"
+   ]
+  },
+  "city_traffic_light": {
+   "src": "models/city/traffic_light.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_tree_large": {
+   "src": "models/city/tree_large.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "city_tree_small": {
+   "src": "models/city/tree_small.glb",
+   "scale": 2.6,
+   "tags": [
+    "city"
+   ]
+  },
+  "fur_bathroom_sink": {
+   "src": "models/furniture/bathroom_sink.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_bathtub": {
+   "src": "models/furniture/bathtub.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_bear": {
+   "src": "models/furniture/bear.glb",
+   "scale": 2.0,
+   "tags": [
+    "interior",
+    "furniture"
+   ]
+  },
+  "fur_bed_bunk": {
+   "src": "models/furniture/bed_bunk.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_bed_double": {
+   "src": "models/furniture/bed_double.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_bed_single": {
+   "src": "models/furniture/bed_single.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_bookcase_closed": {
+   "src": "models/furniture/bookcase_closed.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_bookcase_closed_doors": {
+   "src": "models/furniture/bookcase_closed_doors.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_bookcase_open": {
+   "src": "models/furniture/bookcase_open.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_books": {
+   "src": "models/furniture/books.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_cabinet_bed": {
+   "src": "models/furniture/cabinet_bed.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_cabinet_television": {
+   "src": "models/furniture/cabinet_television.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_cardboard_box_closed": {
+   "src": "models/furniture/cardboard_box_closed.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_chair": {
+   "src": "models/furniture/chair.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_chair_cushion": {
+   "src": "models/furniture/chair_cushion.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_chair_desk": {
+   "src": "models/furniture/chair_desk.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_coat_rack": {
+   "src": "models/furniture/coat_rack.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_computer_screen": {
+   "src": "models/furniture/computer_screen.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_desk": {
+   "src": "models/furniture/desk.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_doorway": {
+   "src": "models/furniture/doorway.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_doorway_front": {
+   "src": "models/furniture/doorway_front.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_floor_corner": {
+   "src": "models/furniture/floor_corner.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_floor_full": {
+   "src": "models/furniture/floor_full.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_floor_half": {
+   "src": "models/furniture/floor_half.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_kitchen_bar": {
+   "src": "models/furniture/kitchen_bar.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_kitchen_cabinet": {
+   "src": "models/furniture/kitchen_cabinet.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_kitchen_cabinet_upper": {
+   "src": "models/furniture/kitchen_cabinet_upper.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_kitchen_fridge": {
+   "src": "models/furniture/kitchen_fridge.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_kitchen_fridge_large": {
+   "src": "models/furniture/kitchen_fridge_large.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_kitchen_sink": {
+   "src": "models/furniture/kitchen_sink.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_kitchen_stove": {
+   "src": "models/furniture/kitchen_stove.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_lamp_round_floor": {
+   "src": "models/furniture/lamp_round_floor.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ],
+   "emissive": {
+    "lamp": {
+     "color": "#FFB547",
+     "intensity": 1.6
+    }
+   }
+  },
+  "fur_lamp_round_table": {
+   "src": "models/furniture/lamp_round_table.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ],
+   "emissive": {
+    "lamp": {
+     "color": "#FFB547",
+     "intensity": 1.6
+    }
+   }
+  },
+  "fur_lamp_square_table": {
+   "src": "models/furniture/lamp_square_table.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ],
+   "emissive": {
+    "lamp": {
+     "color": "#FFB547",
+     "intensity": 1.6
+    }
+   }
+  },
+  "fur_lamp_wall": {
+   "src": "models/furniture/lamp_wall.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ],
+   "emissive": {
+    "lamp": {
+     "color": "#FFB547",
+     "intensity": 1.6
+    }
+   }
+  },
+  "fur_laptop": {
+   "src": "models/furniture/laptop.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_lounge_chair": {
+   "src": "models/furniture/lounge_chair.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_lounge_chair_relax": {
+   "src": "models/furniture/lounge_chair_relax.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_lounge_sofa": {
+   "src": "models/furniture/lounge_sofa.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_lounge_sofa_corner": {
+   "src": "models/furniture/lounge_sofa_corner.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_lounge_sofa_long": {
+   "src": "models/furniture/lounge_sofa_long.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_pillow": {
+   "src": "models/furniture/pillow.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_plant_small1": {
+   "src": "models/furniture/plant_small1.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_potted_plant": {
+   "src": "models/furniture/potted_plant.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_radio": {
+   "src": "models/furniture/radio.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_rug_doormat": {
+   "src": "models/furniture/rug_doormat.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_rug_rectangle": {
+   "src": "models/furniture/rug_rectangle.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_rug_round": {
+   "src": "models/furniture/rug_round.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_shower": {
+   "src": "models/furniture/shower.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_side_table": {
+   "src": "models/furniture/side_table.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_stairs": {
+   "src": "models/furniture/stairs.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_table": {
+   "src": "models/furniture/table.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_table_cloth": {
+   "src": "models/furniture/table_cloth.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_table_coffee": {
+   "src": "models/furniture/table_coffee.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_table_round": {
+   "src": "models/furniture/table_round.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_television_modern": {
+   "src": "models/furniture/television_modern.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_television_vintage": {
+   "src": "models/furniture/television_vintage.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_toilet": {
+   "src": "models/furniture/toilet.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_trashcan": {
+   "src": "models/furniture/trashcan.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_wall": {
+   "src": "models/furniture/wall.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_wall_corner": {
+   "src": "models/furniture/wall_corner.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_wall_doorway": {
+   "src": "models/furniture/wall_doorway.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_wall_half": {
+   "src": "models/furniture/wall_half.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "fur_wall_window": {
+   "src": "models/furniture/wall_window.glb",
+   "scale": 2.0,
+   "tags": [
+    "furniture"
+   ]
+  },
+  "hol_bench": {
+   "src": "models/holiday/bench.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_bench_short": {
+   "src": "models/holiday/bench_short.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_cabin_corner": {
+   "src": "models/holiday/cabin_corner.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_corner_bottom": {
+   "src": "models/holiday/cabin_corner_bottom.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_corner_logs": {
+   "src": "models/holiday/cabin_corner_logs.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_door_rotate": {
+   "src": "models/holiday/cabin_door_rotate.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_doorway": {
+   "src": "models/holiday/cabin_doorway.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_doorway_center": {
+   "src": "models/holiday/cabin_doorway_center.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_fence": {
+   "src": "models/holiday/cabin_fence.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_roof": {
+   "src": "models/holiday/cabin_roof.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_roof_chimney": {
+   "src": "models/holiday/cabin_roof_chimney.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_roof_corner": {
+   "src": "models/holiday/cabin_roof_corner.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_roof_dormer": {
+   "src": "models/holiday/cabin_roof_dormer.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_roof_point": {
+   "src": "models/holiday/cabin_roof_point.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_roof_snow": {
+   "src": "models/holiday/cabin_roof_snow.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_roof_snow_chimney": {
+   "src": "models/holiday/cabin_roof_snow_chimney.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_roof_snow_corner": {
+   "src": "models/holiday/cabin_roof_snow_corner.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_roof_snow_point": {
+   "src": "models/holiday/cabin_roof_snow_point.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_wall": {
+   "src": "models/holiday/cabin_wall.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_wall_low": {
+   "src": "models/holiday/cabin_wall_low.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_wall_roof": {
+   "src": "models/holiday/cabin_wall_roof.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_wall_wreath": {
+   "src": "models/holiday/cabin_wall_wreath.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_window_a": {
+   "src": "models/holiday/cabin_window_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_window_b": {
+   "src": "models/holiday/cabin_window_b.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_cabin_window_large": {
+   "src": "models/holiday/cabin_window_large.glb",
+   "scale": 2.0,
+   "tags": [
+    "building",
+    "r1"
+   ]
+  },
+  "hol_candy_cane_green": {
+   "src": "models/holiday/candy_cane_green.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_candy_cane_red": {
+   "src": "models/holiday/candy_cane_red.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_festivus_pole": {
+   "src": "models/holiday/festivus_pole.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_floor_stone": {
+   "src": "models/holiday/floor_stone.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_floor_wood": {
+   "src": "models/holiday/floor_wood.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_floor_wood_snow": {
+   "src": "models/holiday/floor_wood_snow.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_gingerbread_man": {
+   "src": "models/holiday/gingerbread_man.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_gingerbread_woman": {
+   "src": "models/holiday/gingerbread_woman.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_lantern": {
+   "src": "models/holiday/lantern.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ],
+   "attach": [
+    {
+     "factory": "glow_bulb",
+     "pos": [
+      0,
+      1.45,
+      0
+     ]
+    }
+   ]
+  },
+  "hol_lantern_hanging": {
+   "src": "models/holiday/lantern_hanging.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_lights_colored": {
+   "src": "models/holiday/lights_colored.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_lights_green": {
+   "src": "models/holiday/lights_green.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_lights_red": {
+   "src": "models/holiday/lights_red.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_nutcracker": {
+   "src": "models/holiday/nutcracker.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_present_a_cube": {
+   "src": "models/holiday/present_a_cube.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_present_a_rectangle": {
+   "src": "models/holiday/present_a_rectangle.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_present_a_round": {
+   "src": "models/holiday/present_a_round.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_present_b_cube": {
+   "src": "models/holiday/present_b_cube.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_present_b_rectangle": {
+   "src": "models/holiday/present_b_rectangle.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_present_b_round": {
+   "src": "models/holiday/present_b_round.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_reindeer": {
+   "src": "models/holiday/reindeer.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_rocks_large": {
+   "src": "models/holiday/rocks_large.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_rocks_medium": {
+   "src": "models/holiday/rocks_medium.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_rocks_small": {
+   "src": "models/holiday/rocks_small.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_sled": {
+   "src": "models/holiday/sled.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_sled_long": {
+   "src": "models/holiday/sled_long.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_snow_bunker": {
+   "src": "models/holiday/snow_bunker.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_snow_flat": {
+   "src": "models/holiday/snow_flat.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_snow_flat_large": {
+   "src": "models/holiday/snow_flat_large.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_snow_pile": {
+   "src": "models/holiday/snow_pile.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_snowflake_a": {
+   "src": "models/holiday/snowflake_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_snowman": {
+   "src": "models/holiday/snowman.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_snowman_hat": {
+   "src": "models/holiday/snowman_hat.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_sock_green": {
+   "src": "models/holiday/sock_green.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_sock_red": {
+   "src": "models/holiday/sock_red.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_sock_red_cane": {
+   "src": "models/holiday/sock_red_cane.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_tree": {
+   "src": "models/holiday/tree.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_tree_decorated": {
+   "src": "models/holiday/tree_decorated.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_tree_decorated_snow": {
+   "src": "models/holiday/tree_decorated_snow.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_tree_snow_a": {
+   "src": "models/holiday/tree_snow_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_tree_snow_b": {
+   "src": "models/holiday/tree_snow_b.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_tree_snow_c": {
+   "src": "models/holiday/tree_snow_c.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature",
+    "r1"
+   ]
+  },
+  "hol_wreath": {
+   "src": "models/holiday/wreath.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "hol_wreath_decorated": {
+   "src": "models/holiday/wreath_decorated.glb",
+   "scale": 2.0,
+   "tags": [
+    "prop",
+    "r1"
+   ]
+  },
+  "nat_campfire_logs": {
+   "src": "models/nature/campfire_logs.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_canoe": {
+   "src": "models/nature/canoe.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_cliff_rock": {
+   "src": "models/nature/cliff_rock.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_cliff_stone": {
+   "src": "models/nature/cliff_stone.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_cliff_top_rock": {
+   "src": "models/nature/cliff_top_rock.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_fence_gate": {
+   "src": "models/nature/fence_gate.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_fence_planks": {
+   "src": "models/nature/fence_planks.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_fence_simple": {
+   "src": "models/nature/fence_simple.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_flower_red_a": {
+   "src": "models/nature/flower_red_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_flower_yellow_a": {
+   "src": "models/nature/flower_yellow_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_grass": {
+   "src": "models/nature/grass.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_grass_large": {
+   "src": "models/nature/grass_large.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_grass_leafs": {
+   "src": "models/nature/grass_leafs.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_ground_grass": {
+   "src": "models/nature/ground_grass.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_ground_path_bend": {
+   "src": "models/nature/ground_path_bend.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_ground_path_straight": {
+   "src": "models/nature/ground_path_straight.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_hanging_moss": {
+   "src": "models/nature/hanging_moss.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_log": {
+   "src": "models/nature/log.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_log_stack": {
+   "src": "models/nature/log_stack.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_mushroom_red": {
+   "src": "models/nature/mushroom_red.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_plant_bush": {
+   "src": "models/nature/plant_bush.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_plant_bush_large": {
+   "src": "models/nature/plant_bush_large.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_plant_bush_small": {
+   "src": "models/nature/plant_bush_small.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_platform_grass": {
+   "src": "models/nature/platform_grass.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_rock_large_a": {
+   "src": "models/nature/rock_large_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_rock_large_b": {
+   "src": "models/nature/rock_large_b.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_rock_small_a": {
+   "src": "models/nature/rock_small_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_rock_small_b": {
+   "src": "models/nature/rock_small_b.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_rock_tall_a": {
+   "src": "models/nature/rock_tall_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_sign": {
+   "src": "models/nature/sign.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_statue_column": {
+   "src": "models/nature/statue_column.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_stone_large_a": {
+   "src": "models/nature/stone_large_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_stone_small_a": {
+   "src": "models/nature/stone_small_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_stump_old": {
+   "src": "models/nature/stump_old.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_stump_round": {
+   "src": "models/nature/stump_round.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tent_small_open": {
+   "src": "models/nature/tent_small_open.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_cone": {
+   "src": "models/nature/tree_cone.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_default": {
+   "src": "models/nature/tree_default.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_fat": {
+   "src": "models/nature/tree_fat.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_oak": {
+   "src": "models/nature/tree_oak.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_palm": {
+   "src": "models/nature/tree_palm.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_palm_bend": {
+   "src": "models/nature/tree_palm_bend.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_palm_short": {
+   "src": "models/nature/tree_palm_short.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_palm_tall": {
+   "src": "models/nature/tree_palm_tall.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_pine_default_a": {
+   "src": "models/nature/tree_pine_default_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_pine_ground_a": {
+   "src": "models/nature/tree_pine_ground_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_pine_round_a": {
+   "src": "models/nature/tree_pine_round_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_pine_small_a": {
+   "src": "models/nature/tree_pine_small_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_pine_small_b": {
+   "src": "models/nature/tree_pine_small_b.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_pine_tall_a": {
+   "src": "models/nature/tree_pine_tall_a.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_pine_tall_b": {
+   "src": "models/nature/tree_pine_tall_b.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_simple": {
+   "src": "models/nature/tree_simple.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  },
+  "nat_tree_small": {
+   "src": "models/nature/tree_small.glb",
+   "scale": 2.0,
+   "tags": [
+    "nature"
+   ]
+  }
+ },
+ "audio": {
+  "footstep_carpet_000": {
+   "src": "audio/sfx/footstep_carpet_000.ogg",
+   "volume": 0.7
+  },
+  "footstep_concrete_000": {
+   "src": "audio/sfx/footstep_concrete_000.ogg",
+   "volume": 0.7
+  },
+  "footstep_snow_000": {
+   "src": "audio/sfx/footstep_snow_000.ogg",
+   "volume": 0.7
+  },
+  "footstep_snow_001": {
+   "src": "audio/sfx/footstep_snow_001.ogg",
+   "volume": 0.7
+  },
+  "footstep_snow_002": {
+   "src": "audio/sfx/footstep_snow_002.ogg",
+   "volume": 0.7
+  },
+  "footstep_snow_003": {
+   "src": "audio/sfx/footstep_snow_003.ogg",
+   "volume": 0.7
+  },
+  "footstep_wood_000": {
+   "src": "audio/sfx/footstep_wood_000.ogg",
+   "volume": 0.7
+  },
+  "footstep_wood_001": {
+   "src": "audio/sfx/footstep_wood_001.ogg",
+   "volume": 0.7
+  },
+  "footstep_wood_002": {
+   "src": "audio/sfx/footstep_wood_002.ogg",
+   "volume": 0.7
+  },
+  "impact_bell_heavy_000": {
+   "src": "audio/sfx/impact_bell_heavy_000.ogg",
+   "volume": 0.7
+  },
+  "impact_generic_light_000": {
+   "src": "audio/sfx/impact_generic_light_000.ogg",
+   "volume": 0.7
+  },
+  "impact_glass_light_000": {
+   "src": "audio/sfx/impact_glass_light_000.ogg",
+   "volume": 0.7
+  },
+  "impact_metal_light_000": {
+   "src": "audio/sfx/impact_metal_light_000.ogg",
+   "volume": 0.7
+  },
+  "impact_punch_heavy_000": {
+   "src": "audio/sfx/impact_punch_heavy_000.ogg",
+   "volume": 0.7
+  },
+  "impact_punch_medium_000": {
+   "src": "audio/sfx/impact_punch_medium_000.ogg",
+   "volume": 0.7
+  },
+  "impact_soft_heavy_000": {
+   "src": "audio/sfx/impact_soft_heavy_000.ogg",
+   "volume": 0.7
+  },
+  "impact_soft_medium_000": {
+   "src": "audio/sfx/impact_soft_medium_000.ogg",
+   "volume": 0.7
+  },
+  "impact_wood_light_000": {
+   "src": "audio/sfx/impact_wood_light_000.ogg",
+   "volume": 0.7
+  },
+  "impact_wood_medium_000": {
+   "src": "audio/sfx/impact_wood_medium_000.ogg",
+   "volume": 0.7
+  },
+  "rpg_book_close": {
+   "src": "audio/sfx/rpg_book_close.ogg",
+   "volume": 0.7
+  },
+  "rpg_book_flip1": {
+   "src": "audio/sfx/rpg_book_flip1.ogg",
+   "volume": 0.7
+  },
+  "rpg_book_open": {
+   "src": "audio/sfx/rpg_book_open.ogg",
+   "volume": 0.7
+  },
+  "rpg_cloth1": {
+   "src": "audio/sfx/rpg_cloth1.ogg",
+   "volume": 0.7
+  },
+  "rpg_cloth3": {
+   "src": "audio/sfx/rpg_cloth3.ogg",
+   "volume": 0.7
+  },
+  "rpg_cloth_belt": {
+   "src": "audio/sfx/rpg_cloth_belt.ogg",
+   "volume": 0.7
+  },
+  "rpg_creak1": {
+   "src": "audio/sfx/rpg_creak1.ogg",
+   "volume": 0.7
+  },
+  "rpg_creak2": {
+   "src": "audio/sfx/rpg_creak2.ogg",
+   "volume": 0.7
+  },
+  "rpg_door_close_1": {
+   "src": "audio/sfx/rpg_door_close_1.ogg",
+   "volume": 0.7
+  },
+  "rpg_door_open_1": {
+   "src": "audio/sfx/rpg_door_open_1.ogg",
+   "volume": 0.7
+  },
+  "rpg_drop_leather": {
+   "src": "audio/sfx/rpg_drop_leather.ogg",
+   "volume": 0.7
+  },
+  "rpg_handle_coins": {
+   "src": "audio/sfx/rpg_handle_coins.ogg",
+   "volume": 0.7
+  },
+  "rpg_handle_coins2": {
+   "src": "audio/sfx/rpg_handle_coins2.ogg",
+   "volume": 0.7
+  },
+  "rpg_handle_small_leather": {
+   "src": "audio/sfx/rpg_handle_small_leather.ogg",
+   "volume": 0.7
+  },
+  "rpg_metal_click": {
+   "src": "audio/sfx/rpg_metal_click.ogg",
+   "volume": 0.7
+  },
+  "rpg_metal_latch": {
+   "src": "audio/sfx/rpg_metal_latch.ogg",
+   "volume": 0.7
+  },
+  "ui_back_001": {
+   "src": "audio/sfx/ui_back_001.ogg",
+   "volume": 0.7
+  },
+  "ui_click_001": {
+   "src": "audio/sfx/ui_click_001.ogg",
+   "volume": 0.7
+  },
+  "ui_click_003": {
+   "src": "audio/sfx/ui_click_003.ogg",
+   "volume": 0.7
+  },
+  "ui_close_001": {
+   "src": "audio/sfx/ui_close_001.ogg",
+   "volume": 0.7
+  },
+  "ui_confirmation_001": {
+   "src": "audio/sfx/ui_confirmation_001.ogg",
+   "volume": 0.7
+  },
+  "ui_confirmation_002": {
+   "src": "audio/sfx/ui_confirmation_002.ogg",
+   "volume": 0.7
+  },
+  "ui_error_001": {
+   "src": "audio/sfx/ui_error_001.ogg",
+   "volume": 0.7
+  },
+  "ui_error_004": {
+   "src": "audio/sfx/ui_error_004.ogg",
+   "volume": 0.7
+  },
+  "ui_open_001": {
+   "src": "audio/sfx/ui_open_001.ogg",
+   "volume": 0.7
+  },
+  "ui_question_001": {
+   "src": "audio/sfx/ui_question_001.ogg",
+   "volume": 0.7
+  },
+  "ui_select_001": {
+   "src": "audio/sfx/ui_select_001.ogg",
+   "volume": 0.7
+  },
+  "ui_select_003": {
+   "src": "audio/sfx/ui_select_003.ogg",
+   "volume": 0.7
+  },
+  "ui_switch_001": {
+   "src": "audio/sfx/ui_switch_001.ogg",
+   "volume": 0.7
+  },
+  "ui_tick_001": {
+   "src": "audio/sfx/ui_tick_001.ogg",
+   "volume": 0.7
+  },
+  "ui_toggle_001": {
+   "src": "audio/sfx/ui_toggle_001.ogg",
+   "volume": 0.7
+  },
+  "jingle_hit15": {
+   "src": "audio/music/jingle_hit15.ogg",
+   "volume": 0.5
+  },
+  "jingle_nes00": {
+   "src": "audio/music/jingle_nes00.ogg",
+   "volume": 0.5
+  },
+  "jingle_pizzi07": {
+   "src": "audio/music/jingle_pizzi07.ogg",
+   "volume": 0.5
+  },
+  "jingle_sax07": {
+   "src": "audio/music/jingle_sax07.ogg",
+   "volume": 0.5
+  },
+  "jingle_steel01": {
+   "src": "audio/music/jingle_steel01.ogg",
+   "volume": 0.5
+  },
+  "jingle_steel07": {
+   "src": "audio/music/jingle_steel07.ogg",
+   "volume": 0.5
+  },
+  "music_chase_snow_stage": {
+   "src": "audio/music/music_chase_snow_stage.ogg",
+   "volume": 0.5,
+   "loop": true
+  },
+  "music_chase_super_santa": {
+   "src": "audio/music/music_chase_super_santa.ogg",
+   "volume": 0.5,
+   "loop": true
+  },
+  "music_cold_hands": {
+   "src": "audio/music/music_cold_hands.ogg",
+   "volume": 0.5,
+   "loop": true
+  },
+  "music_every_xmas": {
+   "src": "audio/music/music_every_xmas.ogg",
+   "volume": 0.5,
+   "loop": true
+  },
+  "music_snowing_time": {
+   "src": "audio/music/music_snowing_time.ogg",
+   "volume": 0.5,
+   "loop": true
+  },
+  "music_title_snow_globe": {
+   "src": "audio/music/music_title_snow_globe.ogg",
+   "volume": 0.5,
+   "loop": true
+  },
+  "music_village_christmas_synths": {
+   "src": "audio/music/music_village_christmas_synths.ogg",
+   "volume": 0.5,
+   "loop": true
+  },
+  "music_village_of_snow": {
+   "src": "audio/music/music_village_of_snow.ogg",
+   "volume": 0.5,
+   "loop": true
+  }
+ },
+ "vfx": {
+  "circle_01": {
+   "src": "vfx/circle_01.png"
+  },
+  "circle_05": {
+   "src": "vfx/circle_05.png"
+  },
+  "dirt_01": {
+   "src": "vfx/dirt_01.png"
+  },
+  "flare_01": {
+   "src": "vfx/flare_01.png"
+  },
+  "light_01": {
+   "src": "vfx/light_01.png"
+  },
+  "magic_01": {
+   "src": "vfx/magic_01.png"
+  },
+  "magic_03": {
+   "src": "vfx/magic_03.png"
+  },
+  "smoke_01": {
+   "src": "vfx/smoke_01.png"
+  },
+  "smoke_05": {
+   "src": "vfx/smoke_05.png"
+  },
+  "smoke_08": {
+   "src": "vfx/smoke_08.png"
+  },
+  "spark_01": {
+   "src": "vfx/spark_01.png"
+  },
+  "star_01": {
+   "src": "vfx/star_01.png"
+  },
+  "star_04": {
+   "src": "vfx/star_04.png"
+  },
+  "twirl_01": {
+   "src": "vfx/twirl_01.png"
+  }
+ }
 }

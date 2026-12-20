@@ -8,7 +8,9 @@ import '@fontsource/courier-prime/700.css';
 import '@fontsource/gochi-hand/400.css';
 import './ui/styles/tokens.css';
 import './ui/styles/base.css';
+import './ui/styles/gallery.css';
 
+import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EventBus } from './core/events';
 import { Input, attachKeyboard } from './core/input/input';
@@ -25,6 +27,7 @@ import { DebugOverlay } from './debug/overlay';
 import { UIRoot } from './ui/root';
 import { SceneManager } from './scenes/SceneManager';
 import { ExteriorScene } from './scenes/ExteriorScene';
+import { GalleryScene } from './scenes/GalleryScene';
 import type { GameContext } from './scenes/Scene';
 import settingsJson from './data/settings.json';
 import assetsJson from './data/assets.json';
@@ -42,7 +45,11 @@ async function boot(): Promise<void> {
   const input = new Input();
   attachKeyboard(input);
   const view = new View(document.getElementById('game')!, config.render);
-  const post = new Post(view);
+  const mobile = isMobile();
+  view.renderer.shadowMap.enabled = !mobile;
+  view.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const r = config.render;
+  const post = new Post(view, mobile ? r.pixelScaleMobile : r.pixelScaleDesktop, r.bloom);
   const ui = new UIRoot(document.getElementById('ui')!);
   const debug = params.has('debug') ? new DebugOverlay(document.body) : null;
   const loader = new GLTFLoader();
@@ -52,7 +59,7 @@ async function boot(): Promise<void> {
 
   const ctx: GameContext = {
     bus, input, view, post, config, save, ui, debug, assets, audio, params,
-    mobile: isMobile(),
+    mobile,
     settings: () => settings,
   };
 
@@ -71,7 +78,8 @@ async function boot(): Promise<void> {
 
   const scenes = new SceneManager(ctx);
   scenes.register('exterior', () => new ExteriorScene());
-  await scenes.go('exterior');
+  scenes.register('gallery', () => new GalleryScene());
+  await scenes.go(params.has('gallery') ? 'gallery' : 'exterior');
 
   const loop = new Loop((dt, elapsed) => {
     scenes.frame(dt, elapsed);

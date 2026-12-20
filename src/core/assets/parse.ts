@@ -39,6 +39,7 @@ function parseModel(v: V, id: string, raw: Json): ModelDef {
     if (!(SHAPES as readonly string[]).includes(shape)) v.fail(`${p}.fallback.shape`, `must be one of ${SHAPES.join('/')}`);
     fallback = { shape: shape as FallbackDef['shape'], color: v.color(f.color, `${p}.fallback.color`), size: v.vec3(f.size, `${p}.fallback.size`) };
   }
+  const tags = v.arr(o.tags ?? [], `${p}.tags`).map((t, i) => v.str(t, `${p}.tags[${i}]`));
   return {
     src,
     factory,
@@ -52,7 +53,8 @@ function parseModel(v: V, id: string, raw: Json): ModelDef {
     attach,
     hide: v.arr(o.hide ?? [], `${p}.hide`).map((h, i) => v.str(h, `${p}.hide[${i}]`)),
     fallback,
-    tags: v.arr(o.tags ?? [], `${p}.tags`).map((t, i) => v.str(t, `${p}.tags[${i}]`)),
+    tags,
+    center: v.optBool(o.center, `${p}.center`, !tags.includes('character')),
     label: v.optStr(o.label, `${p}.label`),
   };
 }
