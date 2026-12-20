@@ -16,6 +16,8 @@ export interface CameraConfig {
   viewHeightMobile: number;
   distance: number;
   followLerp: number;
+  /** >1 zooms in (effective view height = viewHeight / zoom). */
+  zoom: number;
 }
 
 export interface RenderConfig {
@@ -28,7 +30,13 @@ export interface RenderConfig {
   snowCountMobile: number;
 }
 
+export interface WorldConfig {
+  /** Uniform scale on every character model (and its accessories), on top of each model's own `scale`. */
+  characterScale: number;
+}
+
 export interface SettingsConfig {
+  world: WorldConfig;
   defaults: Settings;
   camera: CameraConfig;
   render: RenderConfig;
@@ -48,7 +56,9 @@ export function parseSettings(raw: Json, file = 'settings.json'): SettingsConfig
   const r = v.obj(o.render, 'render');
   const b = v.obj(r.bloom, 'render.bloom');
   const dbg = v.obj(o.debug ?? {}, 'debug');
+  const w = v.obj(o.world ?? {}, 'world');
   return {
+    world: { characterScale: v.optNum(w.characterScale, 'world.characterScale', 1, 0.05, 5) },
     defaults: {
       musicVolume: v.num(d.musicVolume, 'defaults.musicVolume', 0, 1),
       sfxVolume: v.num(d.sfxVolume, 'defaults.sfxVolume', 0, 1),
@@ -61,6 +71,7 @@ export function parseSettings(raw: Json, file = 'settings.json'): SettingsConfig
       viewHeightMobile: v.num(c.viewHeightMobile, 'camera.viewHeightMobile', 1),
       distance: v.num(c.distance, 'camera.distance', 1),
       followLerp: v.num(c.followLerp, 'camera.followLerp', 0),
+      zoom: v.optNum(c.zoom, 'camera.zoom', 1, 0.1, 10),
     },
     render: {
       maxDpr: v.num(r.maxDpr, 'render.maxDpr', 0.5, 4),

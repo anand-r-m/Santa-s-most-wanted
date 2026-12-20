@@ -67,11 +67,14 @@ function rampOf(data, col, band) {
   return L.map((v) => Math.max(0.55, v / max));
 }
 
-function classify(cell, isHead) {
+function classify(cell, isHead, def) {
   const s = cell.strip.join(',');
   if (s === SKIN.join(',')) return null;
   if (isHead) {
-    if (EYE_STRIPS.has(s) && cell.stripHeadCount <= 80) return null;
+    if (EYE_STRIPS.has(s) && cell.stripHeadCount <= 80) {
+      // def.fringeY: dark fringe/visor cells above this height become 'hair' (e.g. white fur band) instead of staying black
+      return def.fringeY !== undefined && cell.meanY >= def.fringeY ? 'hair' : null;
+    }
     return cell.meanY >= 0.6 ? 'hat' : 'hair';
   }
   if (cell.maxY <= 0.105) return 'boots';
@@ -117,7 +120,7 @@ async function build(id, def, pal) {
     const slotOf = new Map();
     for (const [key, c] of cells) {
       c.meanY = c.sumY / c.n; c.stripHeadCount = headStrip.get(c.strip.join(',')) ?? 0;
-      slotOf.set(key, classify(c, isHead));
+      slotOf.set(key, classify(c, isHead, def));
     }
     verts.forEach(([key, u], i) => {
       const slot = slotOf.get(key);

@@ -70,6 +70,7 @@ async function boot(): Promise<void> {
   const debug = params.has('debug') ? new DebugOverlay(document.body) : null;
   const loader = new GLTFLoader();
   const assets = new AssetRegistry(assetsData, FACTORIES, (url) => loader.loadAsync(url), `${BASE}assets/`);
+  assets.characterScale = config.world.characterScale;
   const audio = new AudioManager(assetsData.audio, `${BASE}assets/`, bus);
   audio.applySettings(settings);
 

@@ -15,7 +15,7 @@ export class CameraRig {
   shake = 0;
 
   constructor(private cfg: CameraConfig, mobile: boolean) {
-    this.viewHeight = mobile ? cfg.viewHeightMobile : cfg.viewHeight;
+    this.viewHeight = (mobile ? cfg.viewHeightMobile : cfg.viewHeight) / cfg.zoom;
     const pitch = THREE.MathUtils.degToRad(cfg.pitchDeg);
     const yaw = THREE.MathUtils.degToRad(cfg.yawDeg);
     this.offset.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(cfg.distance);

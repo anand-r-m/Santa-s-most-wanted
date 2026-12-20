@@ -71,6 +71,8 @@ export class AssetRegistry {
   private centers = new Map<string, THREE.Vector3>();
   private failed = new Set<string>();
   readonly warnings: string[] = [];
+  /** Global multiplier for models tagged `character` (settings.json world.characterScale). */
+  characterScale = 1;
 
   constructor(
     readonly data: AssetsData,
@@ -160,7 +162,8 @@ export class AssetRegistry {
       }
     });
     for (const a of d.attach) this.attach(inner, a);
-    inner.scale.set(d.scale * d.girth, d.scale, d.scale * d.girth);
+    const sc = d.scale * (d.tags.includes('character') ? this.characterScale : 1);
+    inner.scale.set(sc * d.girth, sc, sc * d.girth);
     inner.rotation.y = THREE.MathUtils.degToRad(d.rotY);
     inner.position.y = d.yOffset;
     const root = new THREE.Group();

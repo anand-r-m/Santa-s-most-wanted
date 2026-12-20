@@ -26,19 +26,27 @@ function softTube(name: string, pts: [number, number, number][], radii: number[]
   return g;
 }
 
-/** Floppy hat: fur band on the crown (tilted back so the face stays clear), soft cone that flops to Santa's left, pom-pom. */
+/**
+ * Floppy hat. Pivot = centre of the crown (head-local 0, 0.41, -0.04): put it there with attach.pos and
+ * resize with attach.scale (scales about the crown, so the hat stays on the head).
+ */
 function santaHat(): THREE.Object3D {
   const red = mat(PAL.santaRed);
   const fur = mat(PAL.beard);
-  const band = mesh(new THREE.TorusGeometry(0.215, 0.05, 6, 14).rotateX(Math.PI / 2), fur, 0, 0.41, -0.04);
+  const band = mesh(new THREE.TorusGeometry(0.215, 0.05, 6, 14).rotateX(Math.PI / 2), fur, 0, 0, 0);
   band.rotation.x = 0.2; // back of the brim dips, front rides up
   band.scale.set(1, 1, 1.05);
-  const cone = softTube('hat_cone', [[0, 0.44, -0.05], [0, 0.55, -0.08], [0.08, 0.63, -0.12], [0.19, 0.64, -0.17]], [0.2, 0.16, 0.11, 0.06], red);
-  const pom = ball(0.075, fur, 0.27, 0.57, -0.2, 1);
-  return group('acc_santa_hat', band, cone, pom);
+  const cone = softTube('hat_cone', [[0, 0.03, -0.01], [0, 0.14, -0.04], [0.08, 0.22, -0.08], [0.19, 0.23, -0.13]], [0.2, 0.16, 0.11, 0.06], red);
+  const pom = ball(0.075, fur, 0.27, 0.16, -0.16, 1);
+  const inner = group('hat_inner', band, cone, pom);
+  inner.position.set(0, 0, 0);
+  return group('acc_santa_hat', inner);
 }
 
-/** Big fluffy beard: cheeks, chin mass and a tip that hangs over the chest and sticks out front. */
+/**
+ * Small fluffy beard from the chin to mid-chest. Pivot = front of the chin (head-local ≈ 0, 0.05, 0.17);
+ * it hangs down (-y) from there. Resize with attach.scale (about the chin); it must stay clear of the belt.
+ */
 function beard(): THREE.Object3D {
   const white = mat(PAL.beard);
   const shade = mat(0xdcd6c8);
@@ -48,12 +56,11 @@ function beard(): THREE.Object3D {
     b.scale.set(sx, sy, sz);
     parts.push(b);
   };
-  // The base model has a cap, a visor, eyes and a small moustache; the beard only covers cheeks-down (head-local y < ~0.1).
-  blob(0.09, -0.15, 0.0, 0.1, 1, 1.2, 1);          // cheeks
-  blob(0.09, 0.15, 0.0, 0.1, 1, 1.2, 1);
-  blob(0.17, 0, -0.06, 0.16, 1.2, 1.1, 0.75);      // main mass over the chin
-  blob(0.15, 0, -0.15, 0.23, 1.1, 1.2, 0.8, shade); // lower tuft over the chest
-  blob(0.09, 0, -0.26, 0.26, 1, 1.3, 0.8);         // tip
+  blob(0.05, -0.1, 0.0, -0.06, 1, 1.2, 1);          // cheeks
+  blob(0.05, 0.1, 0.0, -0.06, 1, 1.2, 1);
+  blob(0.09, 0, -0.02, 0, 1.2, 1.0, 0.75);          // main mass at the chin
+  blob(0.08, 0, -0.07, 0.025, 1.1, 1.1, 0.8, shade); // tuft on the upper chest
+  blob(0.045, 0, -0.115, 0.04, 1, 1.3, 0.8);         // tip, mid-chest
   return group('acc_beard', ...parts);
 }
 

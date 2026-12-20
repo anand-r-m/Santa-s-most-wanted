@@ -31,7 +31,7 @@ export class GalleryCameras {
     this.controls.panSpeed = PAN_MULT;
     this.offResize = ctx.view.onResize((w, h) => {
       this.rig.resize(w, h);
-      const vh = ctx.mobile ? ctx.config.camera.viewHeightMobile : ctx.config.camera.viewHeight;
+      const vh = (ctx.mobile ? ctx.config.camera.viewHeightMobile : ctx.config.camera.viewHeight) / ctx.config.camera.zoom;
       Object.assign(this.orbitCam, { left: (-vh * w) / h / 2, right: (vh * w) / h / 2, top: vh / 2, bottom: -vh / 2, near: 0.1, far: ctx.config.camera.distance * 3 });
       this.orbitCam.updateProjectionMatrix();
     });
