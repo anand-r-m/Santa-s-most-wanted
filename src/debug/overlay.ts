@@ -36,6 +36,27 @@ export class DebugOverlay {
     return () => b.remove();
   }
 
+  /** Range slider 0..1 with a label. onInput gets the value. */
+  slider(label: string, onInput: (v: number) => void): () => void {
+    const wrap = document.createElement('label');
+    wrap.className = 'debug-slider';
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.min = '0';
+    input.max = '1';
+    input.step = '0.01';
+    input.value = '0';
+    const val = document.createElement('span');
+    val.textContent = '0.00';
+    input.addEventListener('input', () => {
+      val.textContent = Number(input.value).toFixed(2);
+      onInput(Number(input.value));
+    });
+    wrap.append(`${label} `, input, ' ', val);
+    this.btnEl.appendChild(wrap);
+    return () => wrap.remove();
+  }
+
   frame(dt: number): void {
     this.frames++;
     this.acc += dt;

@@ -29,6 +29,7 @@ export class RegionLoop {
   private anim: DeliveryAnim;
   private sky: DawnSky;
   private arrows: OffscreenArrows;
+  private skyOverride: number | null = null;
   private cleanups: (() => void)[] = [];
 
   constructor(ctx: GameContext, scene: THREE.Scene, level: Level, built: BuiltLevel, player: Player, lights: LightRig) {
@@ -53,6 +54,8 @@ export class RegionLoop {
     if (d) {
       this.cleanups.push(
         d.info('dawn', () => `${this.system.dawn.secondsLeft.toFixed(0)} s · ${this.system.status} · ${this.system.state.remaining}/${this.system.state.total} left`),
+        d.slider('dawn 0→1', (v) => (this.skyOverride = v)),
+        d.button('sky: auto', () => (this.skyOverride = null)),
         d.button('+10 s', () => (this.system.dawn.secondsLeft = Math.min(this.system.dawn.total, this.system.dawn.secondsLeft + 10))),
         d.button('dawn -50 s', () => (this.system.dawn.secondsLeft = Math.max(0.5, this.system.dawn.secondsLeft - 50))),
         d.button('dawn → 61 s', () => (this.system.dawn.secondsLeft = 61)),
@@ -69,7 +72,7 @@ export class RegionLoop {
     this.system.update(dt, player.x, player.z);
     this.anim.update(dt);
     this.markers.update(dt, t);
-    this.sky.set(dawnWarmth(this.system.dawn.secondsLeft, config.dawn.warnSeconds));
+    this.sky.set(this.skyOverride ?? dawnWarmth(this.system.dawn.secondsLeft, config.dawn.warnSeconds));
     this.arrows.update(camera, player.x, player.z);
   }
 

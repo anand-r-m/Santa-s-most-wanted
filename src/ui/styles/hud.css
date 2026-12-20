@@ -77,3 +77,6 @@
 .card-row { display: flex; justify-content: space-between; gap: 32px; width: 100%; font-size: 20px; }
 .card-val { font-family: var(--font-display); color: var(--gold); }
 @media (max-height: 420px) { .card-title { font-size: 28px; } .region-card { padding: 14px 24px; gap: 8px; } .btn { min-height: 48px; } }
+
+.debug-slider { display: block; width: 100%; font-size: 12px; margin-top: 4px; }
+.debug-slider input { width: 150px; vertical-align: middle; }

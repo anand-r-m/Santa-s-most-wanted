@@ -25,7 +25,7 @@ export interface Hud {
   dispose(): void;
 }
 
-/** Gameplay HUD per board 19 (CmpHud): health + wanted top-left, dawn bar top-centre, gifts left top-right. */
+/** Gameplay HUD per board 19 (CmpHud): health + wanted top-left, dawn bar top-centre, gifts delivered top-right. */
 export function mountHud(ui: UIRoot, bus: EventBus, mode: InputMode, cfg: DeliveryConfig, dawnTotal: number, giftsTotal: number): Hud {
   const t = cfg.text;
   const layer = ui.layer('hud');
@@ -43,7 +43,7 @@ export function mountHud(ui: UIRoot, bus: EventBus, mode: InputMode, cfg: Delive
   const clock = h('span', { class: 'dawn-clock' }, formatClock(dawnTotal));
   const center = h('div', { class: 'hud-center' }, bar, h('div', { class: 'dawn-time' }, clock, h('span', { class: 'hud-lbl dawn-lbl' }, ` ${t.dawnLabel}`)));
 
-  const count = h('span', { class: 'gifts-num' }, String(giftsTotal));
+  const count = h('span', { class: 'gifts-num' }, '0');
   const toast = h('span', { class: 'gifts-toast' }, t.plusOne);
   const giftsIcon = svg(GIFT, 24);
   giftsIcon.classList.add('gifts-icon');
@@ -76,8 +76,8 @@ export function mountHud(ui: UIRoot, bus: EventBus, mode: InputMode, cfg: Delive
       marker.style.left = `${(1 - secondsLeft / dawnTotal) * 100}%`;
       center.classList.toggle('warn', secondsLeft <= cfg.dawn.warnSeconds);
     }),
-    bus.on('delivery:done', ({ giftsLeft }) => {
-      count.textContent = String(giftsLeft);
+    bus.on('delivery:done', ({ giftsLeft, total }) => {
+      count.textContent = String(total - giftsLeft);
       for (const el of [count, toast]) {
         el.classList.remove('pop');
         void el.offsetWidth; // restart the CSS animation

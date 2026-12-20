@@ -169,3 +169,16 @@ describe('shipped data', () => {
     expect(l.dawnSeconds).toBe(360);
   });
 });
+
+describe('dawn look', () => {
+  it('keeps total light ≤ 1.3× night and uses only colour shifts', async () => {
+    const { parseLighting } = await import('../render/lighting');
+    const lightingJson = (await import('../data/lighting.json')).default;
+    const night = parseLighting(lightingJson)[r1.lighting]!;
+    const look = parseDelivery(deliveryJson).dawn.look;
+    const n = night.hemi.intensity + night.moon.intensity + night.fill.intensity;
+    const d = night.hemi.intensity * look.hemiMul + night.moon.intensity * look.moonMul + night.fill.intensity * look.fillMul;
+    expect(d / n).toBeLessThanOrEqual(1.3);
+    expect(look.windowMul).toBeLessThan(1);
+  });
+});

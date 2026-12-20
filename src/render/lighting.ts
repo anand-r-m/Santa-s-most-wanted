@@ -52,6 +52,8 @@ export interface LightRig {
   moon: THREE.DirectionalLight;
   hemi: THREE.HemisphereLight;
   fill: THREE.AmbientLight;
+  /** Moon offset from the focus point; mutate (e.g. dawn) and follow() picks it up. */
+  dir: THREE.Vector3;
   /** Keep the shadow frustum centred on the focus point. */
   follow(target: THREE.Vector3): void;
 }
@@ -90,6 +92,7 @@ export function applyLighting(
     moon,
     hemi,
     fill,
+    dir,
     follow(t) {
       moon.target.position.copy(t);
       moon.position.copy(t).add(dir);

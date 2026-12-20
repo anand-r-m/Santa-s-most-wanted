@@ -21,7 +21,8 @@ export interface DeliveryConfig {
 
 /** Colours (and intensity multipliers) the sky lerps to over the last `warnSeconds`. */
 export interface DawnLook {
-  background: string; fog: string; hemiSky: string; hemiGround: string; moon: string; fill: string;
+  background: string; backgroundMid: string; fog: string; hemiSky: string; hemiGround: string; moon: string; fill: string;
+  moonDir: [number, number, number]; snow: string; flakes: string; windowMul: number;
   hemiMul: number; moonMul: number; fillMul: number;
 }
 
@@ -71,7 +72,9 @@ export function parseDelivery(raw: Json, file = 'delivery.json'): DeliveryConfig
     dawn: {
       warnSeconds: v.num(d.warnSeconds, 'dawn.warnSeconds', 1),
       look: {
-        background: v.color(l.background, 'dawn.look.background'), fog: v.color(l.fog, 'dawn.look.fog'),
+        background: v.color(l.background, 'dawn.look.background'), backgroundMid: v.color(l.backgroundMid, 'dawn.look.backgroundMid'),
+        moonDir: v.vec3(l.moonDir, 'dawn.look.moonDir'), snow: v.color(l.snow, 'dawn.look.snow'), flakes: v.color(l.flakes, 'dawn.look.flakes'),
+        windowMul: v.num(l.windowMul, 'dawn.look.windowMul', 0, 1), fog: v.color(l.fog, 'dawn.look.fog'),
         hemiSky: v.color(l.hemiSky, 'dawn.look.hemiSky'), hemiGround: v.color(l.hemiGround, 'dawn.look.hemiGround'),
         moon: v.color(l.moon, 'dawn.look.moon'), fill: v.color(l.fill, 'dawn.look.fill'),
         hemiMul: v.num(l.hemiMul, 'dawn.look.hemiMul', 0), moonMul: v.num(l.moonMul, 'dawn.look.moonMul', 0), fillMul: v.num(l.fillMul, 'dawn.look.fillMul', 0),

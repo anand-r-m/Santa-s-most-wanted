@@ -32,15 +32,21 @@
   "dawn": {
     "warnSeconds": 60,
     "look": {
-      "background": "#7A4F86",
-      "fog": "#C9788A",
-      "hemiSky": "#FFB58A",
-      "hemiGround": "#4A3A5A",
-      "moon": "#FFD2A0",
-      "fill": "#FFB547",
-      "hemiMul": 1.5,
-      "moonMul": 1.6,
-      "fillMul": 3
+      "_note": "Colour shift, not brightness: hemiMul/moonMul/fillMul keep total light <= 1.3x night (tested). background goes night -> backgroundMid (purple) -> background (orange horizon).",
+      "backgroundMid": "#4A3070",
+      "background": "#C9703F",
+      "fog": "#B07088",
+      "hemiSky": "#C89AC4",
+      "hemiGround": "#3A2A55",
+      "moon": "#FF9A5A",
+      "moonDir": [-1, 0.55, 0.7],
+      "fill": "#E8A0B8",
+      "snow": "#F0C4B4",
+      "flakes": "#F6CDBE",
+      "windowMul": 0.6,
+      "hemiMul": 1.05,
+      "moonMul": 1.0,
+      "fillMul": 1.5
     }
   },
   "hud": {
@@ -49,7 +55,7 @@
   },
   "text": {
     "dawnLabel": "TO DAWN",
-    "giftsLabel": "LEFT",
+    "giftsLabel": "DELIVERED",
     "wantedLabel": "NAUGHTY",
     "plusOne": "+1",
     "distanceUnit": "m",
