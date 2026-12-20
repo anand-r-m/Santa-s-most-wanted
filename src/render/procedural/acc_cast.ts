@@ -1,7 +1,7 @@
 /** Enemy / NPC accessories (STYLE.md §6). Sized for ~1.4 m chibi characters; placed via assets.json attach. */
 import * as THREE from 'three';
 import type { FactoryMap } from '../../core/assets/registry';
-import { PAL, additive, ball, box, cone, cyl, glow, group, mat, mesh, pColor, pNum } from './kit';
+import { PAL, ball, box, cone, cyl, glow, group, mat, mesh, pColor, pNum } from './kit';
 
 const S = (p: Record<string, unknown>) => pNum(p, 'size', 1);
 
@@ -47,14 +47,12 @@ function phone(p: Record<string, unknown>) {
   );
 }
 
-/** Ring light halo with a small cyan spotter cone (it counts as a spotter). */
+/** Handheld ring light. Pivot = the grip; the ring floats on a short handle above it. No cone, no halo. */
 function ringLight(p: Record<string, unknown>) {
   const s = S(p);
-  const ring = mesh(new THREE.TorusGeometry(0.16 * s, 0.03 * s, 5, 16), glow(PAL.snow, 0.8), 0, 0, 0);
-  const pole = cyl(0.012 * s, 0.012 * s, 0.4 * s, mat(PAL.ink), 5, 0, -0.55 * s, 0);
-  const c = mesh(new THREE.ConeGeometry(0.35 * s, 0.9 * s, 12, 1, true).rotateX(-Math.PI / 2), additive(PAL.dangerCyan, 0.14), 0, 0, 0.45 * s);
-  c.name = 'cone';
-  return group('acc_ring_light', ring, pole, c);
+  const ring = mesh(new THREE.TorusGeometry(0.16 * s, 0.03 * s, 5, 16), glow(PAL.snow, 0.5), 0, 0.3 * s, 0);
+  const handle = cyl(0.014 * s, 0.014 * s, 0.3 * s, mat(PAL.ink), 5, 0, 0.15 * s, 0);
+  return group('acc_ring_light', ring, handle);
 }
 
 /** Bathrobe skirt + belt, worn around the hips. */
@@ -125,8 +123,10 @@ function roundGlasses(p: Record<string, unknown>) {
 function vest(p: Record<string, unknown>) {
   const s = S(p);
   return group('acc_vest',
-    box(0.44 * s, 0.36 * s, 0.3 * s, mat(PAL.ink), 0, -0.18 * s, 0),
-    box(0.45 * s, 0.07 * s, 0.31 * s, mat(PAL.gastYellow), 0, -0.04 * s, 0),
+    box(0.44 * s, 0.26 * s, 0.32 * s, mat(PAL.gastYellow), 0, -0.13 * s, 0),
+    box(0.45 * s, 0.05 * s, 0.33 * s, mat(PAL.ink), 0, -0.23 * s, 0),
+    box(0.06 * s, 0.27 * s, 0.33 * s, mat(PAL.ink), -0.1 * s, -0.13 * s, 0),
+    box(0.06 * s, 0.27 * s, 0.33 * s, mat(PAL.ink), 0.1 * s, -0.13 * s, 0),
   );
 }
 
@@ -186,9 +186,31 @@ function mundu(p: Record<string, unknown>) {
   return group('acc_mundu', cyl(0.2 * s, 0.24 * s, 0.5 * s, mat(PAL.beard), 8, 0, -0.5 * s, 0), cyl(0.245 * s, 0.245 * s, 0.04 * s, mat(PAL.gold), 8, 0, -0.5 * s, 0));
 }
 
+/** Pivot = the grip hand: shaft runs well below it to the floor, crook on top. */
 function walkingStick(p: Record<string, unknown>) {
   const s = S(p);
-  return group('acc_walking_stick', cyl(0.02 * s, 0.02 * s, 0.9 * s, mat(PAL.wood), 5, 0, -0.9 * s, 0));
+  return group('acc_walking_stick',
+    cyl(0.02 * s, 0.02 * s, 0.57 * s, mat(PAL.wood), 5, 0, 0.065 * s, 0),
+    ball(0.045 * s, mat(PAL.woodDark), 0, 0.37 * s, 0, 0),
+  );
+}
+
+function moustache(p: Record<string, unknown>) {
+  const s = S(p);
+  const w = mat(PAL.beard);
+  const l = box(0.12 * s, 0.05 * s, 0.06 * s, w, -0.06 * s, 0, 0);
+  l.rotation.z = 0.25;
+  const r = box(0.12 * s, 0.05 * s, 0.06 * s, w, 0.06 * s, 0, 0);
+  r.rotation.z = -0.25;
+  return group('acc_moustache', l, r);
+}
+
+/** Striped pyjama leg (hangs down from the leg bone). */
+function pjLeg(p: Record<string, unknown>) {
+  const s = S(p);
+  const g = group('acc_pj_leg');
+  for (let i = 0; i < 6; i++) g.add(cyl(0.165 * s, 0.165 * s, 0.06 * s, mat(i % 2 ? PAL.paper : PAL.moonBlue), 8, 0, -0.03 * s - i * 0.06 * s, 0));
+  return g;
 }
 
 export const CAST_ACC: FactoryMap = {
@@ -198,5 +220,5 @@ export const CAST_ACC: FactoryMap = {
   acc_saree: saree, acc_shawl: shawl, acc_tiffin: tiffin, acc_hair_bun: hairBun, acc_round_glasses: roundGlasses,
   acc_vest: vest, acc_net_launcher: netLauncher, acc_helmet: helmet,
   acc_nightcap: nightcap, acc_teddy: teddy, acc_curlers: curlers, acc_flashlight: flashlight,
-  acc_elf_hat: elfHat, acc_mundu: mundu, acc_walking_stick: walkingStick,
+  acc_elf_hat: elfHat, acc_mundu: mundu, acc_walking_stick: walkingStick, acc_moustache: moustache, acc_pj_leg: pjLeg,
 };

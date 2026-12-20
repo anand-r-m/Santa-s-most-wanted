@@ -48,6 +48,7 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - No CC0 Kerala/city-rooftop/boss music, and no Kerala architecture pack: see docs/ASSETS_TODO.md. Kerala buildings use procedural props.
 
 ## Session log
+- 2026-12-20: A2c: role fixes (kid handheld ring light, no cones; yellow vest + short hip net launcher; grandpa cardigan/striped pyjamas/moustache; elf hat 50%; dad tripod chest-high; Santa attach offsets recomputed from bone bboxes: head y 0..0.33, torso back z -0.13, hands at bone-local (±0.26,0,0.08) rotated ∓45° to stay upright). Gallery: roles-only by default, props on demand, Prev/Next + role chips, orbit cam default (Game cam toggle), pan ×3.
 - 2026-12-20: A2b: gallery uses the real CameraRig (WASD pans, 'Orbit cam' toggle), Santa centred first, roles 3 m apart, labels follow each head bone, props sections laid out below in screen space. Ground = #B9C8E8 (was near-white → overexposed). New `render.glowMax` (settings.json) caps procedural emissives in gallery and game; ring light 0.8.
 - 2026-12-20: A2: pixel filter removed everywhere (code, settings, docs). Gallery: 10 roles in one screen-horizontal row, base models collapsed behind a panel toggle. 10 per-role atlases, per-role scales (santa 1.15×, elite 1.1×, kids 0.8×, elf 0.7×), accessories enlarged 1.3–2.8×.
 - 2026-12-20: M1: grid + level loader (regions/r1_village.json, 40×30), instanced builder, iso camera (40°, from board 08), R1 lighting/fog/snow, bloom, grid overlay (G), debug fly (WASD). Next: M2 player.

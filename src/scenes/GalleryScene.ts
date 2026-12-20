@@ -9,6 +9,12 @@ import { GalleryPanel } from './gallery/panel';
 import { GalleryCameras } from './gallery/cameras';
 import lightingJson from '../data/lighting.json';
 
+interface Built {
+  inst: ModelInstance | null;
+  obj: THREE.Object3D;
+  size: THREE.Vector3;
+}
+
 interface Entry {
   id: string;
   inst: ModelInstance | null;
@@ -33,7 +39,7 @@ const ROLE_START = { x: 16, z: 0 };
 /** Gap (m, screen-down) between the roles row and the props sections. */
 const SECTION_GAP = 9;
 
-/** ?gallery=1 — every registered asset in a labelled grid under the R1 night lighting. */
+/** ?gallery=1 — the 10 roles first; props / other sections load on demand. R1 night lighting. */
 export class GalleryScene implements Scene {
   readonly id = 'gallery' as const;
   readonly three = new THREE.Scene();
@@ -49,108 +55,60 @@ export class GalleryScene implements Scene {
   private animTimer = 0;
   private showLabels = true;
   private showBase = false;
+  private expanded = false;
+  private roleIds: string[] = [];
+  private rolePos: THREE.Vector3[] = [];
+  private right = new THREE.Vector3();
+  private down = new THREE.Vector3();
   private tmp = new THREE.Vector3();
 
   async enter(ctx: GameContext): Promise<void> {
     this.ctx = ctx;
-    await ctx.assets.preload();
     const preset = parseLighting(lightingJson).r1_night!;
     const camDist = ctx.config.camera.distance;
     this.rig = applyLighting(this.three, preset, { camDistance: camDist, shadows: !ctx.mobile, shadowMapSize: ctx.config.render.shadowMapSize, shadowExtent: 40 });
 
-    const items: LayoutItem[] = [];
-    const built = new Map<string, { inst: ModelInstance | null; obj: THREE.Object3D; size: THREE.Vector3 }>();
-    for (const id of ctx.assets.ids()) {
-      const inst = ctx.assets.create(id);
-      const size = new THREE.Box3().setFromObject(inst.root).getSize(new THREE.Vector3());
-      if (!Number.isFinite(size.x)) size.set(1, 1, 1);
-      built.set(id, { inst, obj: inst.root, size });
-      items.push({ id, section: sectionOf(ctx.assets.def(id)?.tags ?? []), w: size.x, d: size.z });
-    }
-    for (const [id, v] of Object.entries(ctx.assets.data.vfx)) {
-      const tex = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}assets/${v.src}`);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-      sp.position.y = 0.6;
-      const g = new THREE.Group();
-      g.add(sp);
-      const key = `vfx:${id}`;
-      built.set(key, { inst: null, obj: g, size: new THREE.Vector3(1, 1.2, 1) });
-      items.push({ id: key, section: 'vfx', w: 1, d: 1 });
-    }
+    const isBase = (id: string) => ctx.assets.def(id)?.tags.includes('base') ?? false;
+    const isRole = (id: string) => sectionOf(ctx.assets.def(id)?.tags ?? []) === 'character';
+    this.roleIds = ctx.assets.ids().filter(isRole).sort((a, b) => (ROLE_ORDER.indexOf(a) + 1 || 99) - (ROLE_ORDER.indexOf(b) + 1 || 99));
+    // Only the roles row is loaded up front; everything else waits for the panel's "Load props" button.
+    await ctx.assets.preload(this.roleIds);
 
-    const roleIds = items.filter((i) => i.section === 'character').map((i) => i.id);
-    roleIds.sort((a, b) => (ROLE_ORDER.indexOf(a) + 1 || 99) - (ROLE_ORDER.indexOf(b) + 1 || 99));
     const yaw = THREE.MathUtils.degToRad(ctx.config.camera.yawDeg);
-    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-    const down = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+    this.right.set(Math.cos(yaw), 0, -Math.sin(yaw));
+    this.down.set(Math.sin(yaw), 0, Math.cos(yaw));
     const start = new THREE.Vector3(ROLE_START.x, 0, ROLE_START.z);
-    // Props sections are laid out in screen space (x = right, z = down) below the roles row.
-    const origin = start.clone().addScaledVector(down, SECTION_GAP);
-    const toWorld = (lx: number, lz: number) => origin.clone().addScaledVector(right, lx).addScaledVector(down, lz);
-    const rest = layoutGallery(items.filter((i) => i.section !== 'character'), 34, 1.2, 3);
-    const placed = [
-      ...roleIds.map((id, i) => ({ id, ...(({ x, z }) => ({ x, z }))(start.clone().addScaledVector(right, i * ROLE_PITCH)) })),
-      ...rest.placed.map((p) => ({ id: p.id, ...(({ x, z }) => ({ x, z }))(toWorld(p.x, p.z)) })),
-    ];
     this.labelLayer = ctx.ui.layer('gallery-labels');
-    for (const p of placed) {
-      const b = built.get(p.id)!;
-      b.obj.position.set(p.x, 0, p.z);
-      this.three.add(b.obj);
-      const anims = b.inst ? ANIM_NAMES.filter((a) => b.inst!.has(a)) : [];
-      if (b.inst && anims.length) b.inst.play(anims[0]!);
-      const res = p.id.startsWith('vfx:') ? 'vfx' : ctx.assets.resolve(p.id);
-      const label = document.createElement('div');
-      label.className = `gallery-label res-${res}`;
-      label.textContent = p.id;
-      this.labelLayer.appendChild(label);
-      const kind = roleIds.includes(p.id) ? 'role' : ctx.assets.def(p.id)?.tags.includes('base') ? 'base' : 'other';
-      if (kind === 'role') label.classList.add('gallery-role');
-      if (kind === 'base') b.obj.visible = false;
-      const entry: Entry = { id: p.id, inst: b.inst, obj: b.obj, label, anchor: new THREE.Vector3(p.x, b.size.y + 0.3, p.z), anims, animIdx: 0, kind };
-      if (kind === 'role') {
-        // Label rides on the model's own head bone, lifted just above the headgear.
-        b.obj.updateMatrixWorld(true);
-        const head = b.obj.getObjectByName('head');
-        if (head) {
-          const hy = head.getWorldPosition(new THREE.Vector3()).y;
-          const sc = ctx.assets.def(p.id)?.scale ?? 2;
-          entry.head = head;
-          entry.lift = THREE.MathUtils.clamp(b.size.y - hy, 0.45 * sc, 1.3 * sc) + 0.1;
-        }
-      }
-      this.entries.push(entry);
-    }
-    for (const h of rest.headers) {
-      const el = document.createElement('div');
-      el.className = 'gallery-label gallery-header';
-      el.textContent = h.section.toUpperCase();
-      this.labelLayer.appendChild(el);
-      const w = toWorld(h.x - 1, h.z + 0.5);
-      this.entries.push({ id: `#${h.section}`, inst: null, obj: new THREE.Object3D(), label: el, anchor: w, anims: [], animIdx: 0, kind: h.section === 'base' ? 'base' : 'other' });
-    }
+    this.roleIds.forEach((id, i) => {
+      const at = start.clone().addScaledVector(this.right, i * ROLE_PITCH);
+      this.rolePos.push(at);
+      this.addEntry(id, this.makeBuilt(id), at.x, at.z, 'role');
+    });
 
     // Same snow-shadow tile the game uses; a near-white ground blows out under the night rig + bloom.
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#B9C8E8' }));
-    ground.position.set(origin.x, -0.01, origin.z);
+    ground.position.set(start.x, -0.01, start.z + 40);
     ground.receiveShadow = true;
     this.three.add(ground);
 
     this.cams = new GalleryCameras(ctx, start);
-
     const fallbacks = ctx.assets.ids().filter((id) => ctx.assets.resolve(id) === 'fallback');
     this.panel = new GalleryPanel(ctx, {
       total: ctx.assets.ids().length,
       vfx: Object.keys(ctx.assets.data.vfx).length,
       fallbacks,
       warnings: ctx.assets.warnings,
+      roles: this.roleIds,
+      onRole: (i) => this.cams.focusOn(this.rolePos[i]!.x, this.rolePos[i]!.z),
+      onExpand: async () => {
+        await this.expandProps(start, isRole, isBase);
+        return { baseCount: this.entries.filter((e) => e.kind === 'base' && !e.id.startsWith('#')).length };
+      },
       onLabels: (on) => {
         this.showLabels = on;
         this.labelLayer.style.display = on ? '' : 'none';
       },
-      onCamera: (orbit) => this.cams.setMode(orbit ? 'orbit' : 'game'),
-      baseCount: this.entries.filter((e) => e.kind === 'base' && !e.id.startsWith('#')).length,
+      onCamera: (game) => this.cams.setMode(game ? 'game' : 'orbit'),
       onBase: (on) => {
         this.showBase = on;
         for (const e of this.entries) if (e.kind === 'base' && !e.id.startsWith('#')) e.obj.visible = on;
@@ -159,6 +117,80 @@ export class GalleryScene implements Scene {
         this.three.fog = on && preset.fog ? new THREE.Fog(preset.fog.color, camDist + preset.fog.near, camDist + preset.fog.far) : null;
       },
     });
+  }
+
+  private makeBuilt(id: string): Built {
+    const inst = this.ctx.assets.create(id);
+    const size = new THREE.Box3().setFromObject(inst.root).getSize(new THREE.Vector3());
+    if (!Number.isFinite(size.x)) size.set(1, 1, 1);
+    return { inst, obj: inst.root, size };
+  }
+
+  private addEntry(id: string, b: Built, x: number, z: number, kind: Entry['kind']): void {
+    const { ctx } = this;
+    b.obj.position.set(x, 0, z);
+    this.three.add(b.obj);
+    const anims = b.inst ? ANIM_NAMES.filter((a) => b.inst!.has(a)) : [];
+    if (b.inst && anims.length) b.inst.play(anims[0]!);
+    const label = document.createElement('div');
+    label.className = `gallery-label res-${id.startsWith('vfx:') ? 'vfx' : ctx.assets.resolve(id)}`;
+    label.textContent = id;
+    this.labelLayer.appendChild(label);
+    if (kind === 'role') label.classList.add('gallery-role');
+    if (kind === 'base') b.obj.visible = false;
+    const entry: Entry = { id, inst: b.inst, obj: b.obj, label, anchor: new THREE.Vector3(x, b.size.y + 0.3, z), anims, animIdx: 0, kind };
+    if (kind === 'role') {
+      // Label rides on the model's own head bone, lifted just above the headgear.
+      b.obj.updateMatrixWorld(true);
+      const head = b.obj.getObjectByName('head');
+      if (head) {
+        const hy = head.getWorldPosition(new THREE.Vector3()).y;
+        const sc = ctx.assets.def(id)?.scale ?? 2;
+        entry.head = head;
+        entry.lift = THREE.MathUtils.clamp(b.size.y - hy, 0.45 * sc, 1.3 * sc) + 0.1;
+      }
+    }
+    this.entries.push(entry);
+  }
+
+  /** Build every non-role asset (+ vfx) in sections below the roles row. Runs once, on demand. */
+  private async expandProps(start: THREE.Vector3, isRole: (id: string) => boolean, isBase: (id: string) => boolean): Promise<void> {
+    if (this.expanded) return;
+    this.expanded = true;
+    const { ctx } = this;
+    await ctx.assets.preload();
+    const built = new Map<string, Built>();
+    const items: LayoutItem[] = [];
+    for (const id of ctx.assets.ids().filter((i) => !isRole(i))) {
+      const b = this.makeBuilt(id);
+      built.set(id, b);
+      items.push({ id, section: sectionOf(ctx.assets.def(id)?.tags ?? []), w: b.size.x, d: b.size.z });
+    }
+    for (const [id, v] of Object.entries(ctx.assets.data.vfx)) {
+      const tex = new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}assets/${v.src}`);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+      sp.position.y = 0.6;
+      const g = new THREE.Group();
+      g.add(sp);
+      built.set(`vfx:${id}`, { inst: null, obj: g, size: new THREE.Vector3(1, 1.2, 1) });
+      items.push({ id: `vfx:${id}`, section: 'vfx', w: 1, d: 1 });
+    }
+    // Sections are laid out in screen space (x = right, z = down) below the roles row.
+    const origin = start.clone().addScaledVector(this.down, SECTION_GAP);
+    const toWorld = (lx: number, lz: number) => origin.clone().addScaledVector(this.right, lx).addScaledVector(this.down, lz);
+    const rest = layoutGallery(items, 34, 1.2, 3);
+    for (const p of rest.placed) {
+      const w = toWorld(p.x, p.z);
+      this.addEntry(p.id, built.get(p.id)!, w.x, w.z, isBase(p.id) ? 'base' : 'other');
+    }
+    for (const h of rest.headers) {
+      const el = document.createElement('div');
+      el.className = 'gallery-label gallery-header';
+      el.textContent = h.section.toUpperCase();
+      this.labelLayer.appendChild(el);
+      this.entries.push({ id: `#${h.section}`, inst: null, obj: new THREE.Object3D(), label: el, anchor: toWorld(h.x - 1, h.z + 0.5), anims: [], animIdx: 0, kind: h.section === 'base' ? 'base' : 'other' });
+    }
   }
 
   update(dt: number, t: number): void {

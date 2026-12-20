@@ -5,15 +5,18 @@ import type { GameContext } from '../Scene';
 
 export type CamMode = 'game' | 'orbit';
 
+const PAN_MULT = 3;
+
 /**
- * Gallery cameras. 'game' = the real CameraRig (same ortho iso camera, pitch, yaw and zoom as gameplay;
- * WASD/arrows pan along the row). 'orbit' = free OrbitControls camera for inspecting models.
+ * Gallery cameras. 'orbit' (default) = free OrbitControls camera for inspecting models. 'game' = the real
+ * CameraRig (same ortho iso camera, pitch, yaw and zoom as gameplay). WASD/arrows pan in both (PAN_MULT x fly speed).
  */
 export class GalleryCameras {
   readonly rig: CameraRig;
   readonly orbitCam = new THREE.OrthographicCamera();
   private controls: OrbitControls;
   mode: CamMode = 'game';
+  private pan = new THREE.Vector3();
   private offResize: () => void;
 
   constructor(private ctx: GameContext, start: THREE.Vector3) {
@@ -25,13 +28,26 @@ export class GalleryCameras {
     this.controls.maxPolarAngle = Math.PI / 2 - 0.05;
     this.controls.minZoom = 0.25;
     this.controls.maxZoom = 6;
-    this.controls.enabled = false;
+    this.controls.panSpeed = PAN_MULT;
     this.offResize = ctx.view.onResize((w, h) => {
       this.rig.resize(w, h);
       const vh = ctx.mobile ? ctx.config.camera.viewHeightMobile : ctx.config.camera.viewHeight;
       Object.assign(this.orbitCam, { left: (-vh * w) / h / 2, right: (vh * w) / h / 2, top: vh / 2, bottom: -vh / 2, near: 0.1, far: ctx.config.camera.distance * 3 });
       this.orbitCam.updateProjectionMatrix();
     });
+    this.setMode('orbit');
+  }
+
+  /** Snap/glide both cameras to look at (x, z). */
+  focusOn(x: number, z: number): void {
+    if (this.mode === 'game') {
+      this.rig.follow(x, z);
+      return;
+    }
+    const t = this.controls.target;
+    this.orbitCam.position.add(this.pan.set(x - t.x, 0, z - t.z));
+    t.set(x, t.y, z);
+    this.controls.update();
   }
 
   get active(): THREE.Camera {
@@ -44,7 +60,7 @@ export class GalleryCameras {
   }
 
   setMode(mode: CamMode): void {
-    if (mode === this.mode) return;
+    if (mode === this.mode && this.controls.enabled === (mode === 'orbit')) return;
     const c = this.ctx.config.camera;
     if (mode === 'orbit') {
       const f = this.rig.focus;
@@ -63,13 +79,19 @@ export class GalleryCameras {
   }
 
   update(dt: number): void {
+    const a = this.ctx.input.axis();
+    const sp = this.ctx.config.debug.flySpeed * PAN_MULT * dt;
     if (this.mode === 'orbit') {
+      if (a.x || a.y) {
+        const r = this.rig;
+        this.pan.set(r.right.x * a.x * sp + r.forward.x * a.y * sp, 0, r.right.z * a.x * sp + r.forward.z * a.y * sp);
+        this.orbitCam.position.add(this.pan);
+        this.controls.target.add(this.pan);
+      }
       this.controls.update();
       return;
     }
-    const a = this.ctx.input.axis();
     if (a.x || a.y) {
-      const sp = this.ctx.config.debug.flySpeed * dt;
       this.rig.follow(this.rig.focus.x + this.rig.right.x * a.x * sp + this.rig.forward.x * a.y * sp, this.rig.focus.z + this.rig.right.z * a.x * sp + this.rig.forward.z * a.y * sp);
     }
     this.rig.update(dt);

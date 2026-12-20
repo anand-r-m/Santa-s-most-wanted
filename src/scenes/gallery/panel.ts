@@ -6,18 +6,23 @@ export interface PanelOpts {
   vfx: number;
   fallbacks: string[];
   warnings: string[];
-  /** number of raw base models hidden behind the 'Base models' toggle */
-  baseCount: number;
+  /** role ids in display order (prev / next / name chips snap the camera to them) */
+  roles: string[];
+  onRole(i: number): void;
+  /** build + load the props sections (not loaded by default: it is the slow part) */
+  onExpand(): Promise<{ baseCount: number }>;
   onBase(on: boolean): void;
   onLabels(on: boolean): void;
-  /** true = free orbit camera, false = the real gameplay camera */
-  onCamera(orbit: boolean): void;
+  /** true = the real gameplay camera, false = free orbit camera (default) */
+  onCamera(game: boolean): void;
   onFog(on: boolean): void;
 }
 
 /** Kraft side panel for the gallery: counts, toggles, audio players, fallback list. */
 export class GalleryPanel {
   private el: HTMLDivElement;
+  private chips: HTMLButtonElement[] = [];
+  private cur = 0;
 
   constructor(ctx: GameContext, o: PanelOpts) {
     this.el = ctx.ui.layer('gallery-panel-layer');
@@ -38,11 +43,42 @@ export class GalleryPanel {
       });
       toggles.append(b);
     };
-    toggle('Orbit cam', false, o.onCamera);
+    toggle('Game cam', false, o.onCamera);
     toggle('Labels', true, o.onLabels);
     toggle('Fog', true, o.onFog);
-    if (o.baseCount) toggle(`Base models (${o.baseCount})`, false, o.onBase);
     panel.append(toggles);
+
+    const go = (i: number) => {
+      this.cur = (i + o.roles.length) % o.roles.length;
+      this.chips.forEach((c, k) => c.classList.toggle('gp-on', k === this.cur));
+      o.onRole(this.cur);
+    };
+    const nav = h('div', { class: 'gp-row' });
+    const prev = h('button', { class: 'btn btn-kraft gp-btn' }, '◀ Prev');
+    const next = h('button', { class: 'btn btn-kraft gp-btn' }, 'Next ▶');
+    prev.addEventListener('click', () => go(this.cur - 1));
+    next.addEventListener('click', () => go(this.cur + 1));
+    nav.append(prev, next);
+    const names = h('div', { class: 'gp-audio' });
+    o.roles.forEach((r, i) => {
+      const c = h('button', { class: 'gp-chip' }, r);
+      c.addEventListener('click', () => go(i));
+      this.chips.push(c);
+      names.append(c);
+    });
+    this.chips[0]?.classList.add('gp-on');
+    panel.append(h('div', { class: 'gp-sub' }, 'Roles'), nav, names);
+
+    const expand = h('button', { class: 'btn btn-kraft gp-btn' }, 'Load props & other sections');
+    expand.addEventListener('click', () => {
+      expand.disabled = true;
+      expand.textContent = 'Loading…';
+      void o.onExpand().then(({ baseCount }) => {
+        expand.textContent = 'Props loaded';
+        if (baseCount) toggle(`Base models (${baseCount})`, false, o.onBase);
+      });
+    });
+    panel.append(h('div', { class: 'gp-sub' }, 'Props (below the roles row)'), expand);
 
     if (o.fallbacks.length) {
       panel.append(h('div', { class: 'gp-sub' }, `Placeholders (${o.fallbacks.length})`), h('div', { class: 'gp-list gp-warn' }, o.fallbacks.join(', ')));
