@@ -103,9 +103,11 @@ export class DuelScene implements Scene {
     this.p = p as DuelParams;
     const def = duelFor(this.cfg, p.duelId);
     const A = this.cfg.arena;
-    const type = Object.values(ENEMIES.types).find((t) => t.duel === p.duelId);
-    if (!type) throw new Error(`No enemy type has duel "${p.duelId}"`);
-    await ctx.assets.preload([type.model, 'santa', ENEMIES.wrap.model]);
+    const isBoss = p.duelId === 'krampus';
+    const type = isBoss ? null : Object.values(ENEMIES.types).find((t) => t.duel === p.duelId);
+    if (!isBoss && !type) throw new Error(`No enemy type has duel "${p.duelId}"`);
+    const enemyModel = isBoss ? 'krampus' : type!.model;
+    await ctx.assets.preload([enemyModel, 'santa', ENEMIES.wrap.model]);
 
     const presets = parseLighting(lightingJson);
     const preset = presets[p.lighting ?? ''] ?? presets.r1_night ?? Object.values(presets)[0]!;
@@ -128,7 +130,8 @@ export class DuelScene implements Scene {
     this.player.combatEnabled = true;
     this.player.motion.facing = -Math.PI / 2;
     this.santaFlash = new HitFlash(this.player.root);
-    this.enemyView = new DuelEnemyView(ctx.assets, ENEMIES, type, this.three, c - A.enemyStartDist, c);
+    const enemyTypeForView = (type ?? { model: 'krampus', speed: 2.6, radius: 0.9, duel: 'krampus' }) as typeof ENEMIES.types[string];
+    this.enemyView = new DuelEnemyView(ctx.assets, ENEMIES, enemyTypeForView, this.three, c - A.enemyStartDist, c);
     this.three.add(this.player.root, this.puffs.mesh, this.vfx.root, this.tele.root, this.abVfx.root);
 
     const pl = this.player;

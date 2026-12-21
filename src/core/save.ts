@@ -18,6 +18,10 @@ export interface SaveData {
   loadout: string[];
   /** Region-1 tutorial hint chips: ids already shown, skipped by the player, or finished with the first run. */
   tutorial: TutorialSave;
+  /** True once Region 4 (Krampus) is beaten. */
+  gameComplete?: boolean;
+  /** Placeholder flag unlocked on game completion. */
+  newGamePlus?: boolean;
 }
 
 export interface TutorialSave {
@@ -41,7 +45,7 @@ function defaultStorage(): StorageLike | null {
 }
 
 export function freshSave(settings: Settings, starters: readonly string[] = []): SaveData {
-  return { version: SAVE_VERSION, settings: { ...settings }, completed: {}, upgrades: [], abilities: [...starters], loadout: [...starters].slice(0, 3), tutorial: { seen: [], skipped: false, done: false } };
+  return { version: SAVE_VERSION, settings: { ...settings }, completed: {}, upgrades: [], abilities: [...starters], loadout: [...starters].slice(0, 3), tutorial: { seen: [], skipped: false, done: false }, gameComplete: false, newGamePlus: false };
 }
 
 const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
@@ -80,6 +84,8 @@ export function migrateSave(raw: unknown, defaults: Settings, starters: readonly
     abilities,
     loadout: uniq(loadout).length === 3 ? uniq(loadout) : [...starters].slice(0, 3),
     tutorial: parseTutorial(p.tutorial),
+    gameComplete: p.gameComplete === true,
+    newGamePlus: p.newGamePlus === true,
   };
 }
 

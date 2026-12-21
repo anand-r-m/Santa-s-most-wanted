@@ -70,6 +70,8 @@ export interface GameEvents {
   'duel:end': { outcome: 'win' | 'lose' | 'escape'; enemyId: string };
   /** An enemy wound up a named move (SFX hook; the name floats over its head). */
   'duel:telegraph': { move: string };
+  'boss:music': { active: boolean; phase: 1 | 2 | 3 };
+  'boss:phase': { phase: 1 | 2 | 3 };
   'combat:defeated': { x: number; z: number; enemyId: string };
   /** After the system accepted delivery:complete. */
   'delivery:done': { houseId: string; giftsLeft: number; total: number };

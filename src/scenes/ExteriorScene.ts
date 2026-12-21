@@ -20,6 +20,7 @@ import { DuelLink } from './exterior/duelLink';
 import { RiddleLink } from './exterior/riddleLink';
 import { RooftopView } from './exterior/rooftopView';
 import { KeralaView } from './exterior/keralaView';
+import { NorthPoleView } from './exterior/northPoleView';
 import { setFade } from '../ui/fade';
 import type { InteriorParams } from './InteriorScene';
 import lightingJson from '../data/lighting.json';
@@ -55,6 +56,7 @@ export class ExteriorScene implements Scene {
   private riddle!: RiddleLink;
   private rooftops!: RooftopView;
   private kerala!: KeralaView;
+  private northPole!: NorthPoleView;
   private hints: ReturnType<typeof mountKeyHints> | null = null;
   private controlsOff: (() => void) | null = null;
   private lookX = 0;
@@ -92,6 +94,7 @@ export class ExteriorScene implements Scene {
       ...Object.values(l.chimneyModels ?? {}),
       ...stealthModels(l),
       ...(l.kerala ? ['vallam_boat', 'houseboat', 'aunty'] : []),
+      ...(l.northPole ? ['elf'] : []),
       'santa',
     ]);
     if (ctx.debug) for (const w of ctx.assets.warnings) console.warn(w);
@@ -122,6 +125,7 @@ export class ExteriorScene implements Scene {
       () => { this.stealth.freezeSearchlights = !this.stealth.freezeSearchlights; },
     );
     this.kerala = new KeralaView(ctx, this.three, this.level, this.player, this.stealth, dawn);
+    this.northPole = new NorthPoleView(ctx, this.three, this.level, this.player, this.stealth, () => this.startKrampusBoss());
     const debugDuel = ctx.params.get('duel');
     if (debugDuel) queueMicrotask(() => this.duels.start(this.stealth.spawn(debugDuel, this.player.x + 2, this.player.z)));
     ctx.tutorial.begin((params?.regionId as string | undefined) ?? id);
@@ -138,6 +142,7 @@ export class ExteriorScene implements Scene {
 
     const d = ctx.debug;
     if (d) {
+      d.button('boss', () => this.startKrampusBoss());
       this.cleanups.push(
         d.info('level', () => `${this.level.id} ${this.level.grid.w}×${this.level.grid.h} · ${this.level.houses.length} houses`),
         d.info('draw', () => {
@@ -198,6 +203,19 @@ export class ExteriorScene implements Scene {
   }
 
   resume(result?: Record<string, unknown>): void {
+    if (result && result.enemyId === 'krampus') {
+      if (result.outcome === 'win') {
+        this.ctx.progress.completeRegion('r4_pole', 'nice');
+        this.ctx.progress.persist();
+        this.ctx.bus.emit('flow:event', { type: 'regionDone', regionId: 'r4_pole', rating: 'nice', summary: { delivered: 5, total: 5, rightGifts: 5, duelsWon: 1, wrongLines: [], secondsLeft: 0 } } as never);
+        return;
+      }
+      if (result.outcome === 'lose') {
+        this.duels.health.heal(this.duels.health.max);
+        this.startKrampusBoss();
+        return;
+      }
+    }
     if (result && 'outcome' in result) this.duels.onResult(result);
     this.region.setSuspended(false);
     this.stealth.setSuspended(false);
@@ -213,9 +231,10 @@ export class ExteriorScene implements Scene {
     const pc = config.player;
     if (input.pressed('debugGrid') && this.ctx.debug) this.toggleGrid();
     const g = this.level.grid;
-    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked && !this.rooftops.busy && !this.kerala.busy);
+    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked && !this.rooftops.busy && !this.kerala.busy && !this.northPole.busy);
     this.rooftops.update(dt, t, this.region.locked || this.riddle.active || this.region.system.target !== null);
     this.kerala.update(dt, t, this.rig.camera);
+    this.northPole.update(dt, t);
     this.hints?.update(dt);
     this.puffs.update(dt);
     this.watchEnemies();
@@ -257,6 +276,24 @@ export class ExteriorScene implements Scene {
     for (const u of this.built.updaters) (u.userData.update as (dt: number, t: number) => void)(dt, t);
   }
 
+  private startKrampusBoss(): void {
+    this.region.setSuspended(true);
+    this.stealth.setSuspended(true);
+    this.duels.health.heal(this.duels.health.max);
+    this.ctx.bus.emit('boss:music', { active: true, phase: 1 });
+    this.ctx.bus.emit('scene:push', {
+      to: 'duel',
+      params: {
+        enemyId: 'krampus',
+        duelId: 'krampus',
+        health: this.duels.health,
+        wipe: { toBlack: () => Promise.resolve(), toClear: () => Promise.resolve() },
+        levelId: this.level.id,
+        lighting: this.level.lighting,
+      },
+    });
+  }
+
   exit(): void {
     this.ctx.tutorial.end();
     for (const c of this.cleanups) c();
@@ -264,6 +301,7 @@ export class ExteriorScene implements Scene {
     this.region.dispose();
     this.rooftops.dispose();
     this.kerala.dispose();
+    this.northPole.dispose();
     this.riddle.dispose();
     this.duels.dispose();
     this.stealth.dispose();

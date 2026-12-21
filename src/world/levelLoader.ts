@@ -127,11 +127,27 @@ export interface Level {
   stringLights: [[number, number], [number, number]][];
   /** Kerala backwater features (R3). */
   kerala: boolean;
+  /** North Pole HQ features (R4). */
+  northPole: boolean;
+  elves: ElfRescueDef[];
+  bossGate: BossGateDef | null;
   lightShadow: LightShadowConfig;
   ferries: FerryDef[];
   carolTeams: CarolTeamDef[];
   houseboats: HouseboatDef[];
   grid: Grid;
+}
+
+export interface ElfRescueDef {
+  id: string;
+  tile: [number, number];
+  lock: LockKind;
+  line: string;
+}
+
+export interface BossGateDef {
+  tile: [number, number];
+  yardTile: [number, number];
 }
 
 const LOCKS: LockKind[] = ['riddle', 'trap', 'none'];
@@ -415,6 +431,27 @@ export function loadLevel(raw: Json, file = 'level'): Level {
     steam,
     stringLights,
     kerala: v.optBool(o.kerala, 'kerala', false),
+    northPole: v.optBool(o.northPole, 'northPole', false),
+    elves: v.arr(o.elves ?? [], 'elves').map((er, i) => {
+      const p = `elves[${i}]`;
+      const eo = v.obj(er, p);
+      const tileArr = v.arr(eo.tile, `${p}.tile`);
+      return {
+        id: v.str(eo.id, `${p}.id`),
+        tile: [v.num(tileArr[0], `${p}.tile[0]`), v.num(tileArr[1], `${p}.tile[1]`)] as [number, number],
+        lock: (eo.lock === undefined ? 'none' : eo.lock) as LockKind,
+        line: v.str(eo.line, `${p}.line`),
+      };
+    }),
+    bossGate: o.bossGate === undefined || o.bossGate === null ? null : (() => {
+      const go = v.obj(o.bossGate, 'bossGate');
+      const tArr = v.arr(go.tile, 'bossGate.tile');
+      const yArr = v.arr(go.yardTile, 'bossGate.yardTile');
+      return {
+        tile: [v.num(tArr[0], 'bossGate.tile[0]'), v.num(tArr[1], 'bossGate.tile[1]')] as [number, number],
+        yardTile: [v.num(yArr[0], 'bossGate.yardTile[0]'), v.num(yArr[1], 'bossGate.yardTile[1]')] as [number, number],
+      };
+    })(),
     lightShadow,
     ferries,
     carolTeams,

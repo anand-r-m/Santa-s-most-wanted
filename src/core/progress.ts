@@ -63,8 +63,20 @@ export class Progress {
       this.data.abilities.push(region.unlocks);
       newAbility = region.unlocks;
     }
+    if (regionId === 'r4_pole') {
+      this.data.gameComplete = true;
+      this.data.newGamePlus = true;
+    }
     this.normalise();
     return { newAbility, newBest: !prev || RATING_ORDER.indexOf(rating) > RATING_ORDER.indexOf(prev) };
+  }
+
+  get gameComplete(): boolean {
+    return this.data.gameComplete === true;
+  }
+
+  get newGamePlus(): boolean {
+    return this.data.newGamePlus === true;
   }
 
   addUpgrade(id: string): void {

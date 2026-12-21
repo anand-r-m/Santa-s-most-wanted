@@ -26,7 +26,7 @@ describe('shipped levels', () => {
       ];
       const missing = ids.filter((id) => !assets.models[id]);
       expect(missing).toEqual([]);
-      expect(l.houses.some((h) => h.target)).toBe(true);
+      expect(l.northPole || l.houses.some((h) => h.target)).toBe(true);
     });
   }
 });

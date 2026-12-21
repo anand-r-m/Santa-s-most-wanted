@@ -1,0 +1,146 @@
+{
+  "id": "r4_pole",
+  "name": "North Pole HQ",
+  "lighting": "r4_pole",
+  "dawnSeconds": 420,
+  "northPole": true,
+  "windowColor": "#FFB547",
+  "windowIntensity": 1.5,
+  "floors": {
+    "snow": { "color": "#DCE8FA", "y": 0 },
+    "path": { "color": "#8EA4C8", "y": -0.02 },
+    "yard": { "color": "#A3B8DC", "y": 0.01 },
+    "wall": { "color": "#3A4466", "y": 0 }
+  },
+  "legend": {
+    ".": { "floor": "snow", "solid": false, "opaque": false },
+    "p": { "floor": "path", "solid": false, "opaque": false },
+    "y": { "floor": "yard", "solid": false, "opaque": false },
+    "w": { "floor": "wall", "solid": true, "opaque": true, "model": "gast_barrier" },
+    "f": { "floor": "snow", "solid": true, "opaque": false, "model": "gast_barrier" },
+    "t": { "floor": "snow", "solid": true, "opaque": true, "model": "nat_tree_pine_default_a", "jitter": true }
+  },
+  "tiles": [
+    "tttttttttttttttttttttttttttttttttttttttt",
+    "t..............wwwwwwwwww..............t",
+    "t..............wyyyyyyyyw..............t",
+    "t..............wyyyyyyyyw..............t",
+    "t..............wyyyyyyyyw..............t",
+    "t..............wyyyyyyyyw..............t",
+    "t..............wyyyyyyyyw..............t",
+    "t..............wyyyyyyyyw..............t",
+    "t..............wyyyyyyyyw..............t",
+    "t..............wyyyyyyyyw..............t",
+    "t...pppppppppppwwwwppwwwwppppppppppp...t",
+    "t...p..............................p...t",
+    "t...p..............................p...t",
+    "t...p.....ffff............ffff.....p...t",
+    "t...p..............................p...t",
+    "t...p..............................p...t",
+    "t...pppppppppppppppppppppppppppppppp...t",
+    "t...p..............pp..............p...t",
+    "t...p..............pp..............p...t",
+    "t...p.....ffff.....pp.....ffff.....p...t",
+    "t...p..............pp..............p...t",
+    "t...p..............pp..............p...t",
+    "t...p..............pp..............p...t",
+    "t...pppppppppppppppppppppppppppppppp...t",
+    "t..................pp..................t",
+    "t..................pp..................t",
+    "t..................pp..................t",
+    "t..................pp..................t",
+    "t......................................t",
+    "tttttttttttttttttttttttttttttttttttttttt"
+  ],
+  "houses": [],
+  "elves": [
+    { "id": "elf1", "tile": [8, 22], "lock": "none", "line": "They made me fill out a 1099-ELF just to wrap a bicycle!" },
+    { "id": "elf2", "tile": [31, 22], "lock": "none", "line": "My union rep is a reindeer, and he's on the roof!" },
+    { "id": "elf3", "tile": [7, 12], "lock": "riddle", "line": "G.A.S.T. replaced hot cocoa with lukewarm compliance water!" },
+    { "id": "elf4", "tile": [32, 12], "lock": "riddle", "line": "I'm free! Tell Krampus his 4.9-star rating is about to tank!" },
+    { "id": "elf5", "tile": [20, 16], "lock": "none", "line": "Careful, boss! Krampus is waiting in the workshop yard!" }
+  ],
+  "bossGate": {
+    "tile": [20, 10],
+    "yardTile": [20, 6]
+  },
+  "props": [
+    { "model": "candy_cane_tower", "tile": [14, 10], "size": [1, 1], "rotY": 0, "solid": true, "opaque": true },
+    { "model": "candy_cane_tower", "tile": [25, 10], "size": [1, 1], "rotY": 0, "solid": true, "opaque": true },
+    { "model": "candy_cane_tower", "tile": [4, 4], "size": [1, 1], "rotY": 0, "solid": true, "opaque": true },
+    { "model": "candy_cane_tower", "tile": [35, 4], "size": [1, 1], "rotY": 0, "solid": true, "opaque": true },
+    { "model": "gast_sign", "tile": [17, 11], "size": [1, 1], "rotY": 0, "solid": true, "opaque": false },
+    { "model": "gast_sign", "tile": [23, 11], "size": [1, 1], "rotY": 0, "solid": true, "opaque": false },
+    { "model": "gast_sign_wall", "tile": [12, 24], "size": [1, 1], "rotY": 0, "solid": true, "opaque": true },
+    { "model": "gast_sign_wall", "tile": [27, 24], "size": [1, 1], "rotY": 0, "solid": true, "opaque": true },
+    { "model": "crate_stack", "tile": [6, 21], "size": [1, 1], "rotY": 0, "solid": true, "opaque": true },
+    { "model": "crate_stack", "tile": [33, 21], "size": [1, 1], "rotY": 90, "solid": true, "opaque": true },
+    { "model": "crate_stack", "tile": [10, 14], "size": [1, 1], "rotY": 0, "solid": true, "opaque": true },
+    { "model": "crate_stack", "tile": [29, 14], "size": [1, 1], "rotY": 90, "solid": true, "opaque": true },
+    { "model": "lamp_post_kerala", "tile": [15, 16], "size": [1, 1], "rotY": 0, "solid": true, "opaque": false },
+    { "model": "lamp_post_kerala", "tile": [25, 16], "size": [1, 1], "rotY": 0, "solid": true, "opaque": false },
+    { "model": "lamp_post_kerala", "tile": [15, 23], "size": [1, 1], "rotY": 0, "solid": true, "opaque": false },
+    { "model": "lamp_post_kerala", "tile": [25, 23], "size": [1, 1], "rotY": 0, "solid": true, "opaque": false },
+    { "model": "elf_pen", "tile": [8, 22], "size": [1, 1], "rotY": 0, "solid": false, "opaque": false },
+    { "model": "elf_pen", "tile": [31, 22], "size": [1, 1], "rotY": 0, "solid": false, "opaque": false },
+    { "model": "elf_pen", "tile": [7, 12], "size": [1, 1], "rotY": 0, "solid": false, "opaque": false },
+    { "model": "elf_pen", "tile": [32, 12], "size": [1, 1], "rotY": 0, "solid": false, "opaque": false },
+    { "model": "elf_pen", "tile": [20, 16], "size": [1, 1], "rotY": 0, "solid": false, "opaque": false }
+  ],
+  "spawns": {
+    "player": [20, 27],
+    "enemies": [
+      {
+        "type": "tax_agent",
+        "tile": [10, 23],
+        "route": [[10, 23], [16, 23], [16, 17], [10, 17]],
+        "pause": 1.2
+      },
+      {
+        "type": "tax_agent",
+        "tile": [29, 23],
+        "route": [[29, 23], [23, 23], [23, 17], [29, 17]],
+        "pause": 1.2
+      },
+      {
+        "type": "elite_agent",
+        "tile": [6, 15],
+        "route": [[6, 15], [14, 15], [14, 11], [6, 11]],
+        "pause": 1.0
+      },
+      {
+        "type": "elite_agent",
+        "tile": [33, 15],
+        "route": [[33, 15], [25, 15], [25, 11], [33, 11]],
+        "pause": 1.0
+      },
+      {
+        "type": "drone",
+        "tile": [12, 16],
+        "route": [[12, 16], [28, 16]],
+        "pause": 0.6
+      },
+      {
+        "type": "drone",
+        "tile": [10, 11],
+        "route": [[10, 11], [30, 11]],
+        "pause": 0.6
+      },
+      {
+        "type": "searchlight",
+        "tile": [18, 19],
+        "sweepDeg": 100,
+        "speedDeg": 32,
+        "range": 7.5
+      },
+      {
+        "type": "searchlight",
+        "tile": [22, 13],
+        "sweepDeg": 100,
+        "speedDeg": 32,
+        "range": 7.5
+      }
+    ]
+  },
+  "wanted": {}
+}

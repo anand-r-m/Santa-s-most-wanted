@@ -107,6 +107,18 @@
     { "id": "coconut", "q": "I grow tall above the canals, give cool water inside, and drop if you nap right under me. What am I?",
       "answers": [ { "text": "A coconut", "correct": true }, { "text": "A furry bowling ball" }, { "text": "A wooden balloon" }, { "text": "An overhead hazard report", "absurd": true } ] },
     { "id": "carol_drum", "q": "I boom down the lane at night while singers pass by in a red coat and Santa hats. What am I?",
-      "answers": [ { "text": "A carol drum", "correct": true }, { "text": "A noisy table" }, { "text": "Thunder in a bucket" }, { "text": "A noise ordinance exemption", "absurd": true } ] }
+      "answers": [ { "text": "A carol drum", "correct": true }, { "text": "A noisy table" }, { "text": "Thunder in a bucket" }, { "text": "A noise ordinance exemption", "absurd": true } ] },
+    { "id": "r4_aurora", "q": "I dance in green and violet ribbons above the North Pole, even when G.A.S.T. tries to dim the sky. What am I?",
+      "answers": [ { "text": "The aurora borealis", "correct": true }, { "text": "A giant neon sign" }, { "text": "Frozen soup" }, { "text": "Unlicensed atmospheric art", "absurd": true } ] },
+    { "id": "r4_candy_cane", "q": "I am striped red and white, shaped like a hook, and sweet enough to interrupt a bounty charge. What am I?",
+      "answers": [ { "text": "A candy cane", "correct": true }, { "text": "A tiny crowbar" }, { "text": "A zebra's walking stick" }, { "text": "Weaponised confectionery", "absurd": true } ] },
+    { "id": "r4_evidence_tape", "q": "I am bright yellow, stretched around captured elves, and covered in corporate acronyms. What am I?",
+      "answers": [ { "text": "Evidence tape", "correct": true }, { "text": "Festive ribbon" }, { "text": "A very thin scarf" }, { "text": "G.A.S.T. gift wrap", "absurd": true } ] },
+    { "id": "r4_conveyor_belt", "q": "I used to carry wooden trains and teddy bears all December, until Krampus broke my motor. What am I?",
+      "answers": [ { "text": "The toy conveyor belt", "correct": true }, { "text": "A lazy river" }, { "text": "An elf treadmill" }, { "text": "A halted supply chain", "absurd": true } ] },
+    { "id": "r4_bounty_contract", "q": "I have 4.9 stars, fine print in red ink, and I'm void the moment my owner gets gift-wrapped. What am I?",
+      "answers": [ { "text": "Krampus's bounty contract", "correct": true }, { "text": "A cookie recipe" }, { "text": "A sleigh warranty" }, { "text": "Legally binding naughtiness", "absurd": true } ] },
+    { "id": "r4_hot_cocoa", "q": "I am warm, chocolatey, topped with marshmallows, and the only thing elves ever want on break. What am I?",
+      "answers": [ { "text": "Hot cocoa", "correct": true }, { "text": "Melted coal" }, { "text": "Compliance water" }, { "text": "A liquid morale violation", "absurd": true } ] }
   ]
 }

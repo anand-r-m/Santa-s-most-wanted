@@ -149,7 +149,7 @@ describe('rating', () => {
 describe('regions.json', () => {
   it('lists the 4 regions in order; R1, R2 and R3 are built', () => {
     expect(REGIONS.map((r) => r.id)).toEqual(['r1_village', 'r2_city', 'r3_kerala', 'r4_pole']);
-    expect(REGIONS.filter((r) => r.available).map((r) => r.id)).toEqual(['r1_village', 'r2_city', 'r3_kerala']);
+    expect(REGIONS.filter((r) => r.available).map((r) => r.id)).toEqual(['r1_village', 'r2_city', 'r3_kerala', 'r4_pole']);
   });
   it('every available region has a level file', () => {
     for (const r of REGIONS.filter((x) => x.available)) expect(Object.keys(LEVELS).some((p) => p.endsWith(`/${r.level}.json`)), r.id).toBe(true);
@@ -175,11 +175,11 @@ describe('regions.json', () => {
     expect(isEnterable(REGIONS[2]!, r2)).toBe(true);
     expect(regionStatus(REGIONS[2]!, r2)).toBe('next');
     const r3 = new Set(['r1_village', 'r2_city', 'r3_kerala']);
-    expect(isEnterable(REGIONS[3]!, r3)).toBe(false);
-    expect(regionStatus(REGIONS[3]!, r3)).toBe('soon');
+    expect(isEnterable(REGIONS[3]!, r3)).toBe(true);
+    expect(regionStatus(REGIONS[3]!, r3)).toBe('next');
     expect(nextRegion(r1)).toBe(REGIONS[1]);
     expect(nextRegion(r2)).toBe(REGIONS[2]);
-    expect(nextRegion(r3)).toBeNull();
+    expect(nextRegion(r3)).toBe(REGIONS[3]);
   });
   it('built regions plug in as data: flipping `available` is enough', () => {
     const list = parseRegions({ regions: REGIONS.map((r) => ({ ...r, level: r.level ?? 'x', available: true })) });
