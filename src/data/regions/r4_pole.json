@@ -125,22 +125,24 @@
         "tile": [10, 11],
         "route": [[10, 11], [30, 11]],
         "pause": 0.6
-      },
-      {
-        "type": "searchlight",
-        "tile": [18, 19],
-        "sweepDeg": 100,
-        "speedDeg": 32,
-        "range": 7.5
-      },
-      {
-        "type": "searchlight",
-        "tile": [22, 13],
-        "sweepDeg": 100,
-        "speedDeg": 32,
-        "range": 7.5
       }
     ]
   },
+  "searchlights": [
+    {
+      "id": "sl1",
+      "tile": [18, 19],
+      "sweepDeg": 100,
+      "speedDeg": 32,
+      "range": 7.5
+    },
+    {
+      "id": "sl2",
+      "tile": [22, 13],
+      "sweepDeg": 100,
+      "speedDeg": 32,
+      "range": 7.5
+    }
+  ],
   "wanted": {}
 }
