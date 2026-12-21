@@ -131,7 +131,15 @@ export class ExteriorScene implements Scene {
       () => { this.stealth.freezeSearchlights = !this.stealth.freezeSearchlights; },
     );
     this.kerala = new KeralaView(ctx, this.three, this.level, this.player, this.stealth, dawn);
-    this.northPole = new NorthPoleView(ctx, this.three, this.level, this.player, this.stealth, () => this.startKrampusBoss());
+    this.northPole = new NorthPoleView(
+      ctx,
+      this.three,
+      this.level,
+      this.player,
+      this.stealth,
+      () => this.startKrampusBoss(),
+      (id) => this.riddle.lock.open(id),
+    );
     const debugDuel = ctx.params.get('duel');
     if (debugDuel) queueMicrotask(() => this.duels.start(this.stealth.spawn(debugDuel, this.player.x + 2, this.player.z)));
     ctx.tutorial.begin((params?.regionId as string | undefined) ?? id);
@@ -271,10 +279,10 @@ export class ExteriorScene implements Scene {
     const pc = config.player;
     if (input.pressed('debugGrid') && this.ctx.debug) this.toggleGrid();
     const g = this.level.grid;
-    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked && !this.rooftops.busy && !this.kerala.busy && !this.northPole.busy);
+    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked && !this.rooftops.busy && !this.kerala.busy && !this.northPole.busy && !this.riddle.active);
     this.rooftops.update(dt, t, this.region.locked || this.riddle.active || this.region.system.target !== null);
     this.kerala.update(dt, t, this.rig.camera);
-    this.northPole.update(dt, t);
+    if (!this.riddle.active) this.northPole.update(dt, t);
     this.hints?.update(dt);
     this.puffs.update(dt);
     this.watchEnemies();

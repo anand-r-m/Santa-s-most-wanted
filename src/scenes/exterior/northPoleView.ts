@@ -35,6 +35,7 @@ export class NorthPoleView {
     private player: Player,
     private stealth: StealthLoop,
     private onStartBoss: () => void,
+    private onOpenRiddle: (id: string) => void,
   ) {
     this.active = level.northPole;
     this.rescue = new ElfRescueSystem(level.elves);
@@ -90,8 +91,7 @@ export class NorthPoleView {
   }
 
   private buildElves(): void {
-    const tapeMat = new THREE.MeshBasicMaterial({ color: '#FFD447' });
-    const tapeGeo = new THREE.BoxGeometry(1.1, 0.06, 0.06);
+    const ringGeo = new THREE.RingGeometry(0.65, 0.85, 24).rotateX(-Math.PI / 2);
     for (const e of this.level.elves) {
       const x = e.tile[0] + 0.5;
       const z = e.tile[1] + 0.5;
@@ -99,14 +99,12 @@ export class NorthPoleView {
       mesh.position.set(x, 0, z);
       this.root.add(mesh);
 
-      const tape = new THREE.Group();
-      tape.position.set(x, 0.55, z);
-      for (let i = 0; i < 4; i++) {
-        const bar = new THREE.Mesh(tapeGeo, tapeMat);
-        bar.rotation.y = (i * Math.PI) / 2;
-        bar.position.set(Math.sin((i * Math.PI) / 2) * 0.55, 0, Math.cos((i * Math.PI) / 2) * 0.55);
-        tape.add(bar);
-      }
+      const col = e.lock === 'riddle' ? '#FF8C42' : '#FFD447';
+      const tape = new THREE.Mesh(
+        ringGeo,
+        new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.75, depthWrite: false }),
+      );
+      tape.position.set(x, 0.04, z);
       this.root.add(tape);
       this.visuals.push({ id: e.id, mesh, tape, running: false, runTime: 0 });
     }
@@ -175,7 +173,7 @@ export class NorthPoleView {
     // Interact with nearest pending elf
     if (near && this.ctx.input.pressed('interact')) {
       if (this.rescue.isLocked(near.id)) {
-        this.ctx.bus.emit('lock:open', { houseId: near.id });
+        this.onOpenRiddle(near.id);
       } else {
         this.rescue.startUntie(near.id);
       }
