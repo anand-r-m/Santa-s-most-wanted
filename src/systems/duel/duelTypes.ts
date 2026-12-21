@@ -38,6 +38,9 @@ export type DuelEvent =
   | { type: 'hook'; x: number; z: number; interrupted: boolean }
   /** Diplomatic Immunity: a lost duel became an escape with 1 cookie. */
   | { type: 'saved' }
+  | { type: 'bossPhase'; phase: 1 | 2 | 3; bark: string }
+  | { type: 'bossBark'; bark: string }
+  | { type: 'pillarStun'; bark: string }
   | { type: 'end'; outcome: DuelOutcome };
 
 export interface DuelInput {
@@ -65,6 +68,8 @@ export interface DuelSetup {
   cooldownMul?: number;
   /** Duels Diplomatic Immunity can still save (lost duel → escape with 1 cookie). */
   saves?: number;
+  /** True for the Krampus boss fight. */
+  isBoss?: boolean;
   isSolid: (x: number, z: number) => boolean;
   rng: () => number;
 }

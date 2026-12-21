@@ -21,6 +21,12 @@ import { RiddleLink } from './exterior/riddleLink';
 import { RooftopView } from './exterior/rooftopView';
 import { KeralaView } from './exterior/keralaView';
 import { NorthPoleView } from './exterior/northPoleView';
+import { showArrest } from '../ui/arrest';
+import { parseArrest } from '../ui/arrestData';
+import arrestJson from '../data/arrestCharges.json';
+import { formatClock } from '../systems/dawnTimer';
+
+const ARREST = parseArrest(arrestJson);
 import { setFade } from '../ui/fade';
 import type { InteriorParams } from './InteriorScene';
 import lightingJson from '../data/lighting.json';
@@ -204,15 +210,49 @@ export class ExteriorScene implements Scene {
 
   resume(result?: Record<string, unknown>): void {
     if (result && result.enemyId === 'krampus') {
+      this.duels.onResult(result);
       if (result.outcome === 'win') {
-        this.ctx.progress.completeRegion('r4_pole', 'nice');
-        this.ctx.progress.persist();
-        this.ctx.bus.emit('flow:event', { type: 'regionDone', regionId: 'r4_pole', rating: 'nice', summary: { delivered: 5, total: 5, rightGifts: 5, duelsWon: 1, wrongLines: [], secondsLeft: 0 } } as never);
+        const dawn = this.region.system.dawn;
+        const st = this.region.stats;
+        this.ctx.bus.emit('flow:event', {
+          type: 'regionDone',
+          result: {
+            regionId: 'r4_pole',
+            delivered: this.northPole.rescue.count,
+            total: this.northPole.rescue.total,
+            right: this.northPole.rescue.count,
+            gifts: [],
+            secondsLeft: Math.round(dawn.secondsLeft),
+            dawnSeconds: this.level.dawnSeconds,
+            spotted: st.spotted,
+            woken: st.woken,
+            duelsWon: st.duelsWon + 1,
+          },
+        });
         return;
       }
       if (result.outcome === 'lose') {
-        this.duels.health.heal(this.duels.health.max);
-        this.startKrampusBoss();
+        const cfg = { ...ARREST, retry: 'Retry boss', quit: 'Home' };
+        const pool = cfg.types.krampus;
+        const charge = pool?.charges[Math.floor(Math.random() * pool.charges.length)] ?? 'Failure to comply with a Licensed Bounty Contractor.';
+        const close = showArrest(
+          this.ctx.ui,
+          cfg,
+          {
+            arrestedBy: pool?.officer ?? 'Krampus, Licensed Bounty Contractor (4.9 ★)',
+            location: 'North Pole Workshop Yard',
+            time: formatClock(this.region.system.dawn.secondsLeft),
+            charge,
+          },
+          () => {
+            close();
+            this.startKrampusBoss();
+          },
+          () => {
+            close();
+            this.ctx.bus.emit('flow:event', { type: 'toHome' });
+          },
+        );
         return;
       }
     }
@@ -279,19 +319,7 @@ export class ExteriorScene implements Scene {
   private startKrampusBoss(): void {
     this.region.setSuspended(true);
     this.stealth.setSuspended(true);
-    this.duels.health.heal(this.duels.health.max);
-    this.ctx.bus.emit('boss:music', { active: true, phase: 1 });
-    this.ctx.bus.emit('scene:push', {
-      to: 'duel',
-      params: {
-        enemyId: 'krampus',
-        duelId: 'krampus',
-        health: this.duels.health,
-        wipe: { toBlack: () => Promise.resolve(), toClear: () => Promise.resolve() },
-        levelId: this.level.id,
-        lighting: this.level.lighting,
-      },
-    });
+    this.duels.startBoss();
   }
 
   exit(): void {

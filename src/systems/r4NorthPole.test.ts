@@ -13,6 +13,7 @@ import {
   movesForPhase,
 } from './duel/krampusBoss';
 import { parseDuels } from './duel/duelConfig';
+import { DuelEnemyAi } from './duel/enemyAi';
 import duelsJson from '../data/duels.json';
 import { Progress } from '../core/progress';
 import { freshSave } from '../core/save';
@@ -91,5 +92,21 @@ describe('Krampus boss duel', () => {
     progress.completeRegion('r4_pole', 'nice');
     expect(progress.gameComplete).toBe(true);
     expect(progress.newGamePlus).toBe(true);
+  });
+
+  it('triggers pillar-stun when Krampus charges into the arena edge', () => {
+    const ai = new DuelEnemyAi(krampus, 0, 0, { cx: 0, cz: 0, r: 6.5 }, () => 0.5);
+    ai.bossPhase = 1;
+    ai.x = 5.9;
+    ai.z = 0;
+    ai.dx = 1;
+    ai.dz = 0;
+    ai.move = krampus.moves.find((m) => m.id === 'bounty_charge')!;
+    ai.state = 'active';
+    ai.t = 0.2;
+    const events = ai.update(0.05, { tx: 0, tz: 0, blind: false, speedMul: 1 });
+    expect(events.some((e) => e.type === 'pillarStun')).toBe(true);
+    expect(ai.state).toBe('stunned');
+    expect(ai.stunLeft).toBe(PILLAR_STUN_SECONDS);
   });
 });

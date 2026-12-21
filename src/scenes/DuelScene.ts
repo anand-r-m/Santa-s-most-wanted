@@ -20,6 +20,7 @@ import { AbilityVfx } from '../render/duelAbilityVfx';
 import type { PlayerHealth } from '../systems/combat/health';
 import { parseDuels, duelFor, type DuelsConfig } from '../systems/duel/duelConfig';
 import { DuelSim, NO_INPUT, type DuelEvent, type DuelInput, type DuelOutcome } from '../systems/duel/duelSim';
+import { KRAMPUS_BARKS } from '../systems/duel/krampusBoss';
 import { ENEMIES } from './exterior/stealthLoop';
 import { DuelEnemyView } from './duel/duelEnemyView';
 import { mountDuelDebug } from './duel/duelDebug';
@@ -130,7 +131,7 @@ export class DuelScene implements Scene {
     this.player.combatEnabled = true;
     this.player.motion.facing = -Math.PI / 2;
     this.santaFlash = new HitFlash(this.player.root);
-    const enemyTypeForView = (type ?? { model: 'krampus', modelScale: 1, speed: 2.6, radius: 0.9, duel: 'krampus' }) as typeof ENEMIES.types[string];
+    const enemyTypeForView = (type ?? { model: 'krampus', modelScale: 1.65, speed: 2.6, radius: 0.9, duel: 'krampus' }) as typeof ENEMIES.types[string];
     this.enemyView = new DuelEnemyView(ctx.assets, ENEMIES, enemyTypeForView, this.three, c - A.enemyStartDist, c);
     this.three.add(this.player.root, this.puffs.mesh, this.vfx.root, this.tele.root, this.abVfx.root);
 
@@ -141,7 +142,7 @@ export class DuelScene implements Scene {
     // Upgrades: Candy Cane Polish adds melee damage.
     const combat = { ...ctx.config.player.combat, melee: { ...melee, damage: melee.damage.map((d) => mods.get('melee.damage', d)) as [number, number, number] } };
     this.sim = new DuelSim({
-      cfg: this.cfg, def, combat, abilities: ABILITIES, health: p.health,
+      cfg: this.cfg, def, combat, abilities: ABILITIES, health: p.health, isBoss,
       loadout: this.loadout, cooldownMul: mods.get('ability.cooldown', 1), saves: p.saves ?? 0,
       santa: { get x() { return pl.x; }, get z() { return pl.z; }, get facing() { return pl.motion.facing; }, set facing(f: number) { pl.motion.facing = f; },
         get invulnerable() { return pl.invulnerable; }, impulse: (vx, vz) => pl.motion.impulse(vx, vz), drive: (vx, vz) => { pl.motion.vx = vx; pl.motion.vz = vz; } },
@@ -149,7 +150,7 @@ export class DuelScene implements Scene {
     });
 
     this.ui = new CombatUi(ctx.ui, ctx.inputMode, ABILITIES, this.loadout);
-    this.hud = new DuelHud(ctx.ui, this.cfg.text, def.name, def.hp, () => (this.queue.escape = true));
+    this.hud = new DuelHud(ctx.ui, this.cfg.text, def.name, def.hp, () => (this.queue.escape = true), isBoss);
     this.pops = new WorldPops(ctx.ui);
     ctx.ui.el.classList.add('in-duel');
     const bus = ctx.bus;
@@ -168,6 +169,7 @@ export class DuelScene implements Scene {
   private startFight(): void {
     this.cancelVs = null;
     this.phase = 'fight';
+    if (this.sim.isBoss) this.hud.setBark(KRAMPUS_BARKS.start, 2.8);
   }
 
   update(dt: number, t: number): void {
@@ -208,6 +210,8 @@ export class DuelScene implements Scene {
   private drawHud(dt: number): void {
     const sim = this.sim, ai = sim.ai, cd = sim.cooldowns, m = this.player.motion;
     this.hud.setHp(sim.enemy.hp);
+    this.hud.setPhase(sim.bossPhase);
+    this.hud.tick(dt);
     this.hud.setEscape(sim.escapeReady);
     this.hud.setNet(sim.netted);
     const showMove = !!ai.move && (ai.state === 'windup' || ai.state === 'active');
@@ -310,6 +314,22 @@ export class DuelScene implements Scene {
       case 'stun':
         this.pops.show(tx.stunned, sim.ai.x, 2.8, sim.ai.z);
         break;
+      case 'bossPhase':
+        this.hud.setPhase(e.phase);
+        this.hud.setBark(e.bark, 3.0);
+        this.vfx.ring(sim.ai.x, sim.ai.z, 3.5, '#E12D39', 0.6);
+        this.shake(A.bigHitShake);
+        bus.emit('boss:phase', { phase: e.phase });
+        bus.emit('boss:music', { active: true, phase: e.phase });
+        break;
+      case 'bossBark':
+        this.hud.setBark(e.bark, 2.4);
+        break;
+      case 'pillarStun':
+        this.pops.show('PILLAR STUN! 2s', sim.ai.x, 3.0, sim.ai.z);
+        this.hud.setBark(e.bark, 2.4);
+        this.shake(A.bigHitShake);
+        break;
       case 'miss':
         this.pops.show(tx.miss, e.x, 2.2, e.z);
         break;
@@ -331,9 +351,13 @@ export class DuelScene implements Scene {
     if (outcome === 'win') {
       this.enemyView.wrap(this.sim.ai.x, this.sim.ai.z);
       this.vfx.ribbonBurst(this.sim.ai.x, this.sim.ai.z);
-      this.ui.big(this.cfg.text.victory, this.cfg.timing.victorySeconds);
+      this.ui.big(this.sim.isBoss ? 'CONTRACT VOID!' : this.cfg.text.victory, this.cfg.timing.victorySeconds);
+      if (this.sim.isBoss) this.ctx.bus.emit('boss:music', { active: false, phase: this.sim.bossPhase });
       this.ctx.bus.emit('combat:defeated', { x: this.sim.ai.x, z: this.sim.ai.z, enemyId: this.p.enemyId });
-    } else if (outcome === 'lose') this.ui.big(this.cfg.text.defeat, this.cfg.timing.defeatSeconds);
+    } else if (outcome === 'lose') {
+      if (this.sim.isBoss) this.ctx.bus.emit('boss:music', { active: false, phase: this.sim.bossPhase });
+      this.ui.big(this.cfg.text.defeat, this.cfg.timing.defeatSeconds);
+    }
   }
 
   private updateEnd(dt: number): void {

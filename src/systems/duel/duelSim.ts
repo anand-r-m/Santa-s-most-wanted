@@ -11,6 +11,7 @@ import { Bombs, fanDirections, Snowballs } from '../combat/projectiles';
 import { yawTo } from '../../world/sight';
 import type { DuelEvent, DuelInput, DuelOutcome, DuelSetup } from './duelTypes';
 import { DuelEnemyAi } from './enemyAi';
+import { BOSS_HOHOHO_STUN_SECONDS, bossPhaseForHp, KRAMPUS_BARKS, type BossPhase } from './krampusBoss';
 
 export type { SantaBody, DuelOutcome, DuelEvent, DuelInput, DuelSetup } from './duelTypes';
 import { NO_INPUT as NO_INPUT_ } from './duelTypes';
@@ -53,20 +54,38 @@ export class DuelSim {
   pull: { left: number } | null = null;
   /** Duels saved by Diplomatic Immunity (0 or 1 in practice). */
   savesUsed = 0;
+  readonly isBoss: boolean;
+  bossPhase: BossPhase = 1;
+  bossInvulnLeft = 0;
+  private hitBarkCooldown = 0;
   readonly loadout: AbilityId[];
 
   constructor(readonly o: DuelSetup) {
     const a = o.arena;
+    this.isBoss = !!o.isBoss;
     // Facing each other across the arena, Santa on the near side.
     this.ai = new DuelEnemyAi(o.def, a.cx - o.cfg.arena.enemyStartDist, a.cz, a, o.rng);
+    if (this.isBoss) this.ai.bossPhase = 1;
     this.enemy = new EnemyCombat(o.def.hp, 0.15);
     this.melee = new MeleeCombo(o.combat.melee);
     this.loadout = o.loadout ?? ['snowball', 'coal_bomb', 'ho_ho_ho'];
   }
 
   get escapeReady(): boolean {
+    if (this.isBoss) return false;
     const t = this.o.cfg.timing;
     return !this.outcome && this.elapsed >= t.escapeAfterSeconds && this.o.health.hp > t.escapeCost;
+  }
+
+  /** Debug: jump Krampus directly to a phase (adjusts HP to that phase's ceiling). */
+  setBossPhase(phase: BossPhase): void {
+    if (!this.isBoss) return;
+    this.bossPhase = phase;
+    this.ai.bossPhase = phase;
+    if (phase === 1) this.enemy.hp = this.enemy.maxHp;
+    else if (phase === 2) this.enemy.hp = Math.floor(this.enemy.maxHp * 0.65);
+    else this.enemy.hp = Math.floor(this.enemy.maxHp * 0.32);
+    this.ai.stun(0.4);
   }
 
   /** Santa cannot move or act while netted. */
@@ -84,6 +103,8 @@ export class DuelSim {
     this.enemy.update(dt);
     this.blindLeft = Math.max(0, this.blindLeft - dt);
     this.slowLeft = Math.max(0, this.slowLeft - dt);
+    this.bossInvulnLeft = Math.max(0, this.bossInvulnLeft - dt);
+    this.hitBarkCooldown = Math.max(0, this.hitBarkCooldown - dt);
     if (this.backupZone) {
       const bz = this.backupZone;
       bz.armLeft = Math.max(0, bz.armLeft - dt);
@@ -127,6 +148,7 @@ export class DuelSim {
         this.hurtEnemy(ab.coalBomb.damage, this.ai.x - b.x1, this.ai.z - b.z1, ab.coalBomb.knockback, 'coal', ev, true);
         this.blindLeft = ab.coalBomb.blindSeconds;
         ev.push({ type: 'blind' });
+        if (this.isBoss) ev.push({ type: 'bossBark', bark: KRAMPUS_BARKS.blinded });
       }
     }
 
@@ -207,7 +229,7 @@ export class DuelSim {
       case 'ho_ho_ho':
         ev.push({ type: 'shout' });
         if (d <= ab.hoHoHo.radius + this.o.def.radius) {
-          this.ai.stun(ab.hoHoHo.stunSeconds);
+          this.ai.stun(this.isBoss ? Math.min(ab.hoHoHo.stunSeconds, BOSS_HOHOHO_STUN_SECONDS) : ab.hoHoHo.stunSeconds);
           ev.push({ type: 'stun' });
         }
         break;
@@ -273,11 +295,22 @@ export class DuelSim {
   }
 
   private hurtEnemy(dmg: number, dx: number, dz: number, knock: number, kind: string, ev: DuelEvent[], big = false): void {
+    if (this.isBoss && this.bossInvulnLeft > 0) return;
     const l = Math.hypot(dx, dz) || 1;
     // Mid-attack enemies are armoured (no knockback), so a windup is never cancelled by a poke.
-    const armoured = this.ai.state === 'windup' || this.ai.state === 'active';
+    const armoured = this.ai.state === 'windup' || this.ai.state === 'active' || this.isBoss;
     this.enemy.hit(dmg, armoured ? 0 : (dx / l) * knock, armoured ? 0 : (dz / l) * knock);
     ev.push({ type: 'hit', target: 'enemy', x: this.ai.x, z: this.ai.z, damage: dmg, kind, big });
+    if (this.isBoss && this.enemy.hp > 0) {
+      const next = bossPhaseForHp(this.enemy.hp, this.enemy.maxHp);
+      if (next > this.bossPhase) {
+        this.bossPhase = next;
+        this.ai.bossPhase = next;
+        this.bossInvulnLeft = 0.9;
+        this.ai.stun(0.9);
+        ev.push({ type: 'bossPhase', phase: next, bark: next === 2 ? KRAMPUS_BARKS.phase2 : KRAMPUS_BARKS.phase3 });
+      }
+    }
   }
 
   /** Damage Santa unless dash i-frames / hit i-frames / god mode protect him. */
@@ -288,6 +321,10 @@ export class DuelSim {
     const l = Math.hypot(s.x - fromX, s.z - fromZ) || 1;
     s.impulse(((s.x - fromX) / l) * knock, ((s.z - fromZ) / l) * knock);
     ev.push({ type: 'hit', target: 'santa', x: s.x, z: s.z, damage: dmg, kind, big: dmg >= 2 });
+    if (this.isBoss && this.hitBarkCooldown <= 0) {
+      this.hitBarkCooldown = 4.0;
+      ev.push({ type: 'bossBark', bark: KRAMPUS_BARKS.hitSanta });
+    }
     return true;
   }
 
@@ -299,6 +336,7 @@ export class DuelSim {
     const events = ai.update(dt, { tx: dec ? dec.x : s.x, tz: dec ? dec.z : s.z, blind, speedMul: this.enemy.speedMul, decoy: !!dec });
     for (const e of events) {
       if (e.type === 'telegraph') ev.push({ type: 'telegraph', move: e.move });
+      else if (e.type === 'pillarStun') ev.push({ type: 'pillarStun', bark: KRAMPUS_BARKS.stunned });
       else if (e.type === 'fire') {
         ev.push({ type: 'fire', move: e.move });
         const m = e.move;

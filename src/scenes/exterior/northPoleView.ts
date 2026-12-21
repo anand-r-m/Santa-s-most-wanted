@@ -23,6 +23,9 @@ export class NorthPoleView {
   private gateOpened = false;
   private bossTriggered = false;
   private aurora: THREE.Mesh | null = null;
+  private bannerEl: HTMLDivElement | null = null;
+  private bannerLeft = 0;
+  private promptEl: HTMLDivElement | null = null;
   private cleanups: (() => void)[] = [];
 
   constructor(
@@ -42,6 +45,7 @@ export class NorthPoleView {
     this.buildAurora();
     this.buildElves();
     this.buildGate();
+    this.mountOverlay();
     this.updateHud();
 
     this.cleanups.push(
@@ -120,28 +124,60 @@ export class NorthPoleView {
     this.gateMesh = gate;
   }
 
+  private mountOverlay(): void {
+    const b = document.createElement('div');
+    b.style.cssText = 'position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#FFF8E7;color:#141A33;border:2px solid #141A33;border-radius:12px;padding:8px 16px;font-weight:800;font-size:14px;max-width:85vw;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.35);opacity:0;transition:opacity 0.2s;pointer-events:none;z-index:25;';
+    this.ctx.ui.el.append(b);
+    this.bannerEl = b;
+
+    const p = document.createElement('div');
+    p.style.cssText = 'position:fixed;bottom:144px;left:50%;transform:translateX(-50%);background:#141A33;color:#FFD447;border:2px solid #FFD447;border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px;opacity:0;transition:opacity 0.15s;pointer-events:none;z-index:24;';
+    this.ctx.ui.el.append(p);
+    this.promptEl = p;
+  }
+
+  private showBanner(text: string, seconds = 3.2): void {
+    if (!this.bannerEl) return;
+    this.bannerEl.textContent = text;
+    this.bannerEl.style.opacity = '1';
+    this.bannerLeft = seconds;
+  }
+
   private updateHud(): void {
-    const label = document.querySelector('.hud-gifts-label');
-    const val = document.querySelector('.hud-gifts-val');
+    const label = this.ctx.ui.el.querySelector('.gifts-lbl');
+    const val = this.ctx.ui.el.querySelector('.gifts-num');
+    const total = this.ctx.ui.el.querySelector('.gifts-total');
     if (label) label.textContent = 'ELVES RESCUED';
-    if (val) val.textContent = `${this.rescue.count}/${this.rescue.total}`;
+    if (val) val.textContent = String(this.rescue.count);
+    if (total) total.textContent = ` / ${this.rescue.total}`;
   }
 
   update(dt: number, t: number): void {
     if (!this.active) return;
+    if (this.bannerLeft > 0) {
+      this.bannerLeft -= dt;
+      if (this.bannerLeft <= 0 && this.bannerEl) this.bannerEl.style.opacity = '0';
+    }
     if (this.aurora) {
       this.aurora.position.y = 11 + Math.sin(t * 0.6) * 0.4;
     }
 
-    // Interact with nearest pending elf
-    if (this.ctx.input.pressed('interact') && !this.rescue.busy && !this.stealth.locked) {
-      const near = this.rescue.nearestPending(this.player.x, this.player.z);
+    const near = !this.rescue.busy && !this.stealth.locked ? this.rescue.nearestPending(this.player.x, this.player.z) : null;
+    if (this.promptEl) {
       if (near) {
-        if (this.rescue.isLocked(near.id)) {
-          this.ctx.bus.emit('lock:open', { houseId: near.id });
-        } else {
-          this.rescue.startUntie(near.id);
-        }
+        this.promptEl.textContent = this.rescue.isLocked(near.id) ? 'E — Unlock elf cage' : 'E — Rescue elf';
+        this.promptEl.style.opacity = '1';
+      } else {
+        this.promptEl.style.opacity = '0';
+      }
+    }
+
+    // Interact with nearest pending elf
+    if (near && this.ctx.input.pressed('interact')) {
+      if (this.rescue.isLocked(near.id)) {
+        this.ctx.bus.emit('lock:open', { houseId: near.id });
+      } else {
+        this.rescue.startUntie(near.id);
       }
     }
 
@@ -152,8 +188,11 @@ export class NorthPoleView {
         vis.tape.visible = false;
         vis.running = true;
       }
+      this.updateHud();
+      this.showBanner(`Elf: "${done.elf.line}"`, 3.4);
       if (done.gateOpened && !this.gateOpened) {
         this.gateOpened = true;
+        this.showBanner('All 5 elves rescued! Workshop yard gate is OPEN — head north!', 4.2);
       }
     }
 
@@ -185,6 +224,8 @@ export class NorthPoleView {
   dispose(): void {
     for (const c of this.cleanups) c();
     this.cleanups = [];
+    this.bannerEl?.remove();
+    this.promptEl?.remove();
     if (this.active) {
       this.scene.remove(this.root);
     }

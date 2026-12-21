@@ -8,6 +8,7 @@
  */
 import { angleDiff, yawTo } from '../../world/sight';
 import type { DuelEnemyDef, MoveDef } from './duelConfig';
+import { effectiveWindup, movesForPhase, PILLAR_STUN_SECONDS, type BossPhase } from './krampusBoss';
 
 export type AiState = 'pause' | 'windup' | 'active' | 'recover' | 'stunned';
 
@@ -16,7 +17,8 @@ export type AiEvent =
   | { type: 'active'; move: MoveDef }
   /** Projectiles to launch now (volley / net): directions (unit) from the enemy. */
   | { type: 'fire'; move: MoveDef; dirs: { x: number; z: number }[] }
-  | { type: 'recover'; move: MoveDef };
+  | { type: 'recover'; move: MoveDef }
+  | { type: 'pillarStun' };
 
 export interface AiWorld {
   /** Santa. */
@@ -46,6 +48,8 @@ export class DuelEnemyAi {
   atDecoy = false;
   /** Extra seconds added to the current recover (the decoy's punish window). */
   recoverBonus = 0;
+  /** When set (Krampus boss), filters moves & adjusts windups by phase and enables pillar-stun. */
+  bossPhase: BossPhase | null = null;
   private pauseLeft: number;
   private last: string | null = null;
 
@@ -60,7 +64,9 @@ export class DuelEnemyAi {
 
   /** 0..1 through the windup (telegraph fill). */
   get windupProgress(): number {
-    return this.state === 'windup' && this.move ? Math.min(1, this.t / this.move.windup) : 0;
+    if (this.state !== 'windup' || !this.move) return 0;
+    const dur = this.bossPhase ? effectiveWindup(this.move, this.bossPhase) : this.move.windup;
+    return Math.min(1, this.t / dur);
   }
 
   /** Is it in a recover / stunned state: free hits. */
@@ -70,7 +76,8 @@ export class DuelEnemyAi {
 
   /** Moves whose distance band fits (exported for tests). */
   candidates(dist: number): MoveDef[] {
-    return this.def.moves.filter((m) => dist >= m.minDist && dist <= m.maxDist);
+    const pool = this.bossPhase ? movesForPhase(this.def.moves, this.bossPhase) : this.def.moves;
+    return pool.filter((m) => dist >= m.minDist && dist <= m.maxDist);
   }
 
   stun(seconds: number): void {
@@ -111,9 +118,10 @@ export class DuelEnemyAi {
         break;
       case 'windup': {
         const m = this.move!;
+        const wDur = this.bossPhase ? effectiveWindup(m, this.bossPhase) : m.windup;
         // Swipes keep tracking Santa for the first part of the windup, then lock; everything else locks at the start.
-        if (m.kind === 'swipe' && this.t < m.windup * 0.6) this.faceToward(dt, w.tx, w.tz);
-        if (this.t >= m.windup) {
+        if (m.kind === 'swipe' && this.t < wDur * 0.6) this.faceToward(dt, w.tx, w.tz);
+        if (this.t >= wDur) {
           this.state = 'active';
           this.t = 0;
           this.resolved = false;
@@ -127,7 +135,17 @@ export class DuelEnemyAi {
       }
       case 'active': {
         const m = this.move!;
-        if (m.kind === 'charge') this.step(this.dx * m.speed * dt, this.dz * m.speed * dt);
+        if (m.kind === 'charge') {
+          this.step(this.dx * m.speed * dt, this.dz * m.speed * dt);
+          if (this.bossPhase !== null) {
+            const distFromCenter = Math.hypot(this.x - this.bound.cx, this.z - this.bound.cz);
+            if (distFromCenter >= this.bound.r - this.def.radius - 0.15 && this.t > 0.1) {
+              this.stun(PILLAR_STUN_SECONDS);
+              out.push({ type: 'pillarStun' });
+              break;
+            }
+          }
+        }
         if (this.t >= m.active) {
           this.state = 'recover';
           this.t = 0;

@@ -42,6 +42,18 @@ export class DuelEnemyView {
     const d = sim.o.def;
     this.model.blend(animWeights(Math.min(speed, 12), Math.max(0.1, d.walkSpeed), Math.max(0.2, d.walkSpeed * 3)));
     this.model.update(dt);
+    // Procedural part motion for unrigged Krampus model (body, head, armL, armR, tongue).
+    if (sim.isBoss) {
+      const armL = r.getObjectByName('armL');
+      const armR = r.getObjectByName('armR');
+      const head = r.getObjectByName('head');
+      const body = r.getObjectByName('body');
+      const swing = ai.state === 'windup' ? -1.1 : ai.state === 'active' ? 0.9 : Math.sin(t * 4) * 0.25;
+      if (armL) armL.rotation.x = swing;
+      if (armR) armR.rotation.x = ai.state === 'windup' ? -1.1 : ai.state === 'active' ? 0.9 : -swing;
+      if (head) head.rotation.z = ai.state === 'stunned' ? Math.sin(t * 14) * 0.35 : Math.sin(t * 2.5) * 0.08;
+      if (body) body.position.y = Math.abs(Math.sin(t * 3.5)) * 0.06;
+    }
     // Telegraph on the body: it squashes and glows while winding up.
     const wind = ai.state === 'windup' ? ai.windupProgress : 0;
     r.scale.y = this.baseScale * (1 - 0.12 * wind);

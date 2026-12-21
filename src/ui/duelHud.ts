@@ -13,8 +13,11 @@ export class DuelHud {
   private moveLayer: HTMLDivElement;
   private escape: HTMLButtonElement;
   private escShown = false;
+  private barkEl: HTMLElement | null = null;
+  private barkLeft = 0;
+  private phaseTag: HTMLElement | null = null;
 
-  constructor(ui: UIRoot, text: DuelsConfig['text'], name: string, private maxHp: number, onEscape: () => void) {
+  constructor(ui: UIRoot, text: DuelsConfig['text'], name: string, private maxHp: number, onEscape: () => void, isBoss = false) {
     this.layer = ui.layer('duel-hud');
     this.fill = h('span', { class: 'duel-hp-fill' });
     this.hpText = h('span', { class: 'duel-hp-text' });
@@ -24,9 +27,25 @@ export class DuelHud {
       e.stopPropagation();
       onEscape();
     });
+    const hpBar = h('div', { class: 'duel-hp' }, this.fill, this.hpText);
+    if (isBoss) {
+      hpBar.style.position = 'relative';
+      hpBar.style.width = 'min(420px, 78vw)';
+      for (const pct of ['33.3%', '66.6%']) {
+        const tick = h('span', { class: 'boss-phase-tick' });
+        tick.style.cssText = `position:absolute;top:0;bottom:0;left:${pct};width:2px;background:rgba(15,22,48,0.85);pointer-events:none;z-index:2;`;
+        hpBar.append(tick);
+      }
+      this.phaseTag = h('span', { class: 'boss-phase-tag' }, ' · P1');
+      this.barkEl = h('div', { class: 'boss-bark' });
+      this.barkEl.style.cssText = 'position:fixed;top:86px;left:50%;transform:translateX(-50%);background:#FFF8E7;color:#141A33;border:2px solid #141A33;border-radius:12px;padding:6px 14px;font-weight:800;font-size:14px;max-width:85vw;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.35);opacity:0;transition:opacity 0.2s;pointer-events:none;z-index:20;';
+    }
+    const nameEl = h('div', { class: 'duel-enemy-name' }, name);
+    if (this.phaseTag) nameEl.append(this.phaseTag);
     this.layer.append(
-      h('div', { class: 'duel-enemy-bar' }, h('div', { class: 'duel-enemy-name' }, name), h('div', { class: 'duel-hp' }, this.fill, this.hpText)),
-      this.net, this.escape);
+      h('div', { class: 'duel-enemy-bar' }, nameEl, hpBar),
+      this.net, this.escape,
+      ...(this.barkEl ? [this.barkEl] : []));
     this.moveLayer = ui.layer('world-tags duel-move-layer');
     this.move = h('div', { class: 'duel-move' });
     this.moveLayer.append(this.move);
@@ -37,6 +56,24 @@ export class DuelHud {
   setHp(hp: number): void {
     this.fill.style.width = `${Math.max(0, (hp / this.maxHp) * 100)}%`;
     this.hpText.textContent = `${Math.max(0, Math.ceil(hp))}/${this.maxHp}`;
+  }
+
+  setPhase(phase: 1 | 2 | 3): void {
+    if (this.phaseTag) this.phaseTag.textContent = ` · P${phase}`;
+  }
+
+  setBark(text: string, seconds = 2.6): void {
+    if (!this.barkEl) return;
+    this.barkEl.textContent = text;
+    this.barkEl.style.opacity = '1';
+    this.barkLeft = seconds;
+  }
+
+  tick(dt: number): void {
+    if (this.barkLeft > 0) {
+      this.barkLeft -= dt;
+      if (this.barkLeft <= 0 && this.barkEl) this.barkEl.style.opacity = '0';
+    }
   }
 
   setEscape(show: boolean): void {
