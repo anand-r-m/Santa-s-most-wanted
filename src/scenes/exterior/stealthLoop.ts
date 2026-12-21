@@ -53,6 +53,14 @@ export class StealthLoop {
   undetectable = false;
   /** Debug: pause searchlight sweep motion. */
   freezeSearchlights = false;
+  /** R3 Kerala: per-position light/shadow awareness multiplier (1.5 in light pool, 0.6 in shadow). */
+  lightShadowMul: (x: number, z: number) => number = () => 1;
+  /** R3 Kerala: true while Santa walks inside a carol team ("Just another carol Santa"). */
+  carolHidden: (x: number, z: number) => boolean = () => false;
+  /** R3 Kerala: noise radius multiplier near a carol team (0.2 when masked). */
+  carolNoiseMul: (x: number, z: number) => number = () => 1;
+  /** Called when the Neighbourhood Aunty reaches Santa (forces a dialogue instead of arrest). */
+  onAuntyCatch: ((e: Enemy) => void) | null = null;
   readonly searchlights: { state: SearchlightState; cone: VisionConeMesh }[] = [];
   /** Santa is inside a house: ignore indoor noise / dashes and hide the head marks. */
   private suspended = false;
@@ -85,7 +93,10 @@ export class StealthLoop {
     const bus = ctx.bus;
     this.cleanups.push(
       bus.on('noise:emitted', (n) => {
-        if (!this.undetectable && !this.suspended) this.detection.noise(n);
+        if (!this.undetectable && !this.suspended) {
+          const mul = this.carolNoiseMul(n.x, n.z);
+          this.detection.noise(mul === 1 ? n : { ...n, radius: n.radius * mul });
+        }
       }),
       bus.on('player:dashed', ({ x, z }) => {
         if (!this.suspended) bus.emit('noise:emitted', { x, z, radius: cfg.playerNoise.dashRadius, source: 'dash' });
@@ -132,14 +143,26 @@ export class StealthLoop {
     this.flashes.update(dt);
     this.graceLeft = Math.max(0, this.graceLeft - dt);
     if (this.busted) return this.updateBusted(dt, t, camera);
-    const visible = detectable && !this.undetectable && this.graceLeft <= 0;
-    this.detection.update(dt, { x: player.x, z: player.z, detectable: visible });
+    const inCarol = this.carolHidden(player.x, player.z);
+    const visible = detectable && !this.undetectable && !inCarol && this.graceLeft <= 0;
+    const lightMul = this.lightShadowMul(player.x, player.z);
+    this.detection.update(dt, { x: player.x, z: player.z, detectable: visible, lightMul });
     let seen = false;
     for (const e of this.enemies) {
       for (const ev of e.update(dt, t)) this.onEvent(e, ev);
       const p = e.watcher.perception;
-      if (e.active && p.sees && p.spotted) seen = true;
+      if (e.active && p.sees && p.spotted && e.type.kind !== 'aunty') seen = true;
       if (e.brain instanceof StreamerBrain && e.brain.filming && visible) this.wanted.add(e.type.filmWantedPerSecond * dt);
+      // Neighbourhood Aunty walks up and forces a dialogue instead of arresting Santa.
+      if (e.active && e.type.kind === 'aunty' && e.state === 'chase' && visible && e.stunLeft <= 0) {
+        if (Math.hypot(e.x - player.x, e.z - player.z) <= Math.max(ENEMIES.catchRadius + 0.5, 1.15) && this.onAuntyCatch) {
+          e.brain.standDown();
+          e.watcher.awareness.reset();
+          e.stunLeft = 6;
+          this.onAuntyCatch(e);
+          break;
+        }
+      }
       const act = e.active ? catchAction(
         { arrests: e.type.arrests, duel: e.type.duel, state: e.state, stunned: e.stunLeft > 0, wrapped: !!e.wrapped },
         { dist: Math.hypot(e.x - player.x, e.z - player.z), radius: ENEMIES.catchRadius, santaInvulnerable: player.invulnerable, santaHidden: !visible, duelRunning: this.duelPending },

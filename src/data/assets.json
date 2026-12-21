@@ -1010,6 +1010,129 @@
         "emissive"
       ]
     },
+    "lantern_star_red": {
+      "factory": "keralaStarLantern",
+      "params": {
+        "color": "santaRed"
+      },
+      "tags": [
+        "prop",
+        "r3",
+        "procedural",
+        "emissive"
+      ]
+    },
+    "kerala_house": {
+      "factory": "keralaHouse",
+      "params": {},
+      "tags": [
+        "building",
+        "r3",
+        "procedural",
+        "emissive"
+      ]
+    },
+    "kerala_house_alt": {
+      "factory": "keralaHouse",
+      "params": {
+        "alt": true
+      },
+      "tags": [
+        "building",
+        "r3",
+        "procedural",
+        "emissive"
+      ]
+    },
+    "kerala_shop": {
+      "factory": "keralaShop",
+      "params": {},
+      "tags": [
+        "building",
+        "r3",
+        "procedural",
+        "emissive"
+      ]
+    },
+    "banana_plant": {
+      "factory": "bananaPlant",
+      "params": {},
+      "tags": [
+        "nature",
+        "r3",
+        "procedural"
+      ]
+    },
+    "vallam_boat": {
+      "factory": "vallamBoat",
+      "params": {},
+      "tags": [
+        "prop",
+        "r3",
+        "procedural",
+        "emissive"
+      ]
+    },
+    "stove_vent": {
+      "factory": "woodStoveVent",
+      "params": {},
+      "tags": [
+        "prop",
+        "r3",
+        "procedural",
+        "emissive"
+      ]
+    },
+    "stove_vent_locked": {
+      "factory": "woodStoveVent",
+      "params": {
+        "locked": true
+      },
+      "tags": [
+        "prop",
+        "r3",
+        "procedural",
+        "emissive"
+      ]
+    },
+    "kerala_cradle": {
+      "factory": "keralaCradle",
+      "params": {},
+      "tags": [
+        "interior",
+        "r3",
+        "procedural"
+      ]
+    },
+    "kerala_nativity": {
+      "factory": "keralaNativity",
+      "params": {},
+      "tags": [
+        "interior",
+        "r3",
+        "procedural",
+        "emissive"
+      ]
+    },
+    "easy_chair": {
+      "factory": "easyChair",
+      "params": {},
+      "tags": [
+        "interior",
+        "r3",
+        "procedural"
+      ]
+    },
+    "ferry_jetty": {
+      "factory": "ferryJetty",
+      "params": {},
+      "tags": [
+        "prop",
+        "r3",
+        "procedural",
+        "emissive"
+      ]
+    },
     "coconut_palm": {
       "factory": "coconutPalm",
       "params": {},

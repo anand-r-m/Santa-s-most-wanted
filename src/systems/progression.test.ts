@@ -147,9 +147,9 @@ describe('rating', () => {
 });
 
 describe('regions.json', () => {
-  it('lists the 4 regions in order; R1 and R2 are built', () => {
+  it('lists the 4 regions in order; R1, R2 and R3 are built', () => {
     expect(REGIONS.map((r) => r.id)).toEqual(['r1_village', 'r2_city', 'r3_kerala', 'r4_pole']);
-    expect(REGIONS.filter((r) => r.available).map((r) => r.id)).toEqual(['r1_village', 'r2_city']);
+    expect(REGIONS.filter((r) => r.available).map((r) => r.id)).toEqual(['r1_village', 'r2_city', 'r3_kerala']);
   });
   it('every available region has a level file', () => {
     for (const r of REGIONS.filter((x) => x.available)) expect(Object.keys(LEVELS).some((p) => p.endsWith(`/${r.level}.json`)), r.id).toBe(true);
@@ -166,16 +166,20 @@ describe('regions.json', () => {
     expect(isEnterable(REGIONS[0]!, none)).toBe(true);
     expect(isEnterable(REGIONS[1]!, none)).toBe(false);
     expect(nextRegion(none)?.id).toBe('r1_village');
-    // R2 is built and unlocks after R1; R3 is unbuilt ("coming soon").
+    // R2 unlocks after R1; R3 unlocks after R2; R4 is unbuilt ("coming soon").
     const r1 = new Set(['r1_village']);
     expect(isEnterable(REGIONS[1]!, r1)).toBe(true);
     expect(regionStatus(REGIONS[1]!, r1)).toBe('next');
     expect(regionStatus(REGIONS[0]!, r1)).toBe('completed');
     const r2 = new Set(['r1_village', 'r2_city']);
-    expect(isEnterable(REGIONS[2]!, r2)).toBe(false);
-    expect(regionStatus(REGIONS[2]!, r2)).toBe('soon');
+    expect(isEnterable(REGIONS[2]!, r2)).toBe(true);
+    expect(regionStatus(REGIONS[2]!, r2)).toBe('next');
+    const r3 = new Set(['r1_village', 'r2_city', 'r3_kerala']);
+    expect(isEnterable(REGIONS[3]!, r3)).toBe(false);
+    expect(regionStatus(REGIONS[3]!, r3)).toBe('soon');
     expect(nextRegion(r1)).toBe(REGIONS[1]);
-    expect(nextRegion(r2)).toBeNull();
+    expect(nextRegion(r2)).toBe(REGIONS[2]);
+    expect(nextRegion(r3)).toBeNull();
   });
   it('built regions plug in as data: flipping `available` is enough', () => {
     const list = parseRegions({ regions: REGIONS.map((r) => ({ ...r, level: r.level ?? 'x', available: true })) });

@@ -131,5 +131,50 @@ export function buildArena(theme: ArenaTheme, radius: number, cx: number, cz: nu
       root.add(frame, sign);
     }
   }
+  if (theme.name === 'Coconut Grove') {
+    // Water band at the back + moored wooden country boat (vallam).
+    const water = new THREE.Mesh(
+      new THREE.PlaneGeometry(radius * 4.2, 7).rotateX(-Math.PI / 2),
+      std(0x0b3a3a, { roughness: 0.25 }),
+    );
+    water.position.set(0, -0.01, -radius - 4.2);
+    root.add(water);
+    const boat = new THREE.Group();
+    const hullMat = std(0x5a361f);
+    boat.add(new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.28, 3.2), hullMat));
+    const bow = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 0.5), std(0x7a4a2c));
+    bow.position.set(0, 0.16, 1.7);
+    const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.14, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffb547 }));
+    lantern.position.set(0, 0.5, 1.7);
+    boat.add(bow, lantern);
+    boat.position.set(radius * 0.65, 0.08, -radius - 2.6);
+    boat.rotation.y = 1.25;
+    root.add(boat);
+    // Coconut palms framing the clearing.
+    const trunkMat = std(0x4b3b2a);
+    const frondMat = std(0x2e8b57);
+    for (const [px, pz, lean] of [
+      [-radius - 2.0, -radius * 0.4, 0.18],
+      [-radius - 1.4, -radius * 1.1, -0.14],
+      [radius + 2.1, -radius * 0.5, -0.16],
+      [radius + 1.8, radius * 0.6, 0.15],
+    ] as const) {
+      const palm = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 4.4, 6), trunkMat);
+      trunk.position.y = 2.2;
+      trunk.rotation.z = lean;
+      palm.add(trunk);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        const frond = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 1.8), frondMat);
+        frond.position.set(Math.sin(a) * 0.85 - lean * 2.1, 4.25, Math.cos(a) * 0.85);
+        frond.rotation.y = a;
+        frond.rotation.x = 0.28;
+        palm.add(frond);
+      }
+      palm.position.set(px, 0, pz);
+      root.add(palm);
+    }
+  }
   return root;
 }

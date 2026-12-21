@@ -1,6 +1,10 @@
 import { V, type Json } from '../data/validate';
 import { Grid } from './grid';
 import type { JumpDef, JumpKind } from '../systems/rooftopJump';
+import { NO_LIGHT_SHADOW, type LightPool, type LightShadowConfig } from '../systems/lightShadow';
+import type { FerryDef } from '../systems/ferryBoat';
+import type { CarolTeamDef } from '../systems/carolTeam';
+import type { HouseboatDef } from '../systems/houseboatTourist';
 
 export interface SearchlightDef {
   id: string;
@@ -121,6 +125,12 @@ export interface Level {
   searchlights: SearchlightDef[];
   steam: [number, number][];
   stringLights: [[number, number], [number, number]][];
+  /** Kerala backwater features (R3). */
+  kerala: boolean;
+  lightShadow: LightShadowConfig;
+  ferries: FerryDef[];
+  carolTeams: CarolTeamDef[];
+  houseboats: HouseboatDef[];
   grid: Grid;
 }
 
@@ -334,6 +344,65 @@ export function loadLevel(raw: Json, file = 'level'): Level {
     return [v.vec2(arr[0]!, `stringLights[${i}][0]`), v.vec2(arr[1]!, `stringLights[${i}][1]`)];
   });
 
+  let lightShadow: LightShadowConfig = NO_LIGHT_SHADOW;
+  if (o.lightShadow !== undefined) {
+    const lso = v.obj(o.lightShadow, 'lightShadow');
+    const pools: LightPool[] = v.arr(lso.pools ?? [], 'lightShadow.pools').map((pr, i) => {
+      const po = v.obj(pr, `lightShadow.pools[${i}]`);
+      return {
+        x: v.num(po.x, `lightShadow.pools[${i}].x`),
+        z: v.num(po.z, `lightShadow.pools[${i}].z`),
+        radius: v.num(po.radius, `lightShadow.pools[${i}].radius`, 0.2),
+        color: po.color === undefined ? '#FFB547' : v.color(po.color, `lightShadow.pools[${i}].color`),
+      };
+    });
+    lightShadow = {
+      enabled: v.optBool(lso.enabled, 'lightShadow.enabled', false),
+      litMultiplier: v.optNum(lso.litMultiplier, 'lightShadow.litMultiplier', 1.5, 0.1),
+      shadowMultiplier: v.optNum(lso.shadowMultiplier, 'lightShadow.shadowMultiplier', 0.6, 0.1),
+      pools,
+    };
+  }
+
+  const ferries: FerryDef[] = v.arr(o.ferries ?? [], 'ferries').map((fr, i) => {
+    const p = `ferries[${i}]`;
+    const fo = v.obj(fr, p);
+    return {
+      id: v.str(fo.id, `${p}.id`),
+      from: tile(fo.from, `${p}.from`),
+      to: tile(fo.to, `${p}.to`),
+      duration: v.optNum(fo.duration, `${p}.duration`, 4, 0.5),
+    };
+  });
+
+  const carolTeams: CarolTeamDef[] = v.arr(o.carolTeams ?? [], 'carolTeams').map((cr, i) => {
+    const p = `carolTeams[${i}]`;
+    const co = v.obj(cr, p);
+    return {
+      id: v.str(co.id, `${p}.id`),
+      route: v.arr(co.route, `${p}.route`).map((pt, j) => tile(pt, `${p}.route[${j}]`)),
+      speed: v.optNum(co.speed, `${p}.speed`, 1.15, 0.1),
+      maskRadius: v.optNum(co.maskRadius, `${p}.maskRadius`, 3.6, 0.5),
+      hideRadius: v.optNum(co.hideRadius, `${p}.hideRadius`, 1.5, 0.2),
+      noiseFactor: v.optNum(co.noiseFactor, `${p}.noiseFactor`, 0.2, 0),
+      drumInterval: v.optNum(co.drumInterval, `${p}.drumInterval`, 1.0, 0.2),
+    };
+  });
+
+  const houseboats: HouseboatDef[] = v.arr(o.houseboats ?? [], 'houseboats').map((hr, i) => {
+    const p = `houseboats[${i}]`;
+    const ho = v.obj(hr, p);
+    return {
+      id: v.str(ho.id, `${p}.id`),
+      route: v.arr(ho.route, `${p}.route`).map((pt, j) => tile(pt, `${p}.route[${j}]`)),
+      speed: v.optNum(ho.speed, `${p}.speed`, 1.0, 0.1),
+      range: v.optNum(ho.range, `${p}.range`, 6.5, 1),
+      angleDeg: v.optNum(ho.angleDeg, `${p}.angleDeg`, 55, 10, 120),
+      coneOffsetDeg: v.optNum(ho.coneOffsetDeg, `${p}.coneOffsetDeg`, 90, -180, 180),
+      wanted: v.optNum(ho.wanted, `${p}.wanted`, 1, 0, 5),
+    };
+  });
+
   return {
     id: v.str(o.id, 'id'),
     chimneyModels,
@@ -345,6 +414,11 @@ export function loadLevel(raw: Json, file = 'level'): Level {
     searchlights,
     steam,
     stringLights,
+    kerala: v.optBool(o.kerala, 'kerala', false),
+    lightShadow,
+    ferries,
+    carolTeams,
+    houseboats,
     name: v.str(o.name, 'name'),
     lighting: v.str(o.lighting, 'lighting'),
     dawnSeconds: v.num(o.dawnSeconds, 'dawnSeconds', 1),

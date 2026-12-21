@@ -75,6 +75,9 @@ export interface RoomTemplate {
   /** Optional apartment hazards (R2). */
   cats: Tile[];
   speakers: Tile[];
+  /** Optional Kerala interior: sleeping grandfather in easy chair + plum cake heal pickup. */
+  grandpa?: Tile;
+  plumCake: boolean;
 }
 
 export function parseRoom(raw: Json, file = 'room'): RoomTemplate {
@@ -151,6 +154,8 @@ export function parseRoom(raw: Json, file = 'room'): RoomTemplate {
   const tree = fixture(o.tree, 'tree');
   const cats = v.arr(o.cats ?? [], 'cats').map((t, i) => tile(t, `cats[${i}]`));
   const speakers = v.arr(o.speakers ?? [], 'speakers').map((t, i) => tile(t, `speakers[${i}]`));
+  const grandpa = o.grandpa === undefined ? undefined : tile(o.grandpa, 'grandpa');
+  const plumCake = v.optBool(o.plumCake, 'plumCake', false);
   const room: RoomTemplate = {
     id: v.str(o.id, 'id'), name: v.str(o.name, 'name'), tiles, w, h, legend, floors,
     fireplace: fixture(o.fireplace, 'fireplace'),
@@ -163,6 +168,8 @@ export function parseRoom(raw: Json, file = 'room'): RoomTemplate {
     patrols,
     cats,
     speakers,
+    grandpa,
+    plumCake,
   };
   if (room.toys.models.length === 0) v.fail('toys.models', 'needs at least one model');
   // Every point an actor stands on must be walkable even with every furniture slot filled.

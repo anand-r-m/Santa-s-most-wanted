@@ -8,8 +8,8 @@ const ids = Object.keys(ROOMS);
 const tile = (p: { x: number; z: number }): [number, number] => [Math.floor(p.x), Math.floor(p.z)];
 
 describe('room templates', () => {
-  it('ships the R1 templates and R2 apartment template', () => {
-    expect(ids.sort()).toEqual(['apartment', 'cabin_small', 'cottage_medium', 'farmhouse_long']);
+  it('ships the R1, R2 and R3 room templates', () => {
+    expect(ids.sort()).toEqual(['apartment', 'cabin_small', 'cottage_medium', 'farmhouse_long', 'kerala_home']);
   });
 
   for (const id of ids) {

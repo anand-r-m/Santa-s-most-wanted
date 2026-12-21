@@ -19,6 +19,7 @@ import { StealthLoop, stealthModels } from './exterior/stealthLoop';
 import { DuelLink } from './exterior/duelLink';
 import { RiddleLink } from './exterior/riddleLink';
 import { RooftopView } from './exterior/rooftopView';
+import { KeralaView } from './exterior/keralaView';
 import { setFade } from '../ui/fade';
 import type { InteriorParams } from './InteriorScene';
 import lightingJson from '../data/lighting.json';
@@ -53,6 +54,7 @@ export class ExteriorScene implements Scene {
   private duels!: DuelLink;
   private riddle!: RiddleLink;
   private rooftops!: RooftopView;
+  private kerala!: KeralaView;
   private hints: ReturnType<typeof mountKeyHints> | null = null;
   private controlsOff: (() => void) | null = null;
   private lookX = 0;
@@ -89,6 +91,7 @@ export class ExteriorScene implements Scene {
       ...l.props.map((p) => p.model),
       ...Object.values(l.chimneyModels ?? {}),
       ...stealthModels(l),
+      ...(l.kerala ? ['vallam_boat', 'houseboat', 'aunty'] : []),
       'santa',
     ]);
     if (ctx.debug) for (const w of ctx.assets.warnings) console.warn(w);
@@ -118,6 +121,7 @@ export class ExteriorScene implements Scene {
       () => this.stealth.freezeSearchlights,
       () => { this.stealth.freezeSearchlights = !this.stealth.freezeSearchlights; },
     );
+    this.kerala = new KeralaView(ctx, this.three, this.level, this.player, this.stealth, dawn);
     const debugDuel = ctx.params.get('duel');
     if (debugDuel) queueMicrotask(() => this.duels.start(this.stealth.spawn(debugDuel, this.player.x + 2, this.player.z)));
     ctx.tutorial.begin((params?.regionId as string | undefined) ?? id);
@@ -209,8 +213,9 @@ export class ExteriorScene implements Scene {
     const pc = config.player;
     if (input.pressed('debugGrid') && this.ctx.debug) this.toggleGrid();
     const g = this.level.grid;
-    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked && !this.rooftops.busy);
+    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked && !this.rooftops.busy && !this.kerala.busy);
     this.rooftops.update(dt, t, this.region.locked || this.riddle.active || this.region.system.target !== null);
+    this.kerala.update(dt, t, this.rig.camera);
     this.hints?.update(dt);
     this.puffs.update(dt);
     this.watchEnemies();
@@ -239,9 +244,12 @@ export class ExteriorScene implements Scene {
     this.riddle.applyCamera(this.rig, dt);
     this.riddle.update(dt);
     // A riddle lock holds the world still (enemies, duels); the dawn clock above keeps running.
-    if (!this.riddle.active) {
+    if (!this.riddle.active && !this.kerala.busy) {
       this.stealth.update(dt, t, this.player, this.rig.camera, !this.region.locked && !this.rooftops.busy);
       this.duels.update(dt, t, this.rig.camera);
+    } else if (this.kerala.ridingFerry) {
+      // During the ferry ride, Santa stays exposed on the water so watchers can spot him.
+      this.stealth.update(dt, t, this.player, this.rig.camera, !this.region.locked && !this.rooftops.busy);
     }
     this.lights.follow(this.rig.focus);
     this.snow?.update(dt, t, this.rig.focus);
@@ -255,6 +263,7 @@ export class ExteriorScene implements Scene {
     this.cleanups = [];
     this.region.dispose();
     this.rooftops.dispose();
+    this.kerala.dispose();
     this.riddle.dispose();
     this.duels.dispose();
     this.stealth.dispose();

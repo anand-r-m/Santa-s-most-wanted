@@ -152,8 +152,10 @@ export function makeWatcher(cfg: WatcherConfig, pose: Pose): Watcher {
 export interface Target {
   x: number;
   z: number;
-  /** False while hidden (inside a chimney, debug undetectable). */
+  /** False while hidden (inside a chimney, carol team, debug undetectable). */
   detectable: boolean;
+  /** Per-tick awareness build multiplier (e.g. 1.5 in light pool, 0.6 in shadow). Default 1. */
+  lightMul?: number;
 }
 
 export class DetectionSystem {
@@ -209,7 +211,7 @@ export class DetectionSystem {
         continue;
       }
       const vis = target.detectable ? visibility(this.grid, w.cfg.vision, w.cfg.awareness, w.pose, target.x, target.z, w.mods) : 0;
-      w.awareness.update(step, vis, w.mods.build);
+      w.awareness.update(step, vis, w.mods.build * (target.lightMul ?? 1));
       for (const nz of noises) {
         if (hears(w.cfg.hearing, w.pose, nz)) {
           w.awareness.hear();

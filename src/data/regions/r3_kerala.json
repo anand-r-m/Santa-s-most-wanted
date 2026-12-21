@@ -1,0 +1,256 @@
+{
+  "id": "r3_kerala",
+  "name": "Kerala Backwaters",
+  "lighting": "r3_kerala",
+  "dawnSeconds": 420,
+  "kerala": true,
+  "windowColor": "#FFB547",
+  "windowIntensity": 1.35,
+  "chimneyModels": {
+    "none": "stove_vent",
+    "riddle": "stove_vent_locked",
+    "trap": "stove_vent_locked"
+  },
+  "floors": {
+    "grass": { "color": "#184237", "y": 0 },
+    "lane": { "color": "#7C5A3E", "y": -0.02 },
+    "bridge": { "color": "#6F492C", "y": 0.06 },
+    "water": { "color": "#0B3A3A", "y": -0.35 }
+  },
+  "legend": {
+    ".": { "floor": "grass", "solid": false, "opaque": false },
+    "p": { "floor": "lane", "solid": false, "opaque": false },
+    "b": { "floor": "bridge", "solid": false, "opaque": false },
+    "w": { "floor": "water", "solid": true, "opaque": false },
+    "t": { "floor": "grass", "solid": true, "opaque": true, "model": "coconut_palm", "jitter": true }
+  },
+  "tiles": [
+    "ttttttttttttttttttttwwtttttttttttttttttttt",
+    "t...................ww...................t",
+    "t...pppppppppppppp..ww..pppppppppppppp...t",
+    "t...p............p..ww..p............p...t",
+    "t...p............p..ww..p............p...t",
+    "t...p............p..ww..p............p...t",
+    "t...p............p..ww..p............p...t",
+    "t...p............p..ww..p............p...t",
+    "t...ppppppppppppppbbbbpppppppppppppppp...t",
+    "t...p............p..ww..p............p...t",
+    "t...p............p..ww..p............p...t",
+    "t...pppppppppppppp..ww..pppppppppppppp...t",
+    "t...................ww...................t",
+    "wwwwwwwwwwwwwwwwwbbbwwbbbwwwwwwwwwwwwwwwww",
+    "wwwwwwwwwwwwwwwwwbbbwwbbbwwwwwwwwwwwwwwwww",
+    "wwwwwwwwwwwwwwwwwbbbwwbbbwwwwwwwwwwwwwwwww",
+    "wwwwwwwwwwwwwwwwwbbbwwbbbwwwwwwwwwwwwwwwww",
+    "t...................ww...................t",
+    "t...pppppppppppppp..ww..pppppppppppppp...t",
+    "t...p............p..ww..p............p...t",
+    "t...p............p..ww..p............p...t",
+    "t...p............p..ww..p............p...t",
+    "t...ppppppppppppppbbbbpppppppppppppppp...t",
+    "t...p............p..ww..p............p...t",
+    "t...p............p..ww..p............p...t",
+    "t...p............p..ww..p............p...t",
+    "t...pppppppppppppp..ww..pppppppppppppp...t",
+    "t...................ww...................t",
+    "t...................ww...................t",
+    "ttttttttttttttttttttwwtttttttttttttttttttt"
+  ],
+  "houses": [
+    {
+      "id": "h1",
+      "model": "kerala_house",
+      "tile": [6, 4],
+      "size": [4, 3],
+      "rotY": 0,
+      "target": true,
+      "chimney": [1, 1],
+      "lock": "none",
+      "room": "kerala_home",
+      "windows": false
+    },
+    {
+      "id": "h2",
+      "model": "kerala_house_alt",
+      "tile": [12, 4],
+      "size": [4, 3],
+      "rotY": 0,
+      "target": true,
+      "chimney": [2, 1],
+      "lock": "none",
+      "room": "kerala_home",
+      "windows": false
+    },
+    {
+      "id": "h3",
+      "model": "kerala_house",
+      "tile": [25, 4],
+      "size": [4, 3],
+      "rotY": 0,
+      "target": true,
+      "chimney": [1, 1],
+      "lock": "riddle",
+      "room": "kerala_home",
+      "windows": false
+    },
+    {
+      "id": "h4",
+      "model": "kerala_house_alt",
+      "tile": [32, 4],
+      "size": [4, 3],
+      "rotY": 0,
+      "target": true,
+      "chimney": [2, 1],
+      "lock": "riddle",
+      "room": "kerala_home",
+      "windows": false
+    },
+    {
+      "id": "h5",
+      "model": "kerala_house",
+      "tile": [6, 19],
+      "size": [4, 3],
+      "rotY": 0,
+      "target": true,
+      "chimney": [1, 1],
+      "lock": "none",
+      "room": "kerala_home",
+      "windows": false
+    },
+    {
+      "id": "h6",
+      "model": "kerala_house_alt",
+      "tile": [31, 19],
+      "size": [4, 3],
+      "rotY": 0,
+      "target": true,
+      "chimney": [2, 1],
+      "lock": "riddle",
+      "room": "kerala_home",
+      "windows": false
+    },
+    {
+      "id": "h7",
+      "model": "kerala_house_alt",
+      "tile": [12, 23],
+      "size": [4, 3],
+      "rotY": 0,
+      "target": false,
+      "windows": false
+    },
+    {
+      "id": "h8",
+      "model": "kerala_house",
+      "tile": [24, 23],
+      "size": [4, 3],
+      "rotY": 0,
+      "target": false,
+      "windows": false
+    }
+  ],
+  "props": [
+    { "model": "church_facade", "tile": [29, 1], "size": [3, 2], "rotY": 0, "solid": true, "opaque": true, "scale": 1.0 },
+    { "model": "kerala_shop", "tile": [2, 9], "size": [2, 2], "rotY": 90, "solid": true, "opaque": true, "scale": 0.9 },
+    { "model": "kerala_shop", "tile": [37, 19], "size": [2, 2], "rotY": 270, "solid": true, "opaque": true, "scale": 0.9 },
+
+    { "model": "lantern_star_gold", "tile": [8, 7], "rotY": 0, "solid": false, "scale": 1.0 },
+    { "model": "lantern_star_magenta", "tile": [14, 7], "rotY": 0, "solid": false, "scale": 1.0 },
+    { "model": "lantern_star_cyan", "tile": [27, 7], "rotY": 0, "solid": false, "scale": 1.0 },
+    { "model": "lantern_star_red", "tile": [34, 7], "rotY": 0, "solid": false, "scale": 1.0 },
+    { "model": "lantern_star_magenta", "tile": [8, 18], "rotY": 0, "solid": false, "scale": 1.0 },
+    { "model": "lantern_star_gold", "tile": [33, 18], "rotY": 0, "solid": false, "scale": 1.0 },
+    { "model": "lantern_star_cyan", "tile": [14, 22], "rotY": 0, "solid": false, "scale": 1.0 },
+    { "model": "lantern_star_red", "tile": [26, 22], "rotY": 0, "solid": false, "scale": 1.0 },
+
+    { "model": "ferry_jetty", "tile": [8, 12], "rotY": 0, "solid": false, "scale": 1.0 },
+    { "model": "ferry_jetty", "tile": [8, 17], "rotY": 180, "solid": false, "scale": 1.0 },
+    { "model": "ferry_jetty", "tile": [32, 12], "rotY": 0, "solid": false, "scale": 1.0 },
+    { "model": "ferry_jetty", "tile": [32, 17], "rotY": 180, "solid": false, "scale": 1.0 },
+
+    { "model": "vallam_boat", "tile": [15, 13], "rotY": 90, "solid": false, "scale": 0.9 },
+    { "model": "vallam_boat", "tile": [25, 16], "rotY": 270, "solid": false, "scale": 0.9 },
+
+    { "model": "coconut_palm_tall", "tile": [2, 2], "rotY": 0, "solid": false, "scale": 0.9 },
+    { "model": "coconut_palm_tall", "tile": [18, 2], "rotY": 40, "solid": false, "scale": 0.95 },
+    { "model": "coconut_palm_tall", "tile": [23, 2], "rotY": 120, "solid": false, "scale": 0.9 },
+    { "model": "coconut_palm_tall", "tile": [39, 2], "rotY": 200, "solid": false, "scale": 0.95 },
+    { "model": "coconut_palm", "tile": [3, 27], "rotY": 30, "solid": false, "scale": 0.9 },
+    { "model": "coconut_palm", "tile": [38, 27], "rotY": 160, "solid": false, "scale": 0.9 },
+
+    { "model": "banana_plant", "tile": [5, 6], "rotY": 0, "solid": false, "scale": 0.95 },
+    { "model": "banana_plant", "tile": [17, 6], "rotY": 80, "solid": false, "scale": 0.95 },
+    { "model": "banana_plant", "tile": [24, 6], "rotY": 140, "solid": false, "scale": 0.95 },
+    { "model": "banana_plant", "tile": [37, 6], "rotY": 220, "solid": false, "scale": 0.95 },
+    { "model": "banana_plant", "tile": [4, 21], "rotY": 60, "solid": false, "scale": 0.95 },
+    { "model": "banana_plant", "tile": [36, 21], "rotY": 260, "solid": false, "scale": 0.95 }
+  ],
+  "lightShadow": {
+    "enabled": true,
+    "litMultiplier": 1.5,
+    "shadowMultiplier": 0.6,
+    "pools": [
+      { "x": 8.5, "z": 7.5, "radius": 2.4, "color": "#F2C94C" },
+      { "x": 14.5, "z": 7.5, "radius": 2.4, "color": "#E0468C" },
+      { "x": 27.5, "z": 7.5, "radius": 2.4, "color": "#3FD0D4" },
+      { "x": 34.5, "z": 7.5, "radius": 2.4, "color": "#D6342E" },
+      { "x": 8.5, "z": 18.5, "radius": 2.4, "color": "#E0468C" },
+      { "x": 33.5, "z": 18.5, "radius": 2.4, "color": "#F2C94C" },
+      { "x": 14.5, "z": 22.5, "radius": 2.2, "color": "#3FD0D4" },
+      { "x": 26.5, "z": 22.5, "radius": 2.2, "color": "#D6342E" },
+      { "x": 30.5, "z": 4.2, "radius": 3.0, "color": "#FFB547" }
+    ]
+  },
+  "ferries": [
+    { "id": "ferry_west", "from": [8, 12], "to": [8, 17], "duration": 4.0 },
+    { "id": "ferry_east", "from": [32, 12], "to": [32, 17], "duration": 4.0 }
+  ],
+  "carolTeams": [
+    {
+      "id": "carol_north",
+      "route": [[4, 8], [17, 8], [26, 8], [36, 8], [26, 8], [17, 8]],
+      "speed": 1.15,
+      "maskRadius": 3.6,
+      "hideRadius": 1.5,
+      "noiseFactor": 0.2,
+      "drumInterval": 1.0
+    },
+    {
+      "id": "carol_south",
+      "route": [[5, 22], [17, 22], [25, 22], [35, 22], [25, 22], [17, 22]],
+      "speed": 1.1,
+      "maskRadius": 3.6,
+      "hideRadius": 1.5,
+      "noiseFactor": 0.2,
+      "drumInterval": 1.05
+    }
+  ],
+  "houseboats": [
+    {
+      "id": "houseboat_main",
+      "route": [[4, 14], [37, 14], [37, 15], [4, 15]],
+      "speed": 1.1,
+      "range": 6.8,
+      "angleDeg": 55,
+      "coneOffsetDeg": 90,
+      "wanted": 1
+    }
+  ],
+  "spawns": {
+    "player": [4, 11],
+    "enemies": [
+      { "type": "tax_agent", "tile": [17, 11], "patrol": [[17, 11], [17, 3], [11, 8]], "facing": 180 },
+      { "type": "elite_agent", "tile": [37, 11], "patrol": [[37, 11], [37, 3], [24, 3], [24, 10]], "facing": 180 },
+      { "type": "tax_agent", "tile": [24, 18], "patrol": [[24, 18], [37, 18], [37, 26], [24, 26]], "facing": 90 },
+      { "type": "aunty", "tile": [11, 11], "patrol": [[11, 11], [17, 11], [17, 8], [10, 8]], "facing": 0 },
+      { "type": "aunty", "tile": [17, 26], "patrol": [[17, 26], [4, 26], [4, 18], [17, 18]], "facing": 270 }
+    ]
+  },
+  "wanted": {
+    "spawnPoints": [[17, 2], [37, 2], [4, 26], [37, 26]],
+    "table": [
+      { "level": 2, "type": "tax_agent", "count": 1 },
+      { "level": 4, "type": "elite_agent", "count": 1 }
+    ],
+    "maxExtra": 4
+  }
+}

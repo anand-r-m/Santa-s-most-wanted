@@ -26,7 +26,8 @@
   "arenas": {
     "default": { "name": "Snowy Square", "ground": "#CFDDF2", "ring": "#8FA8D8", "lanterns": 8, "lanternColor": "#FFB547", "stringLights": true, "villagers": 8 },
     "r1_village": { "name": "Village Square", "ground": "#D5E1F4", "ring": "#8FA8D8", "lanterns": 8, "lanternColor": "#FFB547", "stringLights": true, "villagers": 10 },
-    "r2_city": { "name": "City Rooftop", "ground": "#3A3F54", "ring": "#FF4FA3", "lanterns": 8, "lanternColor": "#FF4FA3", "stringLights": true, "villagers": 0 }
+    "r2_city": { "name": "City Rooftop", "ground": "#3A3F54", "ring": "#FF4FA3", "lanterns": 8, "lanternColor": "#FF4FA3", "stringLights": true, "villagers": 0 },
+    "r3_kerala": { "name": "Coconut Grove", "ground": "#1E3B33", "ring": "#F2C94C", "lanterns": 8, "lanternColor": "#E0468C", "stringLights": true, "villagers": 6 }
   },
   "text": {
     "vs": "VS",
@@ -61,7 +62,7 @@
     },
     "elite_agent": {
       "name": "ELITE AGENT",
-      "title": "Compliance Division. Has never lost an argument.",
+      "title": "Trained for Arctic ops. Deployed to Kerala. Regrets everything.",
       "hp": 20,
       "radius": 0.4,
       "walkSpeed": 2.7,

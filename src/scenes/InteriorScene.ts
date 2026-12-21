@@ -25,6 +25,8 @@ import { InteriorModals } from './interior/interiorModals';
 import { SantaPose } from './interior/santaPose';
 import { ROOMS } from './interior/rooms';
 import { WakeMeterUi, WorldPops, mountHintToast } from '../ui/worldTags';
+import { createGrandpaWake, grandpaTalkWake } from '../systems/grandpaWake';
+import type { WakeMeter } from '../systems/wakeMeter';
 import { setFade } from '../ui/fade';
 import lightingJson from '../data/lighting.json';
 
@@ -61,6 +63,10 @@ export class InteriorScene implements Scene {
   private props!: InteriorProps;
   private hazards: ApartmentHazardsView | null = null;
   private wakeUi!: WakeMeterUi;
+  private grandpaWake: WakeMeter | null = null;
+  private grandpaUi: WakeMeterUi | null = null;
+  private grandpaPos: { x: number; z: number } | null = null;
+  private grandpaCooldown = 0;
   private pops!: WorldPops;
   private hint!: ReturnType<typeof mountHintToast>;
   private objectives!: ReturnType<typeof mountObjectives>;
@@ -98,7 +104,9 @@ export class InteriorScene implements Scene {
     await ctx.assets.preload([
       t.fireplace.model, t.tree.model, t.bed.model, ...this.plan.furniture.map((f) => f.model), ...this.plan.toys.map((x) => x.model),
       ...(t.cats.length ? ['house_cat'] : []), ...(t.speakers.length ? ['smart_speaker'] : []),
-      'milk_cookies', 'santa', 'kid_sleeping', 'parent', C.gift.model,
+      ...(t.grandpa ? ['grandpa', 'easy_chair'] : []),
+      t.plumCake ? 'plum_cake' : 'milk_cookies',
+      'santa', 'kid_sleeping', 'parent', C.gift.model,
     ]);
     this.rig = new CameraRig({ ...ctx.config.camera, zoom: C.camera.zoom }, ctx.mobile);
     this.cam = new InteriorCamera(ctx, this.rig, this.plan.template);
@@ -126,6 +134,17 @@ export class InteriorScene implements Scene {
     this.stealth = new InteriorStealth(ctx, this.three, this.plan, C, { ...this.p, tiptoeSpeed: ctx.config.player.runSpeed * C.player.tiptoeFraction, bed: { x: bed.x, y: 0.5, z: bed.z, rotY: bed.rotY }, wakeMul: p.easy ? C.easy.wakeMul : 1 }, seededRng(`${seed}:ai`));
     this.props = new InteriorProps(this.three, this.built, this.plan, C, ctx.assets, this.spawn);
     this.wakeUi = new WakeMeterUi(ctx.ui, C.text.wake);
+    if (t.grandpa) {
+      const gx = t.grandpa[0] + 0.5;
+      const gz = t.grandpa[1] + 0.5;
+      this.grandpaPos = { x: gx, z: gz };
+      this.grandpaWake = createGrandpaWake(gx, gz);
+      this.grandpaUi = new WakeMeterUi(ctx.ui, C.text.wake);
+      const gm = ctx.assets.create('grandpa');
+      gm.root.position.set(gx, 0.08, gz);
+      gm.root.rotation.y = Math.PI;
+      this.three.add(gm.root);
+    }
     this.pops = new WorldPops(ctx.ui);
     if (t.cats.length > 0 || t.speakers.length > 0) {
       this.hazards = new ApartmentHazardsView(ctx.bus, t, ctx.assets, this.pops);
@@ -172,7 +191,7 @@ export class InteriorScene implements Scene {
   private setSpot(s: Spot | null): void {
     if (s === this.spot) return;
     this.spot = s;
-    this.ctx.bus.emit('interact:prompt', s ? { ...INTERIOR.text.prompts[s] } : null);
+    this.ctx.bus.emit('interact:prompt', s ? (s === 'cookies' && this.plan.template.plumCake ? { label: 'Plum cake', key: 'E' } : { ...INTERIOR.text.prompts[s] }) : null);
   }
 
   private interact(): void {
@@ -190,7 +209,7 @@ export class InteriorScene implements Scene {
       bus.emit('player:healed', { amount: this.ctx.progress.mods.getInt('heal.cookies', INTERIOR.cookies.heal), source: 'milk_cookies' });
       this.props.eatCookies();
       const T = INTERIOR.text, full = this.hp.hp >= this.hp.max;
-      const joke = T.cookiePops[Math.floor(Math.random() * T.cookiePops.length)]!;
+      const joke = this.plan.template.plumCake ? 'Ammamma’s plum cake! Respect.' : T.cookiePops[Math.floor(Math.random() * T.cookiePops.length)]!;
       this.pops.show(`${joke} ${full ? '' : `(${T.cookieHeal})`}`.trim(), c.x, c.y + 0.5, c.z);
     } else if (this.spot === 'exit' && this.flow.climb()) {
       this.pose.startClimb();
@@ -252,6 +271,23 @@ export class InteriorScene implements Scene {
       const toy = this.plan.toys.find((x) => x.x === n.x && x.z === n.z);
       if (toy) this.props.squeak(toy.id);
     }
+    this.grandpaCooldown = Math.max(0, this.grandpaCooldown - dt);
+    if (this.grandpaWake && this.grandpaPos && inRoom) {
+      this.grandpaWake.update(dt);
+      for (const n of st.heard) {
+        if (this.grandpaWake.hear(n)) break;
+      }
+      if (this.grandpaWake.woke && this.grandpaCooldown <= 0 && !this.modals.active) {
+        this.grandpaCooldown = 6;
+        const gp = this.grandpaPos;
+        this.modals.openGrandpa((outcome) => {
+          const fx = grandpaTalkWake(outcome);
+          this.grandpaWake?.sleep(fx.resetTo);
+          this.pops.show(fx.pop, gp.x, 1.8, gp.z);
+          if (fx.wanted > 0) this.ctx.bus.emit('wanted:add', { amount: fx.wanted, source: 'grandpa' });
+        });
+      }
+    }
     this.props.update(dt, t, { px: this.player.x, pz: this.player.z, canPlace: f.canPlaceGift, exitActive: f.exitActive, placeU: f.phase === 'placing' ? f.u : 1 });
     this.updateGuidance(dt);
     this.built.santaLight.position.set(this.player.x, INTERIOR.lights.santa.height, this.player.z);
@@ -267,6 +303,9 @@ export class InteriorScene implements Scene {
     } else this.simulate(dt, t);
     const bed = this.built.bed, w = st.wake;
     this.wakeUi.update(w.value, w.state, bed.x, INTERIOR.wake.markHeight, bed.z, this.rig.camera);
+    if (this.grandpaUi && this.grandpaWake && this.grandpaPos) {
+      this.grandpaUi.update(this.grandpaWake.value, this.grandpaWake.state, this.grandpaPos.x, 1.65, this.grandpaPos.z, this.rig.camera);
+    }
     this.pops.update(dt, this.rig.camera);
     this.cam.update(dt, this.player);
     this.rig.update(dt);
@@ -289,6 +328,9 @@ export class InteriorScene implements Scene {
     this.hazards?.dispose();
     this.hazards = null;
     this.wakeUi.dispose();
+    this.grandpaUi?.dispose();
+    this.grandpaUi = null;
+    this.grandpaWake = null;
     this.pops.dispose();
     this.hint.dispose();
     this.objectives.dispose();

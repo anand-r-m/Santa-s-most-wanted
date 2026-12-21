@@ -52,6 +52,18 @@
       "list": ["a banana chip (the big pack)", "a day with no tuition", "for the lantern to light by itself"] },
     { "id": "kite", "name": "Appu", "age": 6, "region": "r3", "wants": "kite",
       "text": "I want a KITE. A big one that goes over the backwaters. Appachan says only birds can do that. I said I will ask Santa.",
-      "list": ["a bird friend", "a boat with a roof", "a tender coconut (a cold one)"] }
+      "list": ["a bird friend", "a boat with a roof", "a tender coconut (a cold one)"] },
+    { "id": "kerala_guitar", "name": "Meera", "age": 9, "region": "r3", "wants": "guitar",
+      "text": "Our carol team plays the drum every night and it sounds awesome. Please bring a GUITAR so I can join them next Christmas. Watch out for the aunty by the church gate.",
+      "list": ["extra plum cake", "no power cuts during carols", "a louder star lantern"] },
+    { "id": "kerala_football", "name": "Rohan", "age": 8, "region": "r3", "wants": "football",
+      "text": "My old ball fell into the canal and floated all the way to Alappuzha. I want a new FOOTBALL. Please leave it by the crib, Appooppan wakes up if a leaf drops.",
+      "list": ["a fishing net for balls", "dry socks for monsoon", "parotta and stew"] },
+    { "id": "kerala_art", "name": "Diya", "age": 7, "region": "r3", "wants": "art_set",
+      "text": "We made a giant paper star this year and painted it magenta. Can I have PAINTS? I want to draw the houseboats and the fireflies. Do not eat the banana chips first.",
+      "list": ["gold glitter for the star", "a taller ladder", "one extra mango"] },
+    { "id": "kerala_train", "name": "Karthik", "age": 5, "region": "r3", "wants": "toy_train",
+      "text": "Aunty says Santa should take a diet because of the velvet coat. I think you are fine. Please bring a TRAIN. It can run on the sit-out while we watch the boats.",
+      "list": ["a whistle (small)", "extra appam in the morning", "a boat ride with Santa"] }
   ]
 }

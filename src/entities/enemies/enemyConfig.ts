@@ -2,7 +2,7 @@ import { V, type Json } from '../../data/validate';
 import type { AwarenessConfig, HearingConfig, SenseMods, VisionConfig } from '../../world/detection';
 
 /** What happens when this enemy spots Santa. */
-export type EnemyKind = 'chaser' | 'streamer' | 'trap' | 'drone';
+export type EnemyKind = 'chaser' | 'streamer' | 'trap' | 'drone' | 'aunty';
 /** How it moves when calm. `responder` = hidden until a trap dispatches it. */
 export type EnemyMoves = 'patrol' | 'wander' | 'static' | 'responder';
 
@@ -68,7 +68,7 @@ export interface EnemiesConfig {
   types: Record<string, EnemyType>;
 }
 
-const KINDS: EnemyKind[] = ['chaser', 'streamer', 'trap', 'drone'];
+const KINDS: EnemyKind[] = ['chaser', 'streamer', 'trap', 'drone', 'aunty'];
 const MOVES: EnemyMoves[] = ['patrol', 'wander', 'static', 'responder'];
 
 export function parseEnemies(raw: Json, file = 'enemies.json'): EnemiesConfig {

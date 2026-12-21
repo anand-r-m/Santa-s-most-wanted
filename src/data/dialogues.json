@@ -57,6 +57,62 @@
       "choices": [
         { "text": "Your dog and I have an arrangement. Cash.", "outcome": "fail", "response": "A BRIBE?! MOOOM, HE BRIBED BRUNO!" },
         { "text": "Bruno's helping me. Best elf-dog ever. Sleep now.", "outcome": "success", "response": "…Bruno's the best. *yawn*" },
-        { "text": "What dog? I only deal with chimneys.", "outcome": "okay", "response": "…okay. Good chimneys. *flop*" } ] }
+        { "text": "What dog? I only deal with chimneys.", "outcome": "okay", "response": "…okay. Good chimneys. *flop*" } ] },
+    { "id": "aunty_tired", "pool": "aunty", "label": "NEIGHBOURHOOD AUNTY",
+      "speaker": { "name": "AUNTY", "portrait": "aunty", "mood": "happy" },
+      "lines": ["Mone, you look so tired! Are you eating properly on this night shift?"],
+      "choices": [
+        { "text": "Honestly Aunty, nothing beats home-cooked food.", "outcome": "success", "response": "Ayyo, sweet boy! Here, take a big slice of plum cake. Keep your strength up." },
+        { "text": "Mostly biscuits and coffee, Aunty.", "outcome": "okay", "response": "Let me tell you what happened to my cousin's son who ate only biscuits… *10 seconds later*" },
+        { "text": "I'm fine, please stop asking.", "outcome": "fail", "response": "AYYO! Everyone hear this?! This red-coat man has no manners!" } ] },
+    { "id": "aunty_salary", "pool": "aunty", "label": "NEIGHBOURHOOD AUNTY",
+      "speaker": { "name": "AUNTY", "portrait": "aunty", "mood": "neutral" },
+      "lines": ["Chetta, nice uniform! Tell me honestly, what is the salary in this toy delivery line?"],
+      "choices": [
+        { "text": "Good enough to live simply, and lots of joy.", "outcome": "okay", "response": "Hmm, like my nephew in the Gulf… wait, let me explain his whole shift schedule." },
+        { "text": "Paid in smiles and plum cake, Aunty. Yours is the best.", "outcome": "success", "response": "Oh stop it, mone! Take a piece for the road. Tell the reindeer I said hi." },
+        { "text": "Classified. Are you with the tax office?", "outcome": "fail", "response": "TAX OFFICE?! Neighbours! Come look at this suspicious man!" } ] },
+    { "id": "aunty_marriage", "pool": "aunty", "label": "NEIGHBOURHOOD AUNTY",
+      "speaker": { "name": "AUNTY", "portrait": "aunty", "mood": "happy" },
+      "lines": ["Mone, you are travelling every year all alone. When are you getting married?"],
+      "choices": [
+        { "text": "Mrs Claus handles the paperwork back home!", "outcome": "success", "response": "Oh, bless her heart! A busy wife needs support. Take this plum cake for both of you." },
+        { "text": "Maybe next season, Aunty.", "outcome": "okay", "response": "Every year you people say next season! Now listen to my daughter's biodata…" },
+        { "text": "I'm married to my sleigh.", "outcome": "fail", "response": "MARRIED TO A CART?! Did everyone in the lane hear this nonsense?!" } ] },
+    { "id": "aunty_dress", "pool": "aunty", "label": "NEIGHBOURHOOD AUNTY",
+      "speaker": { "name": "AUNTY", "portrait": "aunty", "mood": "angry" },
+      "lines": ["Ayyo mone, why only red velvet in this heat? You'll get a headache!"],
+      "choices": [
+        { "text": "It's a dress code, Aunty. I'll drink water right away.", "outcome": "okay", "response": "Good, good. Back in my day we wore cotton even in December… *long story*" },
+        { "text": "I'm already sweating through my beard.", "outcome": "fail", "response": "HE'S COMPLAINING ABOUT KERALA WEATHER! Whole street, come hear this!" },
+        { "text": "Next year I'm asking for a kasavu coat, Aunty.", "outcome": "success", "response": "Ayyo, that will look so handsome! Here, plum cake for a smart boy." } ] },
+    { "id": "aunty_house", "pool": "aunty", "label": "NEIGHBOURHOOD AUNTY",
+      "speaker": { "name": "AUNTY", "portrait": "aunty", "mood": "neutral" },
+      "lines": ["Wait, wait! Whose house are you visiting at this hour? I know everyone on this canal."],
+      "choices": [
+        { "text": "With the carol team! Just dropping a surprise for the kids.", "outcome": "success", "response": "Oh, the church carol boys! So thoughtful. Take some plum cake, mone." },
+        { "text": "Just delivering a parcel from the North.", "outcome": "okay", "response": "Parcels never arrive on time here! Last Tuesday the postman…" },
+        { "text": "None of your business, Aunty.", "outcome": "fail", "response": "NONE OF MY BUSINESS?! Everybody wake up! A rude stranger by the gate!" } ] },
+    { "id": "aunty_weight", "pool": "aunty", "label": "NEIGHBOURHOOD AUNTY",
+      "speaker": { "name": "AUNTY", "portrait": "aunty", "mood": "happy" },
+      "lines": ["Mone, have you lost weight? Your coat looks looser than last Christmas!"],
+      "choices": [
+        { "text": "Too much climbing! Maybe one bite wouldn't hurt.", "outcome": "success", "response": "I knew it! Nobody feeds you properly. Take this plum cake, right now!" },
+        { "text": "No Aunty, it's the same size.", "outcome": "okay", "response": "Don't argue with me, I have an eye for these things. My brother also said that…" },
+        { "text": "Actually I'm just avoiding your snacks.", "outcome": "fail", "response": "AVOIDING MY SNACKS?! Ayyo, neighbours, come witness this tragedy!" } ] },
+    { "id": "grandpa_heat", "pool": "grandpa", "label": "APPOOPPAN WOKE UP!",
+      "speaker": { "name": "APPOOPPAN", "portrait": "grandpa", "mood": "sleepy" },
+      "lines": ["Who's there? …Santa? In this heat?"],
+      "choices": [
+        { "text": "Shh, Appooppan. Just delivering for the little one. Go back to sleep.", "outcome": "success", "response": "…Hmph. Take some plum cake on your way out. *snores*" },
+        { "text": "Wrong house, just checking the fan.", "outcome": "okay", "response": "Fan works fine… squeaks a bit… *nods off*" },
+        { "text": "I'm inspecting your easy chair for taxes.", "outcome": "fail", "response": "TAXES?! AYYO, SOMEBODY WAKE UP!" } ] },
+    { "id": "grandpa_boat", "pool": "grandpa", "label": "APPOOPPAN WOKE UP!",
+      "speaker": { "name": "APPOOPPAN", "portrait": "grandpa", "mood": "neutral" },
+      "lines": ["Hm? Did the ferry leave without me? Wait… why are you wearing a red blanket?"],
+      "choices": [
+        { "text": "It's Christmas Eve, Appooppan. The boat is safe. Rest easy.", "outcome": "okay", "response": "…oh, Christmas. Good, good. *drifts off*" },
+        { "text": "I'm taking the red boat too! I'll bring the kid a great gift.", "outcome": "success", "response": "…good boy. Mind the step near the kitchen. *snore*" },
+        { "text": "I stole your easy chair's cushion.", "outcome": "fail", "response": "THIEF! AYYO! BRING THE TORCH!" } ] }
   ]
 }

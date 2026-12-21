@@ -136,7 +136,7 @@ export function buildInterior(plan: RoomPlan, cfg: InteriorConfig, assets: Asset
   for (const f of plan.furniture) place(f.model, f.x, f.z, f.rotY, f.scale);
   const toys = new Map<string, THREE.Object3D>();
   for (const toy of plan.toys) toys.set(toy.id, place(toy.model, toy.x, toy.z, toy.rotY, 1));
-  const cookies = plan.cookies ? place('milk_cookies', plan.cookies.x, plan.cookies.z, 0, 1, plan.cookies.y) : null;
+  const cookies = plan.cookies ? place(t.plumCake ? 'plum_cake' : 'milk_cookies', plan.cookies.x, plan.cookies.z, 0, 1, plan.cookies.y) : null;
 
   // Lights: the fireplace glow (flickers) and one per lamp slot.
   const lights: FlickerLight[] = [pointLight(cfg.lights.fire, fire.x, fire.z + 0.9, exposure)];

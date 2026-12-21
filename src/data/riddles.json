@@ -91,6 +91,22 @@
     { "id": "smart_speaker", "q": "I sit on the shelf with a glowing ring, listening for loud noises and snitching on Santa. What am I?",
       "answers": [ { "text": "A smart speaker", "correct": true }, { "text": "A polite toaster" }, { "text": "A tiny disco ball" }, { "text": "A G.A.S.T. wiretap with Wi-Fi", "absurd": true } ] },
     { "id": "elevator", "q": "I go up and down inside tall buildings, except whenever a kid really needs me. What am I?",
-      "answers": [ { "text": "An elevator", "correct": true }, { "text": "A very slow rocket" }, { "text": "A vertical bus" }, { "text": "Upward mobility", "absurd": true } ] }
+      "answers": [ { "text": "An elevator", "correct": true }, { "text": "A very slow rocket" }, { "text": "A vertical bus" }, { "text": "Upward mobility", "absurd": true } ] },
+    { "id": "nakshatram", "q": "I hang outside Kerala homes at Christmas, made of paper in gold, magenta, or cyan. What am I?",
+      "answers": [ { "text": "A star lantern (nakshatram)", "correct": true }, { "text": "A very brave kite" }, { "text": "A coconut disco ball" }, { "text": "A G.A.S.T. spotlight in disguise", "absurd": true } ] },
+    { "id": "appam", "q": "I have crispy lacy edges, a soft white centre, and I go perfectly with stew on Christmas morning. What am I?",
+      "answers": [ { "text": "Appam", "correct": true }, { "text": "A snowflake" }, { "text": "A tiny hammock" }, { "text": "An edible tax waiver", "absurd": true } ] },
+    { "id": "backwaters", "q": "We are calm lagoons and canals lined with coconut palms, best crossed by country boat. What are we?",
+      "answers": [ { "text": "The backwaters", "correct": true }, { "text": "Very wet footpaths" }, { "text": "Santa's swimming pool" }, { "text": "Unregulated waterways", "absurd": true } ] },
+    { "id": "monsoon", "q": "I bring heavy warm rain to Kerala every year, making umbrellas disappear and roofs sing. What am I?",
+      "answers": [ { "text": "The monsoon", "correct": true }, { "text": "A leaky cloud" }, { "text": "A surprise car wash" }, { "text": "Mandatory hydration", "absurd": true } ] },
+    { "id": "vallam", "q": "I am narrow, made of dark wood, and glide quietly across canals with a single paddle. What am I?",
+      "answers": [ { "text": "A vallam (country boat)", "correct": true }, { "text": "A floating banana" }, { "text": "A wet sleigh" }, { "text": "An unregistered vessel", "absurd": true } ] },
+    { "id": "plum_cake", "q": "Rich, dark, full of raisins and spices — I replace cookies on Kerala tables at Christmas. What am I?",
+      "answers": [ { "text": "Plum cake", "correct": true }, { "text": "A tasty brick" }, { "text": "A sweet pillow" }, { "text": "A high-value bakery asset", "absurd": true } ] },
+    { "id": "coconut", "q": "I grow tall above the canals, give cool water inside, and drop if you nap right under me. What am I?",
+      "answers": [ { "text": "A coconut", "correct": true }, { "text": "A furry bowling ball" }, { "text": "A wooden balloon" }, { "text": "An overhead hazard report", "absurd": true } ] },
+    { "id": "carol_drum", "q": "I boom down the lane at night while singers pass by in a red coat and Santa hats. What am I?",
+      "answers": [ { "text": "A carol drum", "correct": true }, { "text": "A noisy table" }, { "text": "Thunder in a bucket" }, { "text": "A noise ordinance exemption", "absurd": true } ] }
   ]
 }

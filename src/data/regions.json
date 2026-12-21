@@ -34,10 +34,11 @@
       "id": "r3_kerala",
       "name": "Kerala Backwaters",
       "blurb": "Night 3 · canals, lanterns and an Aunty who sees everything",
-      "level": null,
+      "level": "r3_kerala",
       "order": 3,
       "unlocks": "candy_cane_hook",
-      "available": false,
+      "available": true,
+      "gifts": 6,
       "map": [
         880,
         400

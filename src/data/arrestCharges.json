@@ -97,6 +97,16 @@
         "Refusing to scan a lanyard at the water tower checkpoint.",
         "Exceeding the posted quiet-hours decibel limit on a zipline."
       ]
+    },
+    "elite_agent": {
+      "officer": "Agent K. Frost, G.A.S.T. Arctic Ops (visibly sweating)",
+      "charges": [
+        "Evading a net launcher in 30-degree humidity without a permit.",
+        "Unlawful use of a country ferry for tactical canal crossing.",
+        "Disguising oneself inside a licensed neighbourhood carol team.",
+        "Entering private laterite property via the kitchen smoke vent.",
+        "Causing an Arctic-trained operative to regret his transfer request."
+      ]
     }
   }
 }

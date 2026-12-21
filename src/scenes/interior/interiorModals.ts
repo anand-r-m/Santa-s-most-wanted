@@ -92,6 +92,25 @@ export class InteriorModals {
     return true;
   }
 
+  /** Grandfather woke up (Kerala interior): opens a grandpa dialogue and invokes `onDone(outcome)`. */
+  openGrandpa(onDone: (outcome: string) => void): boolean {
+    if (this.stealth.locked || this.active) return false;
+    const pool = dialoguesInPool('grandpa');
+    if (pool.length === 0) return false;
+    const def = pool[Math.floor(Math.random() * pool.length)]!;
+    this.isKidTalk = false;
+    this.dialogue.open({
+      def,
+      vars: this.vars,
+      portrait: this.portraits.get(def.speaker.portrait, def.speaker.mood),
+      onDone: (outcome) => {
+        this.ctx.bus.emit('dialogue:done', { dialogueId: def.id, outcome, choice: def.choices.findIndex((c) => c.outcome === outcome) });
+        onDone(outcome);
+      },
+    });
+    return true;
+  }
+
   private show(def: Dialogue, kid: boolean): void {
     this.isKidTalk = kid;
     this.dialogue.open({

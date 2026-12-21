@@ -1,0 +1,199 @@
+{
+  "id": "kerala_home",
+  "name": "Kerala Home: sit-out, living room, kitchen, kid's room",
+  "_note": "Traditional tiled-floor Kerala home. Kitchen wood-stove vent = entry/exit (left). Living room has the Christmas star + crib/tree scene, plum cake on the table, and Grandpa asleep in his easy chair. Kid's room has a wooden hanging cradle. Front sit-out runs along the bottom edge.",
+  "plumCake": true,
+  "grandpa": [7, 5],
+  "floors": {
+    "tile": "#8E4A32",
+    "sitout": "#7A5238",
+    "kitchen": "#5E4F46",
+    "bedroom": "#6C4C3A"
+  },
+  "legend": {
+    "W": { "floor": "tile", "wall": true },
+    "l": { "floor": "tile" },
+    "s": { "floor": "sitout" },
+    "k": { "floor": "kitchen" },
+    "b": { "floor": "bedroom" }
+  },
+  "tiles": [
+    "WWWWWWWWWWWWWWWWW",
+    "WkkkkWlllllWbbbbW",
+    "WkkkkWlllllWbbbbW",
+    "WkkkkWlllllWbbbbW",
+    "WkkkkkllllllbbWWW",
+    "WkkkkWllllllllllW",
+    "WkkkkWllllllllllW",
+    "WWWWWWWWllWWWWWWW",
+    "WsssssssssssssssW",
+    "WWWWWWWWWWWWWWWWW"
+  ],
+  "windows": [
+    { "wall": "z", "at": 6.5 },
+    { "wall": "z", "at": 13.5 },
+    { "wall": "x", "at": 3.5 }
+  ],
+  "fireplace": {
+    "tile": [2, 1],
+    "size": [1, 1],
+    "model": "stove_vent"
+  },
+  "spawn": [3, 2],
+  "tree": {
+    "tile": [8, 1],
+    "size": [2, 1],
+    "model": "kerala_nativity",
+    "scale": 1.0,
+    "drop": [8, 2]
+  },
+  "bed": {
+    "tile": [13, 1],
+    "size": [2, 1],
+    "model": "kerala_cradle"
+  },
+  "kidSearch": [13, 3],
+  "slots": [
+    {
+      "id": "plum_table",
+      "tile": [7, 3],
+      "cookies": true,
+      "options": [
+        { "model": "fur_side_table", "top": 0.76 },
+        { "model": "fur_table_coffee", "top": 0.46 }
+      ]
+    },
+    {
+      "id": "grandpa_chair",
+      "tile": [7, 5],
+      "rotY": 180,
+      "opaque": true,
+      "hide": true,
+      "options": [
+        "easy_chair"
+      ]
+    },
+    {
+      "id": "living_sofa",
+      "tile": [10, 5],
+      "size": [2, 1],
+      "rotY": 180,
+      "opaque": true,
+      "hide": true,
+      "options": [
+        "fur_lounge_sofa"
+      ]
+    },
+    {
+      "id": "kitchen_counter",
+      "tile": [1, 4],
+      "rotY": 90,
+      "options": [
+        "fur_kitchen_cabinet"
+      ]
+    },
+    {
+      "id": "kitchen_shelf",
+      "tile": [1, 6],
+      "rotY": 90,
+      "opaque": true,
+      "hide": true,
+      "options": [
+        "fur_bookcase_closed"
+      ]
+    },
+    {
+      "id": "living_lamp",
+      "tile": [6, 1],
+      "light": true,
+      "options": [
+        "fur_lamp_round_floor"
+      ]
+    },
+    {
+      "id": "star_decor",
+      "tile": [10, 1],
+      "solid": false,
+      "light": true,
+      "options": [
+        "lantern_star_gold"
+      ]
+    },
+    {
+      "id": "nightstand",
+      "tile": [15, 1],
+      "letter": true,
+      "light": true,
+      "options": [
+        { "model": "fur_cabinet_bed", "top": 0.5 }
+      ]
+    },
+    {
+      "id": "wardrobe",
+      "tile": [12, 2],
+      "rotY": 90,
+      "opaque": true,
+      "hide": true,
+      "options": [
+        "fur_bookcase_closed_doors"
+      ]
+    },
+    {
+      "id": "sitout_bench",
+      "tile": [3, 8],
+      "size": [2, 1],
+      "solid": false,
+      "options": [
+        "fur_table_coffee",
+        null
+      ]
+    },
+    {
+      "id": "plant_sitout",
+      "tile": [14, 8],
+      "solid": false,
+      "options": [
+        "fur_potted_plant",
+        null
+      ]
+    }
+  ],
+  "toys": {
+    "spots": [
+      [4, 4],
+      [6, 4],
+      [9, 3],
+      [10, 3],
+      [12, 6],
+      [14, 6],
+      [8, 6],
+      [6, 6]
+    ],
+    "always": [
+      [10, 4],
+      [13, 2]
+    ],
+    "count": [2, 3],
+    "models": [
+      "toy_train",
+      "toy_duck",
+      "toy_blocks"
+    ]
+  },
+  "patrols": [
+    [
+      [14, 6],
+      [9, 6],
+      [9, 3],
+      [6, 4],
+      [8, 6]
+    ],
+    [
+      [14, 5],
+      [10, 3],
+      [7, 4],
+      [6, 6],
+      [9, 6]
+    ]
+  ]
+}
