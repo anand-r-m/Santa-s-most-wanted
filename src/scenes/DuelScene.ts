@@ -130,7 +130,7 @@ export class DuelScene implements Scene {
     this.player.combatEnabled = true;
     this.player.motion.facing = -Math.PI / 2;
     this.santaFlash = new HitFlash(this.player.root);
-    const enemyTypeForView = (type ?? { model: 'krampus', speed: 2.6, radius: 0.9, duel: 'krampus' }) as typeof ENEMIES.types[string];
+    const enemyTypeForView = (type ?? { model: 'krampus', modelScale: 1, speed: 2.6, radius: 0.9, duel: 'krampus' }) as typeof ENEMIES.types[string];
     this.enemyView = new DuelEnemyView(ctx.assets, ENEMIES, enemyTypeForView, this.three, c - A.enemyStartDist, c);
     this.three.add(this.player.root, this.puffs.mesh, this.vfx.root, this.tele.root, this.abVfx.root);
 
