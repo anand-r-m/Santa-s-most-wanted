@@ -96,5 +96,40 @@ export function buildArena(theme: ArenaTheme, radius: number, cx: number, cz: nu
     g.rotation.y = -a - Math.PI / 2;
     root.add(g);
   }
+  if (theme.name === 'City Rooftop') {
+    // Water tower silhouette behind the arena.
+    const wt = new THREE.Group();
+    const legMat = std(0x2a2f42);
+    for (const [lx, lz] of [[-0.6, -0.6], [0.6, -0.6], [0.6, 0.6], [-0.6, 0.6]] as const) {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.2, 0.14), legMat);
+      leg.position.set(lx, 1.1, lz);
+      wt.add(leg);
+    }
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 1.5, 10), std(0x7a4a2c));
+    tank.position.y = 2.95;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(1.3, 0.8, 10), std(0x5b6272));
+    cap.position.y = 4.1;
+    wt.add(tank, cap);
+    wt.position.set(-radius - 2.6, 0, -radius - 1.2);
+    root.add(wt);
+
+    // Neon accent signs flanking the rooftop arena.
+    for (const [sx, sz, col, ry] of [
+      [radius + 2.2, -radius * 0.6, 0xff4fa3, -0.6],
+      [-radius * 0.4, -radius - 2.4, 0x3fd0d4, 0.2],
+      [radius * 0.6, -radius - 2.0, 0x8a5cff, -0.3],
+    ] as const) {
+      const sign = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 0.9, 0.14),
+        new THREE.MeshBasicMaterial({ color: col }),
+      );
+      sign.position.set(sx, 2.2, sz);
+      sign.rotation.y = ry;
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.1, 0.12), std(0x0f1630));
+      frame.position.set(sx, 2.2, sz - 0.06);
+      frame.rotation.y = ry;
+      root.add(frame, sign);
+    }
+  }
   return root;
 }

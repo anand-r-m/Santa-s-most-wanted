@@ -75,6 +75,22 @@
     { "id": "sack", "q": "Santa carries me on his back, and I hold every present in the world. What am I?",
       "answers": [ { "text": "His sack", "correct": true }, { "text": "His hat" }, { "text": "His moustache" }, { "text": "A dubious offshore account", "absurd": true } ] },
     { "id": "eight", "q": "How many reindeer pull the sleigh, not counting the one with the red nose?",
-      "answers": [ { "text": "Eight", "correct": true }, { "text": "Twelve" }, { "text": "Three, plus a goat" }, { "text": "As many as the budget allows", "absurd": true } ] }
+      "answers": [ { "text": "Eight", "correct": true }, { "text": "Twelve" }, { "text": "Three, plus a goat" }, { "text": "As many as the budget allows", "absurd": true } ] },
+    { "id": "hvac", "q": "I have no brick and no fireplace, but I blow air through city apartments. What am I?",
+      "answers": [ { "text": "An HVAC vent", "correct": true }, { "text": "A very tiny wind tunnel" }, { "text": "A rooftop saxophone" }, { "text": "A tax loophole with a fan", "absurd": true } ] },
+    { "id": "drone_riddle", "q": "I buzz in the night with four spinning blades and a glowing cyan eye. What am I?",
+      "answers": [ { "text": "A surveillance drone", "correct": true }, { "text": "A confused pigeon" }, { "text": "A ceiling fan on holiday" }, { "text": "A G.A.S.T. intern", "absurd": true } ] },
+    { "id": "neon", "q": "I glow pink and cyan on city rooftops and sell fizzy coal. What am I?",
+      "answers": [ { "text": "A neon sign", "correct": true }, { "text": "A giant glowstick" }, { "text": "Rudolph's cousin" }, { "text": "Mandatory optimism", "absurd": true } ] },
+    { "id": "searchlight", "q": "I sweep back and forth across roofs, hunting for red coats. What am I?",
+      "answers": [ { "text": "A searchlight", "correct": true }, { "text": "A dramatic lamp" }, { "text": "A cat chasing a laser" }, { "text": "The moon on caffeine", "absurd": true } ] },
+    { "id": "water_tower", "q": "I stand on four wooden legs above the skyline, holding thousands of litres of water. What am I?",
+      "answers": [ { "text": "A water tower", "correct": true }, { "text": "A very big mug" }, { "text": "A rooftop bathtub" }, { "text": "Santa's jacuzzi permit", "absurd": true } ] },
+    { "id": "zipline", "q": "I stretch from one roof to the next with glowing bulbs. Slide down me fast! What am I?",
+      "answers": [ { "text": "A zipline", "correct": true }, { "text": "A washing line" }, { "text": "A squirrel highway" }, { "text": "An uninsured commute", "absurd": true } ] },
+    { "id": "smart_speaker", "q": "I sit on the shelf with a glowing ring, listening for loud noises and snitching on Santa. What am I?",
+      "answers": [ { "text": "A smart speaker", "correct": true }, { "text": "A polite toaster" }, { "text": "A tiny disco ball" }, { "text": "A G.A.S.T. wiretap with Wi-Fi", "absurd": true } ] },
+    { "id": "elevator", "q": "I go up and down inside tall buildings, except whenever a kid really needs me. What am I?",
+      "answers": [ { "text": "An elevator", "correct": true }, { "text": "A very slow rocket" }, { "text": "A vertical bus" }, { "text": "Upward mobility", "absurd": true } ] }
   ]
 }

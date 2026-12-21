@@ -37,6 +37,12 @@ export class DuelSim {
   elapsed = 0;
   netLeft = 0;
   blindLeft = 0;
+  /** Flashlight Glare: slows Santa's attacks for 1.5 s. */
+  slowLeft = 0;
+  /** Drone backup spotlight/net zone on the arena floor. */
+  backupZone: { x: number; z: number; r: number; left: number; armLeft: number; hit: boolean } | null = null;
+  private comboStep = 0;
+  private comboTimer = 0;
   /** Seconds the scene should freeze everything for (melee hit-stop). */
   hitStop = 0;
   /** Reindeer Charge in progress. */
@@ -77,6 +83,19 @@ export class DuelSim {
     this.cooldowns.update(dt);
     this.enemy.update(dt);
     this.blindLeft = Math.max(0, this.blindLeft - dt);
+    this.slowLeft = Math.max(0, this.slowLeft - dt);
+    if (this.backupZone) {
+      const bz = this.backupZone;
+      bz.armLeft = Math.max(0, bz.armLeft - dt);
+      bz.left -= dt;
+      if (!bz.hit && bz.armLeft <= 0 && Math.hypot(s.x - bz.x, s.z - bz.z) <= bz.r + SANTA_R && !s.invulnerable) {
+        bz.hit = true;
+        this.hurtSanta(1, bz.x, bz.z, 3, 'backup', ev);
+        this.netLeft = Math.max(this.netLeft, 0.9);
+        ev.push({ type: 'netted' });
+      }
+      if (bz.left <= 0) this.backupZone = null;
+    }
 
     this.santaActs(dt, inp, ev);
     this.abilityTick(dt, ev);
@@ -150,7 +169,7 @@ export class DuelSim {
     }
     if (inp.attack) this.melee.press();
     if (inp.ability) this.useAbility(inp.ability, ev);
-    const hit = this.melee.update(dt);
+    const hit = this.melee.update(this.slowLeft > 0 ? dt * 0.55 : dt);
     if (this.melee.takeStarted()) {
       // Assist: turn to the enemy if it is near, and lurch forward.
       const d = Math.hypot(this.ai.x - s.x, this.ai.z - s.z);
@@ -313,6 +332,35 @@ export class DuelSim {
       ai.resolved = true;
       if (blind) ev.push({ type: 'miss', x: ai.x, z: ai.z });
       else if (inMeleeArc(ai.x, ai.z, ai.facing, s.x, s.z, SANTA_R, m.reach, m.arcDeg)) this.hurtSanta(m.damage, ai.x, ai.z, m.knockback, 'swipe', ev);
+    } else if (m.kind === 'glare') {
+      ai.resolved = true;
+      if (blind) ev.push({ type: 'miss', x: ai.x, z: ai.z });
+      else if (inMeleeArc(ai.x, ai.z, ai.facing, s.x, s.z, SANTA_R, m.reach, m.arcDeg) && !s.invulnerable) {
+        this.slowLeft = 1.5;
+        ev.push({ type: 'glare' });
+      }
+    } else if (m.kind === 'combo') {
+      this.comboTimer += dt;
+      const f = m.active > 0 ? this.comboTimer / m.active : 1;
+      if (this.comboStep === 0 && f >= 0.05) {
+        this.comboStep = 1;
+        if (!blind && inMeleeArc(ai.x, ai.z, ai.facing, s.x, s.z, SANTA_R, m.reach, m.arcDeg)) {
+          this.hurtSanta(m.damage, ai.x, ai.z, m.knockback * 0.5, 'swipe', ev);
+        }
+      } else if (this.comboStep === 1 && f >= 0.55) {
+        this.comboStep = 0;
+        this.comboTimer = 0;
+        ai.resolved = true;
+        if (!blind && inMeleeArc(ai.x, ai.z, ai.facing, s.x, s.z, SANTA_R, m.reach, m.arcDeg)) {
+          this.hurtSanta(m.damage, ai.x, ai.z, m.knockback, 'swipe', ev);
+        }
+      }
+    } else if (m.kind === 'backup') {
+      ai.resolved = true;
+      if (!blind) {
+        this.backupZone = { x: s.x, z: s.z, r: m.hitRadius, left: 3.4, armLeft: 0.75, hit: false };
+        ev.push({ type: 'backupZone', x: s.x, z: s.z, r: m.hitRadius, seconds: 3.4 });
+      }
     } else if (m.kind === 'charge' && !blind && Math.hypot(s.x - ai.x, s.z - ai.z) <= m.hitRadius + SANTA_R) {
       // A dash i-frame passes through harmlessly; the enemy keeps charging.
       if (!s.invulnerable) ai.resolved = true;

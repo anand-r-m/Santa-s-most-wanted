@@ -26,6 +26,8 @@ export type DuelEvent =
   | { type: 'boom'; x: number; z: number }
   | { type: 'shout' }
   | { type: 'blind' }
+  | { type: 'glare' }
+  | { type: 'backupZone'; x: number; z: number; r: number; seconds: number }
   | { type: 'stun' }
   | { type: 'netted' }
   | { type: 'netBroken' }

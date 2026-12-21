@@ -1,0 +1,79 @@
+{
+  "id": "apartment",
+  "name": "City apartment: open-plan living + kitchenette + kid's room",
+  "_note": "R2 Big City apartment template (17x11). Electric heater acts as the fake fireplace (entry/exit vent hatch nearby). Balcony door on the back wall. Cat wanders and meows when Santa gets close; smart speaker listens for loud noise and announces SANTA DETECTED.",
+  "floors": {
+    "wood": "#5B4A3E",
+    "tile": "#474D5C",
+    "carpet": "#343946"
+  },
+  "legend": {
+    "W": { "floor": "wood", "wall": true },
+    "l": { "floor": "wood" },
+    "k": { "floor": "tile" },
+    "b": { "floor": "carpet" }
+  },
+  "tiles": [
+    "WWWWWWWWWWWWWWWWW",
+    "WlllllllkkkWbbbbW",
+    "WlllllllkkkWbbbbW",
+    "WlllllllkkkWbbbbW",
+    "WlllllllllllbWWWW",
+    "WlllllllllllllllW",
+    "WlllllllllllllllW",
+    "WlllllllkkklllllW",
+    "WlllllllkkklllllW",
+    "WlllllllkkklllllW",
+    "WWWWWWWWWWWWWWWWW"
+  ],
+  "windows": [
+    { "wall": "z", "at": 4.5 },
+    { "wall": "z", "at": 13.5 },
+    { "wall": "x", "at": 4.5 }
+  ],
+  "fireplace": {
+    "tile": [2, 1],
+    "size": [2, 1],
+    "model": "electric_heater"
+  },
+  "spawn": [3, 2],
+  "tree": {
+    "tile": [6, 1],
+    "model": "hol_tree_decorated",
+    "scale": 0.55,
+    "drop": [6, 2]
+  },
+  "bed": {
+    "tile": [13, 1],
+    "size": [1, 2],
+    "model": "fur_bed_single"
+  },
+  "kidSearch": [13, 3],
+  "slots": [
+    { "id": "balcony_door", "tile": [1, 4], "rotY": 90, "solid": false, "opaque": false, "options": ["balcony_door"] },
+    { "id": "sofa", "tile": [3, 6], "size": [2, 1], "rotY": 180, "opaque": true, "hide": true, "options": ["fur_lounge_sofa", "fur_lounge_sofa_long"] },
+    { "id": "coffee", "tile": [3, 4], "options": [{ "model": "fur_table_coffee", "top": 0.46 }, null] },
+    { "id": "cookie_table", "tile": [6, 4], "rotY": 180, "cookies": true, "options": [{ "model": "fur_side_table", "top": 0.76 }, { "model": "fur_table_coffee", "top": 0.46 }] },
+    { "id": "fridge", "tile": [10, 1], "rotY": 180, "options": ["fur_kitchen_fridge", "fur_kitchen_fridge_large"] },
+    { "id": "counter", "tile": [9, 1], "rotY": 180, "options": ["fur_kitchen_cabinet", "fur_kitchen_sink"] },
+    { "id": "stove", "tile": [8, 1], "rotY": 180, "options": ["fur_kitchen_stove", "fur_kitchen_bar"] },
+    { "id": "island", "tile": [9, 8], "size": [2, 1], "opaque": true, "hide": true, "options": ["fur_kitchen_bar", "fur_table_cloth"] },
+    { "id": "rug", "tile": [2, 5], "size": [3, 2], "solid": false, "options": ["fur_rug_rectangle", "fur_rug_round"] },
+    { "id": "nightstand", "tile": [14, 1], "letter": true, "light": true, "options": [{ "model": "fur_cabinet_bed", "top": 0.5 }] },
+    { "id": "wardrobe", "tile": [15, 1], "opaque": true, "hide": true, "options": ["fur_bookcase_closed_doors"] },
+    { "id": "lamp", "tile": [1, 8], "light": true, "options": ["fur_lamp_round_floor"] },
+    { "id": "plant", "tile": [15, 8], "options": ["fur_potted_plant", null] },
+    { "id": "chair", "tile": [13, 6], "rotY": 270, "options": ["fur_lounge_chair", null] }
+  ],
+  "toys": {
+    "spots": [[2, 3], [5, 3], [7, 4], [10, 5], [12, 6], [11, 8], [6, 8], [4, 8]],
+    "always": [[12, 4], [13, 3]],
+    "count": [2, 3],
+    "models": ["toy_train", "toy_duck", "toy_blocks"]
+  },
+  "cats": [[5, 6]],
+  "speakers": [[8, 5]],
+  "patrols": [
+    [[14, 6], [12, 5], [8, 4], [5, 5], [8, 6], [12, 8]]
+  ]
+}

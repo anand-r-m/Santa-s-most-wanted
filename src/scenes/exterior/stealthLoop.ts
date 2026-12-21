@@ -6,6 +6,9 @@ import { DetectionSystem } from '../../world/detection';
 import { Enemy } from '../../entities/enemies/enemy';
 import { parseEnemies } from '../../entities/enemies/enemyConfig';
 import { StreamerBrain } from '../../entities/enemies/youtuberKid';
+import { DroneBrain, findNearestAgent } from '../../entities/enemies/drone';
+import { createSearchlight, stepSearchlight, type SearchlightState } from '../../systems/searchlight';
+import { VisionConeMesh } from '../../render/visionCone';
 import { enemyModels, enemyType, spawnLevelEnemies, type TrapLink } from '../../entities/enemies/spawn';
 import { pickSpawnPoint, rowsReached, WantedSystem } from '../../systems/wanted';
 import { catchAction } from '../../systems/duel/duelRules';
@@ -48,6 +51,9 @@ export class StealthLoop {
   private debugDraw: (() => void) | null = null;
   /** Debug: Santa can't be seen, heard or caught. */
   undetectable = false;
+  /** Debug: pause searchlight sweep motion. */
+  freezeSearchlights = false;
+  readonly searchlights: { state: SearchlightState; cone: VisionConeMesh }[] = [];
   /** Santa is inside a house: ignore indoor noise / dashes and hide the head marks. */
   private suspended = false;
 
@@ -65,6 +71,13 @@ export class StealthLoop {
     this.enemies = enemies;
     this.traps = traps;
     for (const e of enemies) this.addEnemy(e);
+    for (const def of level.searchlights) {
+      const state = createSearchlight(def);
+      const cone = new VisionConeMesh(level.grid, cfg.cone);
+      this.scene.add(cone.root);
+      this.detection.add(state.watcher);
+      this.searchlights.push({ state, cone });
+    }
     this.flashes = new Flashes(cfg.flash.seconds, cfg.flash.size, cfg.flash.color);
     scene.add(this.flashes.root);
     this.marks = new EnemyMarks(ctx.ui, cfg.text);
@@ -142,12 +155,52 @@ export class StealthLoop {
         break;
       }
     }
+    for (const sl of this.searchlights) {
+      const edge = stepSearchlight(sl.state, dt, this.clock, this.freezeSearchlights, ENEMIES.wanted.spotCooldownSeconds);
+      if (sl.state.watcher.perception.sees && sl.state.watcher.perception.spotted) seen = true;
+      if (edge && visible) {
+        const bus = this.ctx.bus;
+        bus.emit('player:spotted', { enemyId: sl.state.def.id, enemyType: 'searchlight' });
+        bus.emit('audio:play', { id: 'siren_chirp' });
+        if (sl.state.def.wanted > 0) {
+          bus.emit('wanted:add', { amount: sl.state.def.wanted, source: 'searchlight' });
+          this.toast.show();
+        }
+        this.alertNearestAgent(this.px, this.pz);
+      }
+    }
     this.wanted.update(dt, seen);
     this.draw(t, camera);
   }
 
+  /** Route a drone / searchlight spot to the nearest active chaser so it searches Santa's position. */
+  alertNearestAgent(x: number, z: number): Enemy | null {
+    const target = findNearestAgent(
+      this.enemies.map((e) => ({ id: e.id, active: e.active, kind: e.type.kind, x: e.x, z: e.z, ref: e })),
+      x,
+      z,
+    );
+    if (target) target.ref.brain.dispatch(x, z);
+    return target?.ref ?? null;
+  }
+
   private draw(t: number, camera: THREE.Camera): void {
     this.debugDraw?.();
+    for (const sl of this.searchlights) {
+      const s = sl.state;
+      const p = s.watcher.perception;
+      sl.cone.visible = true;
+      sl.cone.update(
+        s.watcher.pose.x,
+        s.watcher.pose.z,
+        s.facing,
+        { range: s.def.range, angleDeg: s.def.angleDeg, nearRadius: 0 },
+        p.awareness,
+        p.spotted,
+        p.sees,
+        t,
+      );
+    }
     for (const e of this.enemies) {
       e.updateCone(t);
       const s = e.state;
@@ -155,7 +208,7 @@ export class StealthLoop {
       let kind: MarkKind = 'none';
       if (!e.active) kind = 'none';
       else if (s === 'chase') kind = 'alert';
-      else if (s === 'film') kind = 'live';
+      else if (s === 'film') kind = e.brain instanceof DroneBrain ? 'alert' : 'live';
       else if (s === 'suspicious' || s === 'search') kind = 'sus';
       else if (a >= e.type.timing.suspiciousAt && e.watcher.perception.sees) kind = 'sus';
       this.marks.set(e.id, kind, e.x, e.type.markHeight, e.z, camera, kind === 'sus' && s === 'patrol' ? 0.5 + a / 2 : 1);
@@ -172,6 +225,10 @@ export class StealthLoop {
       this.lastSpotterType = e.type.responder ?? e.type.id;
       bus.emit('wanted:add', { amount: e.type.wantedOnSpot, source: e.type.id });
       this.toast.show();
+    }
+    if (e.type.kind === 'drone' && ev === 'spotted') {
+      bus.emit('audio:play', { id: 'siren_chirp' });
+      this.alertNearestAgent(this.px, this.pz);
     }
     if (ev === 'trigger') {
       this.flashes.emit(e.x, 1.1, e.z);
@@ -255,6 +312,8 @@ export class StealthLoop {
     for (const c of this.cleanups) c();
     this.cleanups = [];
     for (const e of this.enemies) e.dispose();
+    for (const sl of this.searchlights) sl.cone.dispose();
+    this.searchlights.length = 0;
     this.flashes.dispose();
     this.marks.dispose();
     this.toast.dispose();

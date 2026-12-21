@@ -147,9 +147,9 @@ describe('rating', () => {
 });
 
 describe('regions.json', () => {
-  it('lists the 4 regions in order; only R1 is built', () => {
+  it('lists the 4 regions in order; R1 and R2 are built', () => {
     expect(REGIONS.map((r) => r.id)).toEqual(['r1_village', 'r2_city', 'r3_kerala', 'r4_pole']);
-    expect(REGIONS.filter((r) => r.available).map((r) => r.id)).toEqual(['r1_village']);
+    expect(REGIONS.filter((r) => r.available).map((r) => r.id)).toEqual(['r1_village', 'r2_city']);
   });
   it('every available region has a level file', () => {
     for (const r of REGIONS.filter((x) => x.available)) expect(Object.keys(LEVELS).some((p) => p.endsWith(`/${r.level}.json`)), r.id).toBe(true);
@@ -166,12 +166,16 @@ describe('regions.json', () => {
     expect(isEnterable(REGIONS[0]!, none)).toBe(true);
     expect(isEnterable(REGIONS[1]!, none)).toBe(false);
     expect(nextRegion(none)?.id).toBe('r1_village');
-    // R2 is unbuilt: even with R1 done it stays "coming soon" and can't be entered.
+    // R2 is built and unlocks after R1; R3 is unbuilt ("coming soon").
     const r1 = new Set(['r1_village']);
-    expect(isEnterable(REGIONS[1]!, r1)).toBe(false);
-    expect(regionStatus(REGIONS[1]!, r1)).toBe('soon');
+    expect(isEnterable(REGIONS[1]!, r1)).toBe(true);
+    expect(regionStatus(REGIONS[1]!, r1)).toBe('next');
     expect(regionStatus(REGIONS[0]!, r1)).toBe('completed');
-    expect(nextRegion(r1)).toBeNull();
+    const r2 = new Set(['r1_village', 'r2_city']);
+    expect(isEnterable(REGIONS[2]!, r2)).toBe(false);
+    expect(regionStatus(REGIONS[2]!, r2)).toBe('soon');
+    expect(nextRegion(r1)).toBe(REGIONS[1]);
+    expect(nextRegion(r2)).toBeNull();
   });
   it('built regions plug in as data: flipping `available` is enough', () => {
     const list = parseRegions({ regions: REGIONS.map((r) => ({ ...r, level: r.level ?? 'x', available: true })) });

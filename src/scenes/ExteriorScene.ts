@@ -18,6 +18,7 @@ import { RegionLoop } from './exterior/regionLoop';
 import { StealthLoop, stealthModels } from './exterior/stealthLoop';
 import { DuelLink } from './exterior/duelLink';
 import { RiddleLink } from './exterior/riddleLink';
+import { RooftopView } from './exterior/rooftopView';
 import { setFade } from '../ui/fade';
 import type { InteriorParams } from './InteriorScene';
 import lightingJson from '../data/lighting.json';
@@ -51,6 +52,7 @@ export class ExteriorScene implements Scene {
   private stealth!: StealthLoop;
   private duels!: DuelLink;
   private riddle!: RiddleLink;
+  private rooftops!: RooftopView;
   private hints: ReturnType<typeof mountKeyHints> | null = null;
   private controlsOff: (() => void) | null = null;
   private lookX = 0;
@@ -108,6 +110,14 @@ export class ExteriorScene implements Scene {
     const mods = ctx.progress.mods, cc = ctx.config.player.combat;
     this.duels = new DuelLink(ctx, this.level, this.player, this.stealth, mods.getInt('health.max', cc.hp), mods.get('health.invuln', cc.invulnSeconds));
     this.riddle = new RiddleLink(ctx, this.level, this.built, this.three, this.player, this.region.system.lockedCount);
+    this.rooftops = new RooftopView(
+      ctx,
+      this.three,
+      this.level,
+      this.player,
+      () => this.stealth.freezeSearchlights,
+      () => { this.stealth.freezeSearchlights = !this.stealth.freezeSearchlights; },
+    );
     const debugDuel = ctx.params.get('duel');
     if (debugDuel) queueMicrotask(() => this.duels.start(this.stealth.spawn(debugDuel, this.player.x + 2, this.player.z)));
     ctx.tutorial.begin((params?.regionId as string | undefined) ?? id);
@@ -199,7 +209,8 @@ export class ExteriorScene implements Scene {
     const pc = config.player;
     if (input.pressed('debugGrid') && this.ctx.debug) this.toggleGrid();
     const g = this.level.grid;
-    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked);
+    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked && !this.rooftops.busy);
+    this.rooftops.update(dt, t, this.region.locked || this.riddle.active || this.region.system.target !== null);
     this.hints?.update(dt);
     this.puffs.update(dt);
     this.watchEnemies();
@@ -229,7 +240,7 @@ export class ExteriorScene implements Scene {
     this.riddle.update(dt);
     // A riddle lock holds the world still (enemies, duels); the dawn clock above keeps running.
     if (!this.riddle.active) {
-      this.stealth.update(dt, t, this.player, this.rig.camera, !this.region.locked);
+      this.stealth.update(dt, t, this.player, this.rig.camera, !this.region.locked && !this.rooftops.busy);
       this.duels.update(dt, t, this.rig.camera);
     }
     this.lights.follow(this.rig.focus);
@@ -243,6 +254,7 @@ export class ExteriorScene implements Scene {
     for (const c of this.cleanups) c();
     this.cleanups = [];
     this.region.dispose();
+    this.rooftops.dispose();
     this.riddle.dispose();
     this.duels.dispose();
     this.stealth.dispose();

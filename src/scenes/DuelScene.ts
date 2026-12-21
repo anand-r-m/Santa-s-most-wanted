@@ -291,6 +291,19 @@ export class DuelScene implements Scene {
       case 'blind':
         this.pops.show(tx.blind, sim.ai.x, 2.8, sim.ai.z);
         break;
+      case 'glare': {
+        this.pops.show('GLARE! SLOWED', pl.x, 2.6, pl.z);
+        const flash = document.createElement('div');
+        flash.style.cssText = 'position:fixed;inset:0;background:rgba(232,240,255,0.72);pointer-events:none;z-index:900;transition:opacity 0.45s ease-out;';
+        this.ctx.ui.el.appendChild(flash);
+        requestAnimationFrame(() => (flash.style.opacity = '0'));
+        setTimeout(() => flash.remove(), 480);
+        break;
+      }
+      case 'backupZone':
+        this.vfx.ring(e.x, e.z, e.r, '#9FF3FF', e.seconds);
+        this.pops.show('DRONE ZONE!', e.x, 1.8, e.z);
+        break;
       case 'stun':
         this.pops.show(tx.stunned, sim.ai.x, 2.8, sim.ai.z);
         break;

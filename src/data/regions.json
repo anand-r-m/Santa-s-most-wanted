@@ -19,10 +19,11 @@
       "id": "r2_city",
       "name": "Big City Rooftops",
       "blurb": "Night 2 · drones, searchlights and one very bad parking job",
-      "level": null,
+      "level": "r2_city",
       "order": 2,
       "unlocks": "gift_decoy",
-      "available": false,
+      "available": true,
+      "gifts": 6,
       "map": [
         290,
         300

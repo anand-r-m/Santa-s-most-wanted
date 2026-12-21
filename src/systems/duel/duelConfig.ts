@@ -1,8 +1,8 @@
 /** data/duels.json: arena + timing + per-enemy stats and move lists. The Krampus boss (M12) is one more entry. */
 import { V, type Json } from '../../data/validate';
 
-export type MoveKind = 'swipe' | 'charge' | 'volley' | 'net';
-const KINDS: MoveKind[] = ['swipe', 'charge', 'volley', 'net'];
+export type MoveKind = 'swipe' | 'charge' | 'volley' | 'net' | 'glare' | 'combo' | 'backup';
+const KINDS: MoveKind[] = ['swipe', 'charge', 'volley', 'net', 'glare', 'combo', 'backup'];
 
 export interface MoveDef {
   id: string;
@@ -125,11 +125,12 @@ function parseMove(v: V, raw: Json, p: string): MoveDef {
   const need = (k: string) => {
     if (m[k] === undefined) v.fail(`${p}.${k}`, `is required for a ${kind} move`);
   };
-  if (kind === 'swipe') ['reach', 'arcDeg'].forEach(need);
+  if (kind === 'swipe' || kind === 'glare' || kind === 'combo') ['reach', 'arcDeg'].forEach(need);
   if (kind === 'charge') ['speed', 'hitRadius'].forEach(need);
   if (kind === 'volley' || kind === 'net') ['speed', 'projectileRadius', 'range'].forEach(need);
   if (kind === 'volley') ['count', 'fanDeg'].forEach(need);
   if (kind === 'net') need('netSeconds');
+  if (kind === 'backup') ['hitRadius'].forEach(need);
   const minDist = n('minDist'), maxDist = n('maxDist');
   if (maxDist <= minDist) v.fail(`${p}.maxDist`, 'must be above minDist');
   return {

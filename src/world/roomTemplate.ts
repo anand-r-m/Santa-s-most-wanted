@@ -72,6 +72,9 @@ export interface RoomTemplate {
   /** `always` spots hold a toy every visit (the way to the bed); `count` more are drawn from `spots`. */
   toys: { spots: Tile[]; always: Tile[]; count: [number, number]; models: string[] };
   patrols: Tile[][];
+  /** Optional apartment hazards (R2). */
+  cats: Tile[];
+  speakers: Tile[];
 }
 
 export function parseRoom(raw: Json, file = 'room'): RoomTemplate {
@@ -146,6 +149,8 @@ export function parseRoom(raw: Json, file = 'room'): RoomTemplate {
   const patrols = v.arr(o.patrols, 'patrols').map((r, i) => v.arr(r, `patrols[${i}]`).map((t, j) => tile(t, `patrols[${i}][${j}]`)));
   if (patrols.length === 0 || patrols.some((r) => r.length < 2)) v.fail('patrols', 'needs at least one route of 2+ points');
   const tree = fixture(o.tree, 'tree');
+  const cats = v.arr(o.cats ?? [], 'cats').map((t, i) => tile(t, `cats[${i}]`));
+  const speakers = v.arr(o.speakers ?? [], 'speakers').map((t, i) => tile(t, `speakers[${i}]`));
   const room: RoomTemplate = {
     id: v.str(o.id, 'id'), name: v.str(o.name, 'name'), tiles, w, h, legend, floors,
     fireplace: fixture(o.fireplace, 'fireplace'),
@@ -156,6 +161,8 @@ export function parseRoom(raw: Json, file = 'room'): RoomTemplate {
     slots, windows,
     toys: { spots, always, count: [count[0], count[1]], models: v.arr(tr.models, 'toys.models').map((m, i) => v.str(m, `toys.models[${i}]`)) },
     patrols,
+    cats,
+    speakers,
   };
   if (room.toys.models.length === 0) v.fail('toys.models', 'needs at least one model');
   // Every point an actor stands on must be walkable even with every furniture slot filled.

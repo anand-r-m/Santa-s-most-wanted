@@ -106,6 +106,7 @@ export class DuelLink {
     this.cleanups.push(
       d.info('cookies', () => `${this.health.hp}/${this.health.max}${this.health.god ? ' · GOD' : ''}${this.stealth.graceLeft > 0 ? ` · grace ${this.stealth.graceLeft.toFixed(1)}` : ''}`),
       d.button('duel: tax agent', () => duelNow('tax_agent')),
+      d.button('duel: security guard', () => duelNow('security_guard')),
       d.button('duel: elite agent', () => duelNow('elite_agent')),
       d.button('god mode', () => (this.health.god = !this.health.god)),
       d.button('refill cookies', () => {

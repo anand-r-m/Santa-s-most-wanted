@@ -331,6 +331,104 @@
       "wantedOnSpot": 1,
       "arrests": false,
       "duel": "elite_agent"
+    },
+    "security_guard": {
+      "kind": "chaser",
+      "moves": "patrol",
+      "model": "security_guard",
+      "radius": 0.3,
+      "markHeight": 2.1,
+      "speed": {
+        "patrol": 1.55,
+        "search": 2.45,
+        "chase": 4.4
+      },
+      "turnRate": 7,
+      "vision": {
+        "range": 7.5,
+        "angleDeg": 72,
+        "nearRadius": 1.5
+      },
+      "awareness": {
+        "buildPerSecond": 1.65,
+        "decayPerSecond": 0.45,
+        "edgeFactor": 0.42,
+        "farFactor": 0.38,
+        "nearFactor": 0.5,
+        "releaseAt": 0.35,
+        "noiseBump": 0.4
+      },
+      "hearing": {
+        "radius": 3.5
+      },
+      "alertMods": {
+        "range": 1.3,
+        "angle": 1.25,
+        "build": 1.5
+      },
+      "timing": {
+        "suspiciousAt": 0.2,
+        "suspiciousSeconds": 1.3,
+        "investigateAt": 0.45,
+        "waitSeconds": 1.4,
+        "loseSightSeconds": 2.4,
+        "searchSeconds": 5.5,
+        "scanDeg": 75,
+        "scanHz": 0.35
+      },
+      "repathSeconds": 0.5,
+      "wantedOnSpot": 1,
+      "arrests": false,
+      "duel": "security_guard"
+    },
+    "drone": {
+      "kind": "drone",
+      "moves": "patrol",
+      "model": "drone",
+      "modelScale": 0.9,
+      "radius": 0.25,
+      "markHeight": 4.5,
+      "speed": {
+        "patrol": 2.2,
+        "search": 0,
+        "chase": 0
+      },
+      "turnRate": 4.5,
+      "vision": {
+        "range": 5.5,
+        "angleDeg": 85,
+        "nearRadius": 1.8
+      },
+      "awareness": {
+        "buildPerSecond": 2.2,
+        "decayPerSecond": 0.7,
+        "edgeFactor": 0.65,
+        "farFactor": 0.6,
+        "nearFactor": 0.7,
+        "releaseAt": 0.25,
+        "noiseBump": 0
+      },
+      "hearing": {
+        "radius": 0
+      },
+      "alertMods": {
+        "range": 1.15,
+        "angle": 1.1,
+        "build": 1.25
+      },
+      "timing": {
+        "suspiciousAt": 0.2,
+        "suspiciousSeconds": 0.6,
+        "investigateAt": 2,
+        "waitSeconds": 0.8,
+        "loseSightSeconds": 1.8,
+        "searchSeconds": 0,
+        "scanDeg": 45,
+        "scanHz": 0.25
+      },
+      "repathSeconds": 0.8,
+      "wantedOnSpot": 1,
+      "arrests": false
     }
   },
   "wrap": {

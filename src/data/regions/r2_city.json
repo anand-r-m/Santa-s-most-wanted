@@ -1,0 +1,1145 @@
+{
+  "id": "r2_city",
+  "name": "Big City Rooftops",
+  "lighting": "r2_city",
+  "dawnSeconds": 420,
+  "rooftops": true,
+  "windowColor": "#FFA15C",
+  "windowIntensity": 1.5,
+  "chimneyModels": {
+    "none": "chimney_vent",
+    "riddle": "chimney_vent_locked",
+    "trap": "chimney_vent_locked"
+  },
+  "floors": {
+    "abyss": {
+      "color": "#0B0F22",
+      "y": -12
+    },
+    "roof": {
+      "color": "#3B4055",
+      "y": 0
+    },
+    "edge": {
+      "color": "#4A4F63",
+      "y": 0.03
+    }
+  },
+  "legend": {
+    ".": {
+      "floor": "abyss",
+      "solid": true,
+      "opaque": false
+    },
+    "r": {
+      "floor": "roof",
+      "solid": false,
+      "opaque": false
+    },
+    "p": {
+      "floor": "edge",
+      "solid": true,
+      "opaque": false
+    }
+  },
+  "tiles": [
+    "............................................",
+    "............................................",
+    ".rrrrrrrrrrrr...rrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrrr...rrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrrr...rrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrrr...rrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrrr...rrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrrr...rrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrrr...rrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrrr...rrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrrr...rrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrrr...rrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrrr...rrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrrr..................rrrrrrrrrrrr.",
+    "............................................",
+    "............................................",
+    "............................................",
+    "...............rrrrrrrrrrrrr................",
+    ".rrrrrrrrrrr...rrrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrr...rrrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrr...rrrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrr...rrrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrr...rrrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrr...rrrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrr...rrrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrr...rrrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrr...rrrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrr...rrrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrr...rrrrrrrrrrrrr...rrrrrrrrrrrr.",
+    ".rrrrrrrrrrr...rrrrrrrrrrrrr...rrrrrrrrrrrr.",
+    "............................................",
+    "............................................"
+  ],
+  "roofs": [
+    {
+      "id": "roof_sw",
+      "tiles": [
+        1,
+        18,
+        11,
+        12
+      ],
+      "height": 0
+    },
+    {
+      "id": "roof_nw",
+      "tiles": [
+        1,
+        2,
+        12,
+        12
+      ],
+      "height": 0.4
+    },
+    {
+      "id": "roof_cn",
+      "tiles": [
+        16,
+        2,
+        12,
+        11
+      ],
+      "height": 0.8
+    },
+    {
+      "id": "roof_cs",
+      "tiles": [
+        15,
+        17,
+        13,
+        13
+      ],
+      "height": 0.2
+    },
+    {
+      "id": "roof_ne",
+      "tiles": [
+        31,
+        2,
+        12,
+        12
+      ],
+      "height": 0.6
+    },
+    {
+      "id": "roof_se",
+      "tiles": [
+        31,
+        18,
+        12,
+        12
+      ],
+      "height": 0.5
+    }
+  ],
+  "houses": [
+    {
+      "id": "b1",
+      "model": "city_low_detail_building_a",
+      "tile": [
+        3,
+        21
+      ],
+      "size": [
+        3,
+        2
+      ],
+      "rotY": 0,
+      "target": true,
+      "chimney": [
+        1,
+        0
+      ],
+      "lock": "none",
+      "room": "apartment",
+      "windows": true
+    },
+    {
+      "id": "b2",
+      "model": "city_low_detail_building_b",
+      "tile": [
+        4,
+        4
+      ],
+      "size": [
+        3,
+        2
+      ],
+      "rotY": 0,
+      "target": true,
+      "chimney": [
+        1,
+        0
+      ],
+      "lock": "none",
+      "room": "apartment",
+      "windows": true
+    },
+    {
+      "id": "b3",
+      "model": "city_low_detail_building_c",
+      "tile": [
+        20,
+        4
+      ],
+      "size": [
+        3,
+        2
+      ],
+      "rotY": 0,
+      "target": true,
+      "chimney": [
+        1,
+        0
+      ],
+      "lock": "none",
+      "room": "apartment",
+      "windows": true
+    },
+    {
+      "id": "b4",
+      "model": "city_low_detail_building_a",
+      "tile": [
+        20,
+        21
+      ],
+      "size": [
+        3,
+        2
+      ],
+      "rotY": 0,
+      "target": true,
+      "chimney": [
+        1,
+        0
+      ],
+      "lock": "riddle",
+      "room": "apartment",
+      "windows": true
+    },
+    {
+      "id": "b5",
+      "model": "city_low_detail_building_b",
+      "tile": [
+        35,
+        4
+      ],
+      "size": [
+        3,
+        2
+      ],
+      "rotY": 0,
+      "target": true,
+      "chimney": [
+        1,
+        0
+      ],
+      "lock": "riddle",
+      "room": "apartment",
+      "windows": true
+    },
+    {
+      "id": "b6",
+      "model": "city_low_detail_building_c",
+      "tile": [
+        35,
+        22
+      ],
+      "size": [
+        3,
+        2
+      ],
+      "rotY": 0,
+      "target": true,
+      "chimney": [
+        1,
+        0
+      ],
+      "lock": "riddle",
+      "room": "apartment",
+      "windows": true
+    }
+  ],
+  "props": [
+    {
+      "model": "water_tower",
+      "tile": [
+        9,
+        19
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": true,
+      "scale": 0.9,
+      "size": [
+        2,
+        2
+      ]
+    },
+    {
+      "model": "rooftop_ac",
+      "tile": [
+        2,
+        26
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": true,
+      "scale": 1,
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_skylight",
+      "tile": [
+        7,
+        25
+      ],
+      "rotY": 0,
+      "solid": false,
+      "opaque": false,
+      "scale": 1,
+      "size": [
+        2,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_antenna",
+      "tile": [
+        1,
+        18
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": false,
+      "scale": 1,
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "model": "neon_coal",
+      "tile": [
+        2,
+        18
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": false,
+      "scale": 0.95,
+      "size": [
+        2,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_ac",
+      "tile": [
+        9,
+        5
+      ],
+      "rotY": 90,
+      "solid": true,
+      "opaque": true,
+      "scale": 1,
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_skylight",
+      "tile": [
+        3,
+        9
+      ],
+      "rotY": 0,
+      "solid": false,
+      "opaque": false,
+      "scale": 1,
+      "size": [
+        2,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_antenna",
+      "tile": [
+        11,
+        2
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": false,
+      "scale": 1,
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "model": "neon_gast",
+      "tile": [
+        2,
+        2
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": false,
+      "scale": 0.9,
+      "size": [
+        2,
+        1
+      ]
+    },
+    {
+      "model": "water_tower",
+      "tile": [
+        25,
+        3
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": true,
+      "scale": 0.95,
+      "size": [
+        2,
+        2
+      ]
+    },
+    {
+      "model": "rooftop_ac",
+      "tile": [
+        17,
+        7
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": true,
+      "scale": 1,
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_skylight",
+      "tile": [
+        22,
+        9
+      ],
+      "rotY": 0,
+      "solid": false,
+      "opaque": false,
+      "scale": 1,
+      "size": [
+        2,
+        1
+      ]
+    },
+    {
+      "model": "neon_report",
+      "tile": [
+        17,
+        2
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": false,
+      "scale": 0.95,
+      "size": [
+        2,
+        1
+      ]
+    },
+    {
+      "model": "water_tower",
+      "tile": [
+        16,
+        26
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": true,
+      "scale": 0.95,
+      "size": [
+        2,
+        2
+      ]
+    },
+    {
+      "model": "rooftop_ac",
+      "tile": [
+        25,
+        25
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": true,
+      "scale": 1,
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_skylight",
+      "tile": [
+        21,
+        26
+      ],
+      "rotY": 0,
+      "solid": false,
+      "opaque": false,
+      "scale": 1,
+      "size": [
+        2,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_antenna",
+      "tile": [
+        27,
+        28
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": false,
+      "scale": 1,
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "model": "neon_gast",
+      "tile": [
+        17,
+        17
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": false,
+      "scale": 0.9,
+      "size": [
+        2,
+        1
+      ]
+    },
+    {
+      "model": "water_tower",
+      "tile": [
+        40,
+        3
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": true,
+      "scale": 0.9,
+      "size": [
+        2,
+        2
+      ]
+    },
+    {
+      "model": "rooftop_ac",
+      "tile": [
+        32,
+        8
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": true,
+      "scale": 1,
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_skylight",
+      "tile": [
+        36,
+        9
+      ],
+      "rotY": 0,
+      "solid": false,
+      "opaque": false,
+      "scale": 1,
+      "size": [
+        2,
+        1
+      ]
+    },
+    {
+      "model": "neon_coal",
+      "tile": [
+        32,
+        2
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": false,
+      "scale": 0.95,
+      "size": [
+        2,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_ac",
+      "tile": [
+        40,
+        20
+      ],
+      "rotY": 90,
+      "solid": true,
+      "opaque": true,
+      "scale": 1,
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_ac",
+      "tile": [
+        33,
+        27
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": true,
+      "scale": 1,
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_skylight",
+      "tile": [
+        36,
+        26
+      ],
+      "rotY": 0,
+      "solid": false,
+      "opaque": false,
+      "scale": 1,
+      "size": [
+        2,
+        1
+      ]
+    },
+    {
+      "model": "rooftop_antenna",
+      "tile": [
+        41,
+        28
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": false,
+      "scale": 1,
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "model": "neon_report",
+      "tile": [
+        32,
+        18
+      ],
+      "rotY": 0,
+      "solid": true,
+      "opaque": false,
+      "scale": 0.9,
+      "size": [
+        2,
+        1
+      ]
+    }
+  ],
+  "jumps": [
+    {
+      "id": "j_sw_nw",
+      "from": [
+        6,
+        18
+      ],
+      "to": [
+        6,
+        13
+      ],
+      "kind": "jump",
+      "duration": 0.55,
+      "arcHeight": 1.8,
+      "noise": 5,
+      "oneWay": false
+    },
+    {
+      "id": "j_sw_cs",
+      "from": [
+        11,
+        23
+      ],
+      "to": [
+        15,
+        23
+      ],
+      "kind": "jump",
+      "duration": 0.5,
+      "arcHeight": 1.6,
+      "noise": 5,
+      "oneWay": false
+    },
+    {
+      "id": "j_nw_cn",
+      "from": [
+        12,
+        7
+      ],
+      "to": [
+        16,
+        7
+      ],
+      "kind": "jump",
+      "duration": 0.5,
+      "arcHeight": 1.6,
+      "noise": 5,
+      "oneWay": false
+    },
+    {
+      "id": "j_cn_cs",
+      "from": [
+        21,
+        12
+      ],
+      "to": [
+        21,
+        17
+      ],
+      "kind": "jump",
+      "duration": 0.55,
+      "arcHeight": 1.8,
+      "noise": 5,
+      "oneWay": false
+    },
+    {
+      "id": "j_cn_ne",
+      "from": [
+        27,
+        7
+      ],
+      "to": [
+        31,
+        7
+      ],
+      "kind": "jump",
+      "duration": 0.5,
+      "arcHeight": 1.6,
+      "noise": 5,
+      "oneWay": false
+    },
+    {
+      "id": "j_cs_se",
+      "from": [
+        27,
+        23
+      ],
+      "to": [
+        31,
+        23
+      ],
+      "kind": "jump",
+      "duration": 0.5,
+      "arcHeight": 1.6,
+      "noise": 5,
+      "oneWay": false
+    },
+    {
+      "id": "j_ne_se",
+      "from": [
+        36,
+        13
+      ],
+      "to": [
+        36,
+        18
+      ],
+      "kind": "jump",
+      "duration": 0.55,
+      "arcHeight": 1.8,
+      "noise": 5,
+      "oneWay": false
+    },
+    {
+      "id": "z_sw_cn",
+      "from": [
+        10,
+        19
+      ],
+      "to": [
+        17,
+        11
+      ],
+      "kind": "zipline",
+      "duration": 0.95,
+      "arcHeight": 2.3,
+      "noise": 3.5,
+      "oneWay": false
+    },
+    {
+      "id": "z_nw_ne",
+      "from": [
+        11,
+        11
+      ],
+      "to": [
+        32,
+        11
+      ],
+      "kind": "zipline",
+      "duration": 1.35,
+      "arcHeight": 2.6,
+      "noise": 3.5,
+      "oneWay": false
+    }
+  ],
+  "searchlights": [
+    {
+      "id": "sl_center",
+      "tile": [
+        22,
+        17
+      ],
+      "range": 11,
+      "angleDeg": 32,
+      "baseDeg": 180,
+      "sweepDeg": 65,
+      "speedHz": 0.14,
+      "phase": 0,
+      "wanted": 1
+    },
+    {
+      "id": "sl_east",
+      "tile": [
+        32,
+        18
+      ],
+      "range": 10,
+      "angleDeg": 30,
+      "baseDeg": 135,
+      "sweepDeg": 55,
+      "speedHz": 0.16,
+      "phase": 1.5,
+      "wanted": 1
+    }
+  ],
+  "steam": [
+    [
+      2,
+      27
+    ],
+    [
+      10,
+      6
+    ],
+    [
+      17,
+      8
+    ],
+    [
+      26,
+      26
+    ],
+    [
+      33,
+      9
+    ],
+    [
+      41,
+      21
+    ]
+  ],
+  "stringLights": [
+    [
+      [
+        1,
+        29
+      ],
+      [
+        11,
+        29
+      ]
+    ],
+    [
+      [
+        1,
+        13
+      ],
+      [
+        12,
+        13
+      ]
+    ],
+    [
+      [
+        16,
+        12
+      ],
+      [
+        27,
+        12
+      ]
+    ],
+    [
+      [
+        15,
+        29
+      ],
+      [
+        27,
+        29
+      ]
+    ],
+    [
+      [
+        31,
+        13
+      ],
+      [
+        42,
+        13
+      ]
+    ],
+    [
+      [
+        31,
+        29
+      ],
+      [
+        42,
+        29
+      ]
+    ]
+  ],
+  "spawns": {
+    "player": [
+      5,
+      28
+    ],
+    "enemies": [
+      {
+        "type": "security_guard",
+        "tile": [
+          8,
+          11
+        ],
+        "patrol": [
+          [
+            3,
+            11
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            10,
+            7
+          ],
+          [
+            3,
+            7
+          ]
+        ],
+        "facing": 180
+      },
+      {
+        "type": "tax_agent",
+        "tile": [
+          18,
+          9
+        ],
+        "patrol": [
+          [
+            18,
+            9
+          ],
+          [
+            24,
+            9
+          ],
+          [
+            24,
+            6
+          ],
+          [
+            18,
+            6
+          ]
+        ],
+        "facing": 90
+      },
+      {
+        "type": "security_guard",
+        "tile": [
+          18,
+          25
+        ],
+        "patrol": [
+          [
+            18,
+            25
+          ],
+          [
+            24,
+            25
+          ],
+          [
+            24,
+            19
+          ],
+          [
+            18,
+            19
+          ]
+        ],
+        "facing": 0
+      },
+      {
+        "type": "tax_agent",
+        "tile": [
+          33,
+          25
+        ],
+        "patrol": [
+          [
+            33,
+            25
+          ],
+          [
+            39,
+            25
+          ],
+          [
+            39,
+            19
+          ],
+          [
+            33,
+            19
+          ]
+        ],
+        "facing": 270
+      },
+      {
+        "type": "drone",
+        "tile": [
+          6,
+          24
+        ],
+        "patrol": [
+          [
+            3,
+            24
+          ],
+          [
+            10,
+            24
+          ],
+          [
+            8,
+            22
+          ],
+          [
+            3,
+            20
+          ]
+        ],
+        "facing": 90
+      },
+      {
+        "type": "drone",
+        "tile": [
+          34,
+          8
+        ],
+        "patrol": [
+          [
+            33,
+            8
+          ],
+          [
+            40,
+            8
+          ],
+          [
+            40,
+            11
+          ],
+          [
+            33,
+            11
+          ]
+        ],
+        "facing": 90
+      }
+    ]
+  },
+  "wanted": {
+    "spawnPoints": [
+      [
+        11,
+        28
+      ],
+      [
+        2,
+        12
+      ],
+      [
+        26,
+        11
+      ],
+      [
+        16,
+        28
+      ],
+      [
+        41,
+        12
+      ],
+      [
+        39,
+        28
+      ]
+    ],
+    "table": [
+      {
+        "level": 2,
+        "type": "security_guard",
+        "count": 1
+      },
+      {
+        "level": 4,
+        "type": "tax_agent",
+        "count": 1
+      }
+    ],
+    "maxExtra": 3
+  }
+}

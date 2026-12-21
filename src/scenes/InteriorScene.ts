@@ -19,6 +19,7 @@ import { INTERIOR } from '../systems/interiorData';
 import { buildInterior, updateLights, type BuiltInterior } from './interior/interiorBuilder';
 import { InteriorStealth } from './interior/interiorStealth';
 import { InteriorProps } from './interior/interiorProps';
+import { ApartmentHazardsView } from './interior/apartmentHazardsView';
 import { mountInteriorDebug } from './interior/interiorDebug';
 import { InteriorModals } from './interior/interiorModals';
 import { SantaPose } from './interior/santaPose';
@@ -58,6 +59,7 @@ export class InteriorScene implements Scene {
   private flow!: InteriorFlow;
   private stealth!: InteriorStealth;
   private props!: InteriorProps;
+  private hazards: ApartmentHazardsView | null = null;
   private wakeUi!: WakeMeterUi;
   private pops!: WorldPops;
   private hint!: ReturnType<typeof mountHintToast>;
@@ -95,6 +97,7 @@ export class InteriorScene implements Scene {
     this.letter = pickLetter(seed, regionOfLevel(p.levelId));
     await ctx.assets.preload([
       t.fireplace.model, t.tree.model, t.bed.model, ...this.plan.furniture.map((f) => f.model), ...this.plan.toys.map((x) => x.model),
+      ...(t.cats.length ? ['house_cat'] : []), ...(t.speakers.length ? ['smart_speaker'] : []),
       'milk_cookies', 'santa', 'kid_sleeping', 'parent', C.gift.model,
     ]);
     this.rig = new CameraRig({ ...ctx.config.camera, zoom: C.camera.zoom }, ctx.mobile);
@@ -124,6 +127,10 @@ export class InteriorScene implements Scene {
     this.props = new InteriorProps(this.three, this.built, this.plan, C, ctx.assets, this.spawn);
     this.wakeUi = new WakeMeterUi(ctx.ui, C.text.wake);
     this.pops = new WorldPops(ctx.ui);
+    if (t.cats.length > 0 || t.speakers.length > 0) {
+      this.hazards = new ApartmentHazardsView(ctx.bus, t, ctx.assets, this.pops);
+      this.three.add(this.hazards.root);
+    }
     this.hint = mountHintToast(ctx.ui);
     this.objectives = mountObjectives(ctx.ui, C.text.objectives);
     this.modals = new InteriorModals(ctx, C, {
@@ -238,6 +245,7 @@ export class InteriorScene implements Scene {
     this.puffs.update(dt);
     const inRoom = f.phase === 'sneak' || f.phase === 'placing' || f.phase === 'ready';
     st.update(dt, t, this.player, this.rig.camera, inRoom);
+    this.hazards?.update(dt, t, this.player.x, this.player.z, inRoom && controlled);
     if (st.locked && f.phase !== 'caught') f.caught();
     for (const n of st.heard) {
       if (n.source !== 'toy') continue;
@@ -278,6 +286,8 @@ export class InteriorScene implements Scene {
     this.debugView?.dispose();
     this.stealth.dispose();
     this.props.dispose();
+    this.hazards?.dispose();
+    this.hazards = null;
     this.wakeUi.dispose();
     this.pops.dispose();
     this.hint.dispose();

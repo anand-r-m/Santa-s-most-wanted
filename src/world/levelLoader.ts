@@ -1,5 +1,26 @@
 import { V, type Json } from '../data/validate';
 import { Grid } from './grid';
+import type { JumpDef, JumpKind } from '../systems/rooftopJump';
+
+export interface SearchlightDef {
+  id: string;
+  tile: [number, number];
+  range: number;
+  angleDeg: number;
+  baseDeg: number;
+  sweepDeg: number;
+  speedHz: number;
+  phase: number;
+  wanted: number;
+}
+
+export interface RoofIslandDef {
+  id: string;
+  /** [x, z, w, h] in tile coordinates. */
+  tiles: [number, number, number, number];
+  /** Visual elevation hint (metres above base roof plane). */
+  height: number;
+}
 
 export interface LegendEntry {
   floor: string;
@@ -93,6 +114,13 @@ export interface Level {
   chimneyModels?: Partial<Record<LockKind, string>>;
   windowColor: string;
   windowIntensity: number;
+  /** Rooftop level features (R2 Big City). */
+  rooftops: boolean;
+  roofs: RoofIslandDef[];
+  jumps: JumpDef[];
+  searchlights: SearchlightDef[];
+  steam: [number, number][];
+  stringLights: [[number, number], [number, number]][];
   grid: Grid;
 }
 
@@ -251,11 +279,72 @@ export function loadLevel(raw: Json, file = 'level'): Level {
     }
   }
 
+  const roofs: RoofIslandDef[] = v.arr(o.roofs ?? [], 'roofs').map((rr, i) => {
+    const p = `roofs[${i}]`;
+    const ro = v.obj(rr, p);
+    const t = v.arr(ro.tiles, `${p}.tiles`).map((x, j) => v.num(x, `${p}.tiles[${j}]`, 0));
+    if (t.length !== 4) v.fail(`${p}.tiles`, 'must be [x, z, w, h]');
+    return {
+      id: v.str(ro.id, `${p}.id`),
+      tiles: [t[0]!, t[1]!, t[2]!, t[3]!],
+      height: v.optNum(ro.height, `${p}.height`, 0),
+    };
+  });
+
+  const JUMPS: JumpKind[] = ['jump', 'zipline'];
+  const jumps: JumpDef[] = v.arr(o.jumps ?? [], 'jumps').map((jr, i) => {
+    const p = `jumps[${i}]`;
+    const jo = v.obj(jr, p);
+    const kind = v.str(jo.kind ?? 'jump', `${p}.kind`) as JumpKind;
+    if (!JUMPS.includes(kind)) v.fail(`${p}.kind`, `must be ${JUMPS.join('/')}`);
+    const from = tile(jo.from, `${p}.from`);
+    const to = tile(jo.to, `${p}.to`);
+    return {
+      id: v.str(jo.id, `${p}.id`),
+      from,
+      to,
+      kind,
+      duration: v.optNum(jo.duration, `${p}.duration`, kind === 'zipline' ? 0.9 : 0.55, 0.1),
+      arcHeight: v.optNum(jo.arcHeight, `${p}.arcHeight`, kind === 'zipline' ? 2.2 : 1.7, 0.2),
+      noise: v.optNum(jo.noise, `${p}.noise`, kind === 'zipline' ? 3.5 : 5, 0),
+      oneWay: v.optBool(jo.oneWay, `${p}.oneWay`, false),
+    };
+  });
+
+  const searchlights: SearchlightDef[] = v.arr(o.searchlights ?? [], 'searchlights').map((sr, i) => {
+    const p = `searchlights[${i}]`;
+    const so2 = v.obj(sr, p);
+    return {
+      id: v.str(so2.id, `${p}.id`),
+      tile: tile(so2.tile, `${p}.tile`),
+      range: v.optNum(so2.range, `${p}.range`, 10, 1),
+      angleDeg: v.optNum(so2.angleDeg, `${p}.angleDeg`, 32, 5, 120),
+      baseDeg: v.optNum(so2.baseDeg, `${p}.baseDeg`, 0),
+      sweepDeg: v.optNum(so2.sweepDeg, `${p}.sweepDeg`, 55, 0, 180),
+      speedHz: v.optNum(so2.speedHz, `${p}.speedHz`, 0.14, 0),
+      phase: v.optNum(so2.phase, `${p}.phase`, 0),
+      wanted: v.optNum(so2.wanted, `${p}.wanted`, 1, 0, 5),
+    };
+  });
+
+  const steam: [number, number][] = v.arr(o.steam ?? [], 'steam').map((pt, i) => tile(pt, `steam[${i}]`));
+  const stringLights: [[number, number], [number, number]][] = v.arr(o.stringLights ?? [], 'stringLights').map((sl, i) => {
+    const arr = v.arr(sl, `stringLights[${i}]`);
+    if (arr.length !== 2) v.fail(`stringLights[${i}]`, 'must be [[x1,z1],[x2,z2]]');
+    return [v.vec2(arr[0]!, `stringLights[${i}][0]`), v.vec2(arr[1]!, `stringLights[${i}][1]`)];
+  });
+
   return {
     id: v.str(o.id, 'id'),
     chimneyModels,
     windowColor: o.windowColor === undefined ? '#FFB547' : v.color(o.windowColor, 'windowColor'),
     windowIntensity: v.optNum(o.windowIntensity, 'windowIntensity', 1.6, 0),
+    rooftops: v.optBool(o.rooftops, 'rooftops', false),
+    roofs,
+    jumps,
+    searchlights,
+    steam,
+    stringLights,
     name: v.str(o.name, 'name'),
     lighting: v.str(o.lighting, 'lighting'),
     dawnSeconds: v.num(o.dawnSeconds, 'dawnSeconds', 1),

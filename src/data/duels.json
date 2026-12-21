@@ -25,7 +25,8 @@
   },
   "arenas": {
     "default": { "name": "Snowy Square", "ground": "#CFDDF2", "ring": "#8FA8D8", "lanterns": 8, "lanternColor": "#FFB547", "stringLights": true, "villagers": 8 },
-    "r1_village": { "name": "Village Square", "ground": "#D5E1F4", "ring": "#8FA8D8", "lanterns": 8, "lanternColor": "#FFB547", "stringLights": true, "villagers": 10 }
+    "r1_village": { "name": "Village Square", "ground": "#D5E1F4", "ring": "#8FA8D8", "lanterns": 8, "lanternColor": "#FFB547", "stringLights": true, "villagers": 10 },
+    "r2_city": { "name": "City Rooftop", "ground": "#3A3F54", "ring": "#FF4FA3", "lanterns": 8, "lanternColor": "#FF4FA3", "stringLights": true, "villagers": 0 }
   },
   "text": {
     "vs": "VS",
@@ -70,6 +71,20 @@
         { "id": "taser_jab", "name": "Taser Jab", "kind": "swipe", "weight": 3, "minDist": 0, "maxDist": 2.6, "windup": 0.28, "active": 0.15, "recover": 0.4, "damage": 1, "reach": 2, "arcDeg": 80, "knockback": 4 },
         { "id": "compliance_charge", "name": "Compliance Charge", "kind": "charge", "weight": 2, "minDist": 2.6, "maxDist": 9, "windup": 0.7, "active": 0.4, "recover": 1, "damage": 2, "speed": 12, "hitRadius": 0.85, "knockback": 6 },
         { "id": "net_launcher", "name": "Net Launcher", "kind": "net", "weight": 2, "minDist": 3, "maxDist": 11, "windup": 0.75, "active": 0.1, "recover": 1, "damage": 0, "speed": 4.2, "projectileRadius": 0.5, "range": 13, "netSeconds": 1.5 }
+      ]
+    },
+    "security_guard": {
+      "name": "SECURITY GUARD",
+      "title": "Minimum wage, maximum commitment.",
+      "hp": 14,
+      "radius": 0.4,
+      "walkSpeed": 2.4,
+      "closeIn": 1.35,
+      "pauseSeconds": [0.45, 0.9],
+      "moves": [
+        { "id": "baton_combo", "name": "Baton Combo", "kind": "combo", "weight": 3, "minDist": 0, "maxDist": 2.6, "windup": 0.38, "active": 0.55, "recover": 0.55, "damage": 1, "reach": 1.9, "arcDeg": 100, "knockback": 3.5 },
+        { "id": "flashlight_glare", "name": "Flashlight Glare", "kind": "glare", "weight": 2, "minDist": 0, "maxDist": 5.2, "windup": 0.6, "active": 0.2, "recover": 0.7, "damage": 0, "reach": 5.0, "arcDeg": 55 },
+        { "id": "radio_backup", "name": "Radio for Backup", "kind": "backup", "weight": 2, "minDist": 2.0, "maxDist": 11, "windup": 0.8, "active": 0.2, "recover": 0.95, "damage": 1, "hitRadius": 1.6 }
       ]
     }
   }

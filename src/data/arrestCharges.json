@@ -87,6 +87,16 @@
         "Resisting arrest by means of an unlicensed 'HO HO HO'. Noise ordinance violated.",
         "Resisting arrest. Gift-wrapping a federal employee without a permit."
       ]
+    },
+    "security_guard": {
+      "officer": "Officer B. Lowwage, Rooftop Security (hi-vis vest, fresh batteries)",
+      "charges": [
+        "Unauthorised rooftop parkour without a reflective vest.",
+        "Tampering with commercial HVAC ductwork for festive entry.",
+        "Blinding evasion of a 400-lumen flashlight inspection.",
+        "Refusing to scan a lanyard at the water tower checkpoint.",
+        "Exceeding the posted quiet-hours decibel limit on a zipline."
+      ]
     }
   }
 }
