@@ -40,8 +40,16 @@ export function buildCottage(assets: AssetRegistry, cfg: CottagesFile, c: Cottag
     inst.root.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
-      let g = m.geometry.clone();
-      for (const a of Object.keys(g.attributes)) if (!KEEP.includes(a)) g.deleteAttribute(a);
+      // Optimised GLBs store quantised (normalised int) attributes: transforming those in place clamps them, so copy to Float32 first.
+      let g = new THREE.BufferGeometry();
+      for (const a of KEEP) {
+        const src = m.geometry.getAttribute(a);
+        if (!src) continue;
+        const f = new Float32Array(src.count * src.itemSize);
+        for (let i = 0; i < src.count; i++) for (let c = 0; c < src.itemSize; c++) f[i * src.itemSize + c] = src.getComponent(i, c);
+        g.setAttribute(a, new THREE.BufferAttribute(f, src.itemSize));
+      }
+      if (m.geometry.index) g.setIndex(m.geometry.index.clone());
       if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position!.count * 2), 2));
       if (g.index) g = g.toNonIndexed();
       if (!g.attributes.normal) g.computeVertexNormals();
