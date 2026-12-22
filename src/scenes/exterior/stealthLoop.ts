@@ -344,9 +344,9 @@ export class StealthLoop {
     const extraType = !b.charge && this.lastSpotterType && this.lastSpotterType !== type && ARREST.types[this.lastSpotterType] ? this.lastSpotterType : null;
     const pause = this.ctx.pause;
     pause.set('arrest', true);
-    const restart = () => {
+    const leave = (type: 'retry' | 'toHome') => () => {
       pause.set('arrest', false);
-      this.ctx.bus.emit('flow:event', { type: 'retry' });
+      this.ctx.bus.emit('flow:event', { type });
     };
     this.cleanups.push(
       showArrest(this.ctx.ui, ARREST, {
@@ -355,7 +355,7 @@ export class StealthLoop {
         time: nightClock(this.nightProgress(), ARREST.night.startHour, ARREST.night.endHour),
         charge,
         extra: extraType ? chargeFor(ARREST, extraType, this.rng).charge : undefined,
-      }, restart, restart),
+      }, leave('retry'), leave('toHome')),
       () => pause.set('arrest', false),
     );
   }

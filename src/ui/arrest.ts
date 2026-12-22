@@ -1,7 +1,7 @@
 /**
  * Arrest / game over screen per board 23 (SysArrest): a stamped G.A.S.T. document on a cell-bar backdrop.
  * Sequence: camera flash (80 ms) → report slides up → ARRESTED stamp thump + shake → typewriter charge.
- * Appeal (Retry) restarts the region; Accept fate goes to the map (M8: restarts for now).
+ * Appeal (Retry) restarts the region; Accept fate goes to the home screen.
  */
 import { h, type UIRoot } from './root';
 import type { ArrestConfig } from './arrestData';

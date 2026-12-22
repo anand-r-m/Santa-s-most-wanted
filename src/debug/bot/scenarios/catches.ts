@@ -1,6 +1,6 @@
 /** Scenarios 4–6: two catches at once, the parent indoors, the kid waking. */
 import type { Scenario } from '../types';
-import { expectControl, fightUntilOver, inExterior, playFromHome } from '../flows';
+import { expectControl, fightUntilOver, inExterior, playFromHome, startDuel } from '../flows';
 import { deliverInside, enterHouse } from '../world';
 import type { Driver } from '../driver';
 
@@ -129,6 +129,36 @@ export const kidWakes: Scenario = {
     }
     d.step('finish the delivery');
     await deliverInside(d);
+    await d.assertClean({ flow: 'region', scenes: ['exterior'] });
+  },
+};
+
+export const arrestQuit: Scenario = {
+  id: 'arrest-quit',
+  name: 'arrest outside and inside → Accept fate → home → PLAY again',
+  async run(d) {
+    for (const where of ['outside', 'inside'] as const) {
+      d.step(`${where}: play`);
+      await playFromHome(d);
+      if (where === 'outside') {
+        d.setup.setCookies(1);
+        await startDuel(d);
+      } else {
+        d.setup.calm(true);
+        await enterHouse(d, 'h1');
+        await getCaught(d);
+      }
+      d.step(`${where}: Accept fate`);
+      await d.until(() => d.find('.arrest-screen'), 45000, 'the arrest screen');
+      await d.expectArrestVisible();
+      await d.click('.arrest-quit');
+      await d.until(() => d.flowName === 'home' && d.on('home'), 10000, 'the home screen');
+      await d.assertClean({ flow: 'home', scenes: ['home'] });
+    }
+    d.step('play again');
+    await playFromHome(d);
+    d.setup.calm(true);
+    await expectControl(d);
     await d.assertClean({ flow: 'region', scenes: ['exterior'] });
   },
 };

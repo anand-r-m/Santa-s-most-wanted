@@ -176,9 +176,9 @@ export class InteriorStealth {
     const { officer, charge } = chargeFor(ARREST, type, rng);
     const pause = this.ctx.pause;
     pause.set('arrest', true);
-    const restart = () => {
+    const leave = (type: 'retry' | 'toHome') => () => {
       pause.set('arrest', false);
-      this.ctx.bus.emit('flow:event', { type: 'retry' });
+      this.ctx.bus.emit('flow:event', { type });
     };
     this.cleanups.push(
       showArrest(this.ctx.ui, ARREST, {
@@ -186,7 +186,7 @@ export class InteriorStealth {
         location: locationFor(ARREST, type, rng),
         time: nightClock(this.s.nightProgress(), ARREST.night.startHour, ARREST.night.endHour),
         charge,
-      }, restart, restart),
+      }, leave('retry'), leave('toHome')),
       () => pause.set('arrest', false),
     );
   }
