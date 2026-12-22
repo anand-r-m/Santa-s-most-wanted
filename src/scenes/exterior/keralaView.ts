@@ -16,13 +16,9 @@ import { DialogueBox } from '../../ui/dialogue';
 import { WorldPops } from '../../ui/worldTags';
 import { VisionConeMesh } from '../../render/visionCone';
 import { ENEMIES } from './stealthLoop';
+import { REGION_TEXT } from '../../systems/regionText';
 
-const SWEAT_BARKS = [
-  'Who wears velvet in 30 degrees?',
-  'My beard is basically a sauna.',
-  'Note to self: kasavu coat next year.',
-  'Even Rudolph stayed on the sleigh.',
-];
+const SWEAT_BARKS = REGION_TEXT.kerala.sweatBarks;
 
 interface FerryView {
   state: FerryState;
@@ -295,7 +291,7 @@ export class KeralaView {
         this.activeFerry = fv;
         this.ctx.bus.emit('interact:prompt', null);
         this.ferryPromptShown = false;
-        this.pops.show('All aboard the vallam!', fv.state.x, 1.8, fv.state.z);
+        this.pops.show(REGION_TEXT.kerala.ferryBoard, fv.state.x, 1.8, fv.state.z);
         return;
       }
     }
@@ -332,7 +328,7 @@ export class KeralaView {
     // 1. Ferry ride (Santa stays exposed on the water!)
     if (this.activeFerry) {
       const fv = this.activeFerry;
-      const step = stepFerry(fv.state, dt);
+      const step = stepFerry(fv.state, frozen ? 0 : dt); // the boat holds still while a dialogue is open (BUGS.md B24)
       this.player.motion.x = step.x;
       this.player.motion.z = step.z;
       this.player.motion.facing = fv.state.facing;
@@ -347,7 +343,7 @@ export class KeralaView {
       const canBoard = this.ferries.some((fv) => nearFerryJetty(fv.state, this.player.x, this.player.z) !== null);
       if (canBoard && !this.ferryPromptShown) {
         this.ferryPromptShown = true;
-        this.ctx.bus.emit('interact:prompt', { label: 'Board ferry', key: 'E' });
+        this.ctx.bus.emit('interact:prompt', { label: REGION_TEXT.kerala.ferryPrompt, key: 'E' });
       } else if (!canBoard && this.ferryPromptShown) {
         this.ferryPromptShown = false;
         this.ctx.bus.emit('interact:prompt', null);
@@ -369,7 +365,7 @@ export class KeralaView {
       }
       const inCarol = isHiddenInCarolTeam(this.carols.map((c) => c.state), this.player.x, this.player.z);
       if (inCarol && !this.wasInCarol) {
-        this.pops.show('Just another carol Santa', this.player.x, 2.0, this.player.z);
+        this.pops.show(REGION_TEXT.kerala.carolHidden, this.player.x, 2.0, this.player.z);
       }
       this.wasInCarol = inCarol;
     }
@@ -394,7 +390,7 @@ export class KeralaView {
         );
         if (spotted && bv.state.def.wanted > 0) {
           this.ctx.bus.emit('wanted:add', { amount: bv.state.def.wanted, source: 'houseboat_tourist' });
-          this.pops.show('Tourist filming! (+1 Wanted)', this.player.x, 2.1, this.player.z);
+          this.pops.show(REGION_TEXT.kerala.tourist, this.player.x, 2.1, this.player.z);
         }
       }
     }

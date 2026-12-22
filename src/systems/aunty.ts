@@ -4,6 +4,7 @@
  * - okay: long story, costs ~10 s of dawn time
  * - fail: loudly tells the whole street (big noise burst + Wanted +2)
  */
+import { REGION_TEXT } from './regionText';
 
 export interface AuntyEffect {
   outcome: 'success' | 'okay' | 'fail';
@@ -22,7 +23,7 @@ export function auntyEffect(outcome: string): AuntyEffect {
       dawnPenalty: 0,
       noiseRadius: 0,
       wanted: 0,
-      pop: 'Plum cake! (+1 cookie)',
+      pop: REGION_TEXT.kerala.aunty.success,
     };
   }
   if (outcome === 'okay') {
@@ -32,7 +33,7 @@ export function auntyEffect(outcome: string): AuntyEffect {
       dawnPenalty: 10,
       noiseRadius: 0,
       wanted: 0,
-      pop: 'Long story… (−10 s)',
+      pop: REGION_TEXT.kerala.aunty.okay,
     };
   }
   return {
@@ -41,6 +42,6 @@ export function auntyEffect(outcome: string): AuntyEffect {
     dawnPenalty: 0,
     noiseRadius: 14,
     wanted: 2,
-    pop: 'AYYO! WHOLE STREET HEARD!',
+    pop: REGION_TEXT.kerala.aunty.fail,
   };
 }

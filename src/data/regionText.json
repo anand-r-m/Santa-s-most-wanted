@@ -1,0 +1,22 @@
+{
+  "kerala": {
+    "sweatBarks": [
+      "Who wears velvet in 30 degrees?",
+      "My beard is basically a sauna.",
+      "Note to self: kasavu coat next year.",
+      "Even Rudolph stayed on the sleigh."
+    ],
+    "ferryPrompt": "Board ferry",
+    "ferryBoard": "All aboard the vallam!",
+    "carolHidden": "Just another carol Santa",
+    "tourist": "Tourist filming! (+1 Wanted)",
+    "aunty": { "success": "Plum cake! (+1 cookie)", "okay": "Long story… (−10 s)", "fail": "AYYO! WHOLE STREET HEARD!" },
+    "grandpa": { "success": "Zzz… (plum cake!)", "okay": "Zzz… (light sleeper)", "fail": "AYYO! WAKE UP!" }
+  },
+  "northPole": {
+    "promptUnlock": "E — Unlock elf cage",
+    "promptRescue": "E — Rescue elf",
+    "hudLabel": "ELVES RESCUED",
+    "gateOpen": "All {n} elves rescued! Workshop yard gate is OPEN — head north!"
+  }
+}

@@ -5,6 +5,7 @@
  */
 import { WakeMeter } from './wakeMeter';
 import type { WakeConfig } from './interiorConfig';
+import { REGION_TEXT } from './regionText';
 
 export const GRANDPA_WAKE_CFG: WakeConfig = {
   hearing: 1.2,
@@ -26,7 +27,7 @@ export function createGrandpaWake(x: number, z: number, cfg: WakeConfig = GRANDP
 }
 
 export function grandpaTalkWake(outcome: string): { resetTo: number; wanted: number; pop: string } {
-  if (outcome === 'success') return { resetTo: 0.25, wanted: 0, pop: 'Zzz… (plum cake!)' };
-  if (outcome === 'okay') return { resetTo: 0.55, wanted: 0, pop: 'Zzz… (light sleeper)' };
-  return { resetTo: 0.65, wanted: 2, pop: 'AYYO! WAKE UP!' };
+  if (outcome === 'success') return { resetTo: 0.25, wanted: 0, pop: REGION_TEXT.kerala.grandpa.success };
+  if (outcome === 'okay') return { resetTo: 0.55, wanted: 0, pop: REGION_TEXT.kerala.grandpa.okay };
+  return { resetTo: 0.65, wanted: 2, pop: REGION_TEXT.kerala.grandpa.fail };
 }
