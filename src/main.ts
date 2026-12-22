@@ -204,13 +204,19 @@ async function boot(): Promise<void> {
 
   const adaptive = new AdaptiveDpr(r.adaptive);
   bus.on('scene:change', () => adaptive.restart());
-  let lastFrame = performance.now();
+  let lastFrame = performance.now(), frameNo = 0;
+  view.renderer.shadowMap.autoUpdate = false;
   debug?.info('resolution', () => `${view.canvas.width}×${view.canvas.height} (scale ${adaptive.scale})`);
   const loop = new Loop((dt, elapsed) => {
     if (crash.dead) return;
     const now = performance.now();
-    if (adaptive.frame((now - lastFrame) / 1000)) view.setResolutionScale(adaptive.scale);
+    if (adaptive.frame((now - lastFrame) / 1000)) {
+      post.setCheapBloom(adaptive.level > 0);
+      view.setResolutionScale(adaptive.scale);
+    }
     lastFrame = now;
+    // Shadows hardly move: every 2nd frame is plenty, every 3rd / 4th on a slow device.
+    if (frameNo++ % (2 + adaptive.level) === 0) view.renderer.shadowMap.needsUpdate = true;
     if (input.pressed('fullscreen')) fullscreen.toggle();
     if (input.pressed('pause')) togglePauseMenu(scenes.current?.id, pause);
     if (!pause.paused) tutorial.update(dt);

@@ -14,6 +14,7 @@ export class Post {
   private bloom: UnrealBloomPass;
   private offResize: () => void;
   bloomEnabled = true;
+  private cheapBloom = false;
   /** Triangles the scene itself drew last frame (without the post-processing quads). */
   sceneTriangles = 0;
   /** Strength from settings (restore with setBloomStrength(post.baseBloomStrength)). */
@@ -35,9 +36,17 @@ export class Post {
     this.bloom.strength = s;
   }
 
+  /** Slow device: the glow is computed at half the size (it is blurry anyway). */
+  setCheapBloom(on: boolean): void {
+    if (on === this.cheapBloom) return;
+    this.cheapBloom = on;
+    this.resize();
+  }
+
   private resize(): void {
     this.composer.setPixelRatio(this.view.dpr);
     this.composer.setSize(this.view.width, this.view.height);
+    if (this.cheapBloom) this.bloom.setSize((this.view.width * this.view.dpr) / 2, (this.view.height * this.view.dpr) / 2);
   }
 
   render(scene: THREE.Scene, camera: THREE.Camera, dt: number): void {

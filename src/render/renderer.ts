@@ -33,9 +33,9 @@ export class View {
   }
 
   get dpr(): number {
-    const full = Math.min(window.devicePixelRatio || 1, this.cfg.maxDpr);
-    // Never blurrier than 0.8 of a CSS pixel: a plain 1× monitor has little to give away.
-    return Math.max(Math.min(full, 0.8), full * this.resolutionScale);
+    const full = Math.min(window.devicePixelRatio || 1, this.cfg.maxDpr, Math.sqrt(this.cfg.maxPixels / (window.innerWidth * window.innerHeight || 1)));
+    // Never blurrier than 0.65 of a CSS pixel: a plain 1× monitor has little to give away.
+    return Math.max(Math.min(full, 0.65), full * this.resolutionScale);
   }
 
   onResize(fn: ResizeFn): () => void {

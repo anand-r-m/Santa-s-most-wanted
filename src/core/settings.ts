@@ -29,6 +29,8 @@ export interface CameraConfig {
 
 export interface RenderConfig {
   maxDpr: number;
+  /** Never render more pixels than this (big monitors): the canvas is scaled up. */
+  maxPixels: number;
   /** Lower resolution on devices that can't keep up. */
   adaptive: AdaptiveConfig;
   shadowMapSize: number;
@@ -90,11 +92,14 @@ export function parseSettings(raw: Json, file = 'settings.json'): SettingsConfig
     },
     render: {
       maxDpr: v.num(r.maxDpr, 'render.maxDpr', 0.5, 4),
+      maxPixels: v.num(r.maxPixels, 'render.maxPixels', 200000),
       adaptive: {
         minFps: v.num(ad.minFps, 'render.adaptive.minFps', 0, 60),
         windowSeconds: v.num(ad.windowSeconds, 'render.adaptive.windowSeconds', 0.5, 30),
         steps: v.arr(ad.steps, 'render.adaptive.steps').map((x, i) => v.num(x, `render.adaptive.steps[${i}]`, 0.25, 1)),
         gain: v.num(ad.gain, 'render.adaptive.gain', 1, 2),
+        keepBelowFps: v.num(ad.keepBelowFps, 'render.adaptive.keepBelowFps', 0, 60),
+        retrySeconds: v.num(ad.retrySeconds, 'render.adaptive.retrySeconds', 1),
       },
       shadowMapSize: v.num(r.shadowMapSize, 'render.shadowMapSize', 256, 8192),
       glowMax: v.optNum(r.glowMax, 'render.glowMax', 1, 0),
