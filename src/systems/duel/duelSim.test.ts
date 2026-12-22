@@ -337,4 +337,19 @@ describe('duel start trigger and single-duel lock', () => {
     lock.end();
     expect(lock.begin('tax_agent#2')).toBe(true);
   });
+  it('a stun mid Baton Combo resets the combo (the next one starts at swing 1)', () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const r = rig('security_guard', seed, 50);
+      r.santa.x = C + 1.2; // inside the combo's reach
+      const priv = r.sim as unknown as { comboStep: number; comboTimer: number };
+      run(r, 30, () => r.sim.ai.state === 'active' && r.sim.ai.move?.kind === 'combo' && priv.comboStep === 1);
+      if (priv.comboStep !== 1) continue;
+      r.sim.ai.stun(1);
+      r.sim.update(1 / 60, NO_INPUT);
+      expect(priv.comboStep).toBe(0);
+      expect(priv.comboTimer).toBe(0);
+      return;
+    }
+    throw new Error('the guard never reached swing 1 of a Baton Combo');
+  });
 });

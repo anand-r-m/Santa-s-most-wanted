@@ -365,7 +365,12 @@ export class DuelSim {
 
     // Contact for the active frames.
     const m = ai.move;
-    if (ai.state !== 'active' || !m || ai.resolved) return;
+    if (ai.state !== 'active' || !m || ai.resolved) {
+      // A stun / interrupt mid-combo must not leave the next combo half-done (BUGS.md B06).
+      this.comboStep = 0;
+      this.comboTimer = 0;
+      return;
+    }
     if (m.kind === 'swipe') {
       ai.resolved = true;
       if (blind) ev.push({ type: 'miss', x: ai.x, z: ai.z });
