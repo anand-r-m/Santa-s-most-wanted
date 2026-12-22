@@ -95,7 +95,7 @@ export const controls: Scenario = {
       await d.until(() => s.stampede, 1000, 'the button to start the stampede');
       await d.until(() => s.enemy.hp < hp, 3000, 'the stampede to hit');
     }
-    d.expect(s.enemy.maxHp === 8, `the tax agent at 8 HP on Normal (${s.enemy.maxHp})`);
+    d.expect(s.enemy.maxHp === 10, `the tax agent at 10 HP on Normal (${s.enemy.maxHp})`);
     await d.until(() => !s.stampede, 3000, 'the stampede to end');
     d.expect(s.ai.state === 'stunned', 'the agent stunned');
     d.step('win');

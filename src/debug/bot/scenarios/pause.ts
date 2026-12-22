@@ -1,7 +1,7 @@
 /** Scenarios 9–10: pause / resume inside every transition, and quit-to-home from every scene type. */
 import type { Scenario } from '../types';
 import { expectControl, fightUntilOver, inExterior, playFromHome, startDuel } from '../flows';
-import { enterRegion, pauseResume, quitFromPause, toKrampus, tryPause, walkToHouse, walkToSpot } from '../world';
+import { closeHouseCard, enterRegion, pauseResume, quitFromPause, toKrampus, tryPause, walkToHouse, walkToSpot } from '../world';
 import { MENUS } from '../../../systems/menusConfig';
 import type { Driver } from '../driver';
 
@@ -26,6 +26,7 @@ export const pauseTransitions: Scenario = {
     await d.until(() => d.on('interior'), 15000, 'the interior');
     await pauseResume(d, 'drop');
     await d.until(() => d.interior!.flow.phase === 'sneak', 10000, 'control inside');
+    await closeHouseCard(d);
     d.step('climb');
     const i = d.interior!;
     i.stealth.undetectable = true;
