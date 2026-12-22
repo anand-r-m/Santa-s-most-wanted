@@ -8,8 +8,8 @@
     "camera_dad":   { "src": "male_g",   "top": "duskBlue",   "bottom": "deepBlue",   "boots": "wood",     "trim": "moonBlue", "hair": "woodDark", "hat": "woodDark" },
     "aunty":        { "src": "female_d", "top": "magenta",    "bottom": "magenta",    "boots": "goldShade", "trim": "kasavu",  "hair": "ink",      "hat": "ink", "skin": "skinKerala" },
     "kid_sleeping": { "src": "female_f", "top": "holly",      "bottom": "pineMid",    "boots": "paper",    "trim": "paper",    "hair": "gold",     "hat": "paper" },
-    "parent":       { "src": "female_a", "top": "peppermint", "bottom": "magentaShade", "boots": "paper",  "trim": "paper",    "hair": "woodDark", "hat": "woodDark" },
-    "grandpa":      { "src": "male_a",   "top": "wood",       "bottom": "moonBlue",   "boots": "woodDark", "trim": "woodDark", "hair": "beard",    "hat": "beard" },
+    "parent":       { "src": "female_d", "top": "peppermint", "bottom": "magentaShade", "boots": "paper",  "trim": "paper",    "hair": "woodDark", "hat": "woodDark" },
+    "grandpa":      { "src": "male_d",   "top": "wood",       "bottom": "moonBlue",   "boots": "woodDark", "trim": "woodDark", "hair": "beard",    "hat": "beard" },
     "elf":          { "src": "male_b",   "top": "holly",      "bottom": "deepRed",    "boots": "deepRed",  "trim": "santaRed", "hair": "goldShade", "hat": "holly" }
   }
 }
