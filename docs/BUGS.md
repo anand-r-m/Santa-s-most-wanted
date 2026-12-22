@@ -5,7 +5,8 @@ then spot-checked against the code in the main session. Owner bugs: none listed 
 Baseline: typecheck clean, lint clean, 51 files / 536 tests pass, **zero console errors/warnings in all 4 regions**.
 
 Severity: CRITICAL crash/soft-lock/blocker · HIGH breaks a mechanic · MEDIUM wrong but playable · LOW cosmetic.
-Status: `open` · `fixed <commit>` · `owner` (needs your decision) · `deferred` (belongs to a later milestone).
+Status: `fixed <commit>` · `won't fix` · `not a bug` · `deferred` (belongs to a later milestone).
+**Summary (end of sweep): 0 open of 29: 22 fixed · 2 deferred to M15 audio (B11, B19) · 3 won't fix (B07 intended, B27 debug-only, B28 data-only) · 2 not a bug (B23, B25).**
 
 ## CRITICAL
 None found.
@@ -50,28 +51,28 @@ None found.
 - **B09 [MEDIUM] R4 — Yard gate is visual only; Santa can walk into the yard before freeing the elves** · fixed c6474e6 (owner: gate blocks)
   Row 10 has a walkable 2-tile gap; the gate mesh has no collider. Not a soft-lock (the boss only triggers after the gate opens), but the
   mechanic isn't enforced. Fix: make the gap solid and clear it when the gate opens (grid mutation + collision rebuild; >10 lines).
-- **B10 [MEDIUM] R2 — Drone/searchlight alerts and Wanted reinforcements ignore roof reachability** · open (>10 lines)
+- **B10 [MEDIUM] R2 — Drone/searchlight alerts and Wanted reinforcements ignore roof reachability** · fixed f2401b4
   Nearest chaser by straight-line distance may be on another roof (abyss is solid) and can never path to Santa. Fix: prefer chasers with an A* path / same roof.
 - **B11 [MEDIUM] R4 — `boss:music` / `boss:phase` have no listener (no boss music)** · deferred (M15 audio)
 
 ## LOW
-- **B12 [LOW] R2 — Jump prompt stays up mid-air; landing pad can bounce Santa straight back** (`rooftopView.ts` ~320–340). Fix: clear the prompt on jump start, short landing cooldown.
-- **B13 [LOW] R2 — Zipline `z_sw_cn` start pad renders inside the water tower** (`r2_city.json`). Usable from the next tile. Fix: move `from` to `[11,19]`.
-- **B14 [LOW] R2 — Woken cat walks through walls/furniture** (`apartmentHazards.ts` follow branch). Fix: pass an `isSolid` check.
-- **B15 [LOW] R2 — Guard `backup` move hard-codes damage 1** instead of `m.damage` (`duelSim.ts` ~399).
-- **B16 [LOW] R2 — Flashlight glare is a full-screen 0.72 white flash** (photosensitivity; consider honouring `reduceShake` or dimming).
-- **B17 [LOW] R1 — "Stay out of the cones!" chip can fire before "Move with WASD"** (enemy within 12 tiles of spawn on frame 1; `tutorial.json` `enemyNearTiles`).
-- **B18 [LOW] R1 — Hint chip can overlap the duel ability bar on phones** (`interior.css` `.hint-chip` bottom-centre). Unverified on touch.
-- **B19 [LOW] R3 — `carol_drum` SFX id is not defined** (`keralaView.ts:367` emits it; `audio.play` silently ignores it). M15.
-- **B20 [LOW] R3 — `KeralaView.dispose()` doesn't dispose its geometries/materials** (light pools, mist, reflections, fireflies, sweat drops). Small GPU leak per R3 retry.
-- **B21 [LOW] R3/R4 — Hard-coded English strings** (Aunty/grandpa pops, sweat barks, "All aboard the vallam!", elf prompts, "All 5 elves rescued!", "ELVES RESCUED"). Breaks the "text in JSON" rule.
-- **B22 [LOW] R4 — Elf cage riddle header totals are 0** (`RiddleLock` total = locked houses = 0 in R4). Fix: pass the riddle-elf count.
-- **B23 [LOW] R3 — Grandpa has no collider** (may already be covered by the easy-chair slot; unverified).
-- **B24 [LOW] R3 — Ferry ride isn't frozen during an Aunty dialogue** (practically unreachable).
+- **B12 [LOW] R2 — Jump prompt stays up mid-air; landing pad can bounce Santa straight back** · fixed b7d2db6 (`rooftopView.ts` ~320–340). Fix: clear the prompt on jump start, short landing cooldown.
+- **B13 [LOW] R2 — Zipline `z_sw_cn` start pad renders inside the water tower** · fixed b7d2db6 (`r2_city.json`). Usable from the next tile. Fix: move `from` to `[11,19]`.
+- **B14 [LOW] R2 — Woken cat walks through walls/furniture** · fixed b7d2db6 (`apartmentHazards.ts` follow branch). Fix: pass an `isSolid` check.
+- **B15 [LOW] R2 — Guard `backup` move hard-codes damage 1** · fixed b7d2db6 — instead of `m.damage` (`duelSim.ts` ~399).
+- **B16 [LOW] R2 — Flashlight glare is a full-screen 0.72 white flash** · fixed b7d2db6 (0.4 from `duels.json` `timing.glareFlash`, a quarter of that with Reduce Shake).
+- **B17 [LOW] R1 — "Stay out of the cones!" chip can fire before "Move with WASD"** · fixed c39478c — the scope's first timed tip always shows first (enemy within 12 tiles of spawn on frame 1; `tutorial.json` `enemyNearTiles`).
+- **B18 [LOW] R1 — Hint chip can overlap the duel ability bar on phones** · fixed c39478c — raised above the bar in duels (`interior.css` `.hint-chip` bottom-centre). Unverified on touch.
+- **B19 [LOW] R3 — `carol_drum` SFX id is not defined** · deferred (M15): no gameplay SFX id is mapped yet (`lock_click`, `siren_chirp`, `carol_drum` all no-op), so this is the audio milestone's wiring.
+- **B20 [LOW] R3 — `KeralaView.dispose()` doesn't dispose its geometries/materials** · fixed 86bbcb4 (the exterior exit sweep now runs first and covers its root) (light pools, mist, reflections, fireflies, sweat drops). Small GPU leak per R3 retry.
+- **B21 [LOW] R3/R4 — Hard-coded English strings** · fixed 63258c1 + d7d701d → `data/regionText.json` (Aunty/grandpa pops, sweat barks, "All aboard the vallam!", elf prompts, "All 5 elves rescued!", "ELVES RESCUED"). Breaks the "text in JSON" rule.
+- **B22 [LOW] R4 — Elf cage riddle header totals are 0** · fixed d7d701d (`RiddleLock` total = locked houses = 0 in R4). Fix: pass the riddle-elf count.
+- **B23 [LOW] R3 — Grandpa has no collider** · not a bug: he sits in the solid `grandpa_chair` slot on the same tile.
+- **B24 [LOW] R3 — Ferry ride isn't frozen during an Aunty dialogue** · fixed 63258c1.
 - **B25 [LOW] R4 — "SPOTTED!" text in the DOM right after load** · not a bug: the toast element is always in the DOM (hidden); headless innerText reads it.
-- **B26 [LOW] Flow — After the route is complete, every later draft goes to the Ending** (`gameFlow.ts:63`). Revisit in M13.
-- **B27 [LOW] Debug only — `complete region` skips `region:complete` (tutorial never finishes); `boss` + win saves `gameComplete` with 0/5 elves.** No player impact.
-- **B28 [LOW] R2 — `roofs[].height` parsed but unused** (all roofs flat). Data only.
+- **B26 [LOW] Flow — After the route is complete, every later draft goes to the Ending** · fixed f314188 (only the final region's draft leads to the ending).
+- **B27 [LOW] Debug only — `complete region` skips `region:complete` (tutorial never finishes); `boss` + win saves `gameComplete` with 0/5 elves.** No player impact · won't fix.
+- **B28 [LOW] R2 — `roofs[].height` parsed but unused** (all roofs flat). Data only · won't fix (no gameplay effect; roofs stay flat by design for now).
 
 ## Not verified headless (manual playtest)
 Real elf rescue + gate opening, a full boss win → ending, ferry ride, Aunty catch, carol hiding, grandpa meter, apartment cat/speaker,
