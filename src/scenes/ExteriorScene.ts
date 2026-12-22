@@ -68,6 +68,8 @@ export class ExteriorScene implements Scene {
   private lookX = 0;
   private lookZ = 0;
   private freeCam = false;
+  /** The Krampus duel is on top: the dawn clock is frozen for the finale (owner decision, BUGS.md B02). */
+  private bossActive = false;
   private cleanups: (() => void)[] = [];
 
   get camera(): THREE.Camera {
@@ -218,6 +220,7 @@ export class ExteriorScene implements Scene {
 
   resume(result?: Record<string, unknown>): void {
     if (result && result.enemyId === 'krampus') {
+      this.bossActive = false;
       this.duels.onResult(result);
       if (result.outcome === 'win') {
         const dawn = this.region.system.dawn;
@@ -243,6 +246,9 @@ export class ExteriorScene implements Scene {
         const cfg = { ...ARREST, retry: 'Retry boss', quit: 'Home' };
         const pool = cfg.types.krampus;
         const charge = pool?.charges[Math.floor(Math.random() * pool.charges.length)] ?? 'Failure to comply with a Licensed Bounty Contractor.';
+        // Hold the game (and the dawn clock) while the arrest paper is up, like the stealth arrest does.
+        const pause = this.ctx.pause;
+        pause.set('arrest', true);
         const close = showArrest(
           this.ctx.ui,
           cfg,
@@ -254,13 +260,16 @@ export class ExteriorScene implements Scene {
           },
           () => {
             close();
+            pause.set('arrest', false);
             this.startKrampusBoss();
           },
           () => {
             close();
+            pause.set('arrest', false);
             this.ctx.bus.emit('flow:event', { type: 'toHome' });
           },
         );
+        this.cleanups.push(close, () => pause.set('arrest', false));
         return;
       }
     }
@@ -271,7 +280,7 @@ export class ExteriorScene implements Scene {
 
   /** Inside a house: only the dawn clock runs (enemies, camera and Santa are frozen). */
   background(dt: number): void {
-    this.region.background(dt, this.player);
+    if (!this.bossActive) this.region.background(dt, this.player);
   }
 
   update(dt: number, t: number): void {
@@ -327,6 +336,7 @@ export class ExteriorScene implements Scene {
   private startKrampusBoss(): void {
     this.region.setSuspended(true);
     this.stealth.setSuspended(true);
+    this.bossActive = true;
     this.duels.startBoss();
   }
 
