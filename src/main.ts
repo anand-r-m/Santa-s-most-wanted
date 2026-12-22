@@ -60,6 +60,7 @@ import { parseAudio } from './core/audio/config';
 import audioJson from './data/audio.json';
 import { View } from './render/renderer';
 import { Post } from './render/post';
+import { AdaptiveDpr } from './render/adaptiveDpr';
 import { FACTORIES } from './render/procedural';
 import { setGlowCap } from './render/procedural/kit';
 import { DebugOverlay } from './debug/overlay';
@@ -197,8 +198,15 @@ async function boot(): Promise<void> {
   } else await scenes.go('home');
   await loading.finish();
 
+  const adaptive = new AdaptiveDpr(r.adaptive);
+  bus.on('scene:change', () => adaptive.restart());
+  let lastFrame = performance.now();
+  debug?.info('resolution', () => `${view.canvas.width}×${view.canvas.height} (scale ${adaptive.scale})`);
   const loop = new Loop((dt, elapsed) => {
     if (crash.dead) return;
+    const now = performance.now();
+    if (adaptive.frame((now - lastFrame) / 1000)) view.setResolutionScale(adaptive.scale);
+    lastFrame = now;
     if (input.pressed('fullscreen')) fullscreen.toggle();
     if (input.pressed('pause')) togglePauseMenu(scenes.current?.id, pause);
     if (!pause.paused) tutorial.update(dt);

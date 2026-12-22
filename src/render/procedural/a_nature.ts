@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Factory } from '../../core/assets/registry';
 import { PAL, animate, ball, box, group, mat, mesh, pNum } from './kit';
+import { swayCrown } from '../sway';
 
 function segment(p0: THREE.Vector3, p1: THREE.Vector3, r0: number, r1: number, m: THREE.Material): THREE.Mesh {
   const dir = p1.clone().sub(p0);
@@ -31,7 +32,7 @@ function frondGeo(L: number, w: number, droop: number): THREE.BufferGeometry {
   return g;
 }
 
-/** Kerala coconut palm. */
+/** Kerala coconut palm. The crown sways in the shader (render/sway.ts), so palms can be instanced. */
 export const coconutPalm: Factory = (p) => {
   const h = Math.min(6, Math.max(4, pNum(p, 'height', 5)));
   const lean = (pNum(p, 'lean', 8) * Math.PI) / 180;
@@ -43,14 +44,14 @@ export const coconutPalm: Factory = (p) => {
   for (let i = 0; i <= n; i++) { const t = i / n; pts.push(new THREE.Vector3(lateral * t * t, h * t, 0)); }
   for (let i = 0; i < n; i++) root.add(segment(pts[i] as THREE.Vector3, pts[i + 1] as THREE.Vector3, 0.17 - i * 0.015, 0.17 - (i + 1) * 0.015, trunkM));
   const top = pts[n] as THREE.Vector3;
-  const crown = group('anim:crown');
+  const crown = group('crown');
   crown.position.copy(top);
   const fronds: THREE.Group[] = [];
   const count = 7;
   const geoA = frondGeo(2.1, 0.32, 0.55);
   const geoB = frondGeo(1.8, 0.28, 0.7);
   for (let i = 0; i < count; i++) {
-    const g = group('anim:frond');
+    const g = group('frond');
     g.rotation.y = (i / count) * Math.PI * 2 + (i % 2) * 0.2;
     const f = mesh(i % 2 ? geoB : geoA, mat(i % 2 ? PAL.palmShade : PAL.palm, { side: THREE.DoubleSide }));
     f.rotation.z = 0.25 + (i % 3) * 0.08;
@@ -64,12 +65,8 @@ export const coconutPalm: Factory = (p) => {
     const a = (i / 3) * Math.PI * 2 + 0.5;
     crown.add(ball(0.11, nutM, Math.cos(a) * 0.17, -0.15, Math.sin(a) * 0.17, 0));
   }
-  root.add(crown);
+  root.add(swayCrown(crown, fronds));
   root.add(box(0.5, 0.1, 0.5, mat(PAL.lateriteShade), 0, 0, 0));
-  animate(root, (_dt, t) => {
-    fronds.forEach((g, i) => { g.rotation.x = Math.sin(t * 1.2 + i * 1.1) * 0.05; });
-    crown.rotation.z = Math.sin(t * 0.6) * 0.012;
-  });
   return root;
 };
 

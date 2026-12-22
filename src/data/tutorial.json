@@ -9,7 +9,7 @@
     { "id": "move", "scope": "exterior", "after": 1, "text": "Move with WASD or the arrow keys. Hold SHIFT to run.", "touch": "Drag on the left to move. Push all the way to run." },
     { "id": "cones", "scope": "exterior", "on": "enemyNear", "text": "Stay out of the cones! Hide behind hedges, crates and sheds.", "touch": "Stay out of the cones! Hide behind hedges, crates and sheds." },
     { "id": "tiptoe", "scope": "interior", "after": 1, "text": "You're tiptoeing: silent. Press C to walk (faster, louder).", "touch": "A light push tiptoes: silent. A full push walks (louder)." },
-    { "id": "letter", "scope": "interior", "after": 8, "text": "Read the kid's letter first (E at the bedside table).", "touch": "Read the kid's letter first (tap ACT at the bedside table)." },
+    { "id": "letter", "scope": "interior", "after": 8, "text": "Read the kid's letter first (E at the bedside table).", "touch": "Read the kid's letter first (tap USE at the bedside table)." },
     { "id": "toys", "scope": "interior", "on": "toy", "text": "Toys squeak, even on tiptoe! Walk around them.", "touch": "Toys squeak, even on tiptoe! Walk around them." },
     { "id": "exit", "scope": "interior", "on": "giftPlaced", "text": "Gift placed. Escape up the chimney!", "touch": "Gift placed. Escape up the chimney!" },
     { "id": "riddle", "scope": "exterior", "on": "riddle", "seconds": 8, "text": "Beat the timer! A wrong answer makes the lock CLANG and the street hears it.", "touch": "Beat the timer! A wrong answer makes the lock CLANG and the street hears it." },

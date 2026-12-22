@@ -37,7 +37,7 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - [x] **Gameplay fix batch**: Easy / Normal / Hard (`data/difficulty.json`), Christmas Spirit super, mouse + tiptoe rework, first-house card, parent vs hiding spots, searchlight lamps, R4 patrols. Done when: a first-timer on Normal is expected to deliver 4-5/5 in R1 (owner playtest pending).
 - [x] **Playtest fixes**: spawn visibility, no outside arrest without a duel, off-screen threat markers, Normal halfway to Hard (owner playtest pending).
 - [x] **Krampus motivation**: sleigh impounded, intro, taunts, unavoidable hunt (owner playtest pending).
-- [ ] **M16 Mobile QA + perf + final deploy + a 60-second demo checklist**. Done when: 30+ fps on a mid-range phone, the deploy is green and `docs/DEMO.md` exists.
+- [x] **M16 Mobile QA + perf + final deploy + a 60-second demo checklist** (real-phone check by the owner pending). Done when: 30+ fps on a mid-range phone, the deploy is green and `docs/DEMO.md` exists.
 
 ## Decisions / simplifications
 - Fullscreen element = the whole page (`<html>`), not `#game`, so the DOM overlays stay visible. Android uses `pointerup` (touch activation) not `pointerdown`.
@@ -103,6 +103,7 @@ Route estimate for a careful first-timer vs the night length (spare time in brac
 Christmas Spirit (`data/duels.json` `spirit`): hit +15%, perfect dodge +35%, hurt +15% (x0.45 against Krampus, then x the difficulty gain). Stampede: 40% of max HP (Krampus 20%), 2 s stun, 1.5 s cinematic, Santa untouchable.
 
 ## Session log
+- 2026-12-22: M16. `tools/bot/perf.mjs` measures every scene on the phone profile with a 4× slower CPU: Kerala 27 → 56 fps, the others 46-57 → 57-59, with 8 extra agents 23-40 → 45-51. Procedural models merge into 1-2 meshes (`render/mergeStatic.ts`), palms sway in the shader (`render/sway.ts`), and a slow GPU gets a lower resolution automatically (`render/adaptiveDpr.ts`, `settings.json` `render.adaptive`). Phone HUD: pills, map button, tips and Dash no longer overlap. `docs/DEMO.md` written. Real-phone check by the owner pending.
 - 2026-12-22: Live fixes. Model URLs carry a content stamp (`vite.config.ts`), so browsers never mix new code with old cached art. The house parent can't be pinned to one spot by a Santa who keeps peeking out (a pause cut short twice counts as done). The honest-night bot stops and reports when it stalls in a house.
 - 2026-12-22: Krampus has a motive: he impounded the sleigh. R4 opens with a camera visit to his yard, he taunts after each elf, and the last elf makes him smash the gate and hunt Santa (4.2 m/s, +0.13 per second, max 7.5; agents called off) until he starts the boss fight. `scenes/exterior/krampusHunt.ts`, numbers in `data/exterior.json` `krampus`, lines in `data/regionText.json`. Bot scenario `krampus-hunt`.
 - 2026-12-22: Santa's stray cap: the role now builds on `male_d` (bare head) instead of `male_c` (moulded peaked cap); hat lowered and widened in `assets.json`. Grandpa → `male_d` and the parent → `female_d`: `male_a` / `female_a` keep their skin on another atlas strip, so their faces were painted hair-coloured.

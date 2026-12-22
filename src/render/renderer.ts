@@ -9,6 +9,7 @@ export class View {
   readonly canvas: HTMLCanvasElement;
   width = 1;
   height = 1;
+  private resolutionScale = 1;
   private listeners = new Set<ResizeFn>();
 
   constructor(container: HTMLElement, readonly cfg: RenderConfig) {
@@ -25,8 +26,16 @@ export class View {
     this.resize();
   }
 
+  /** Extra resolution multiplier (render/adaptiveDpr.ts). */
+  setResolutionScale(k: number): void {
+    this.resolutionScale = k;
+    this.resize();
+  }
+
   get dpr(): number {
-    return Math.min(window.devicePixelRatio || 1, this.cfg.maxDpr);
+    const full = Math.min(window.devicePixelRatio || 1, this.cfg.maxDpr);
+    // Never blurrier than 0.8 of a CSS pixel: a plain 1× monitor has little to give away.
+    return Math.max(Math.min(full, 0.8), full * this.resolutionScale);
   }
 
   onResize(fn: ResizeFn): () => void {

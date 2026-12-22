@@ -58,6 +58,12 @@
 .objective-arrow { color: var(--moon-blue); opacity: 0.5; font-weight: 900; }
 @media (max-width: 760px) { .objective { font-size: 12px; } .objective-chain { gap: 4px; padding: 4px 10px; top: calc(var(--safe-top) + 56px); } }
 
+/* Phones: only the current step is spelled out, so the chain fits between the gait badge and the map button. */
+@media (max-height: 500px) {
+  .objective-chain { top: calc(env(safe-area-inset-top, 0px) + 64px); padding: 4px 10px; gap: 4px; }
+  .objective:not([data-state='now']) .objective-t, .objective-arrow { display: none; }
+}
+
 /* Touch "map" (peek) button, under the gifts counter */
 .peek-layer { z-index: 5; }
 .peek-btn {
@@ -82,9 +88,15 @@
 }
 .hint-chip.on .hint-chip-skip { pointer-events: auto; }
 @media (max-height: 500px) { .hint-chip { font-size: 14px; padding: 5px 8px 5px 12px; bottom: calc(var(--safe-bottom, 0px) + 8px); } }
+/* Phones: the chip keeps left of the touch buttons (Dash is the leftmost, about 240 px from the right edge). */
+@media (max-height: 500px) and (pointer: coarse) {
+  .hint-chip, .hint-chip.on { left: calc(var(--safe-left, 0px) + 12px); transform: none; max-width: calc(100vw - var(--safe-left, 0px) - var(--safe-right, 0px) - 270px); }
+}
 /* In a duel the chip sits above the ability bar, never over it (BUGS.md B18). */
 body:has(#ui.in-duel) .hint-chip { bottom: calc(var(--safe-bottom, 0px) + 104px); }
 @media (max-height: 500px) { body:has(#ui.in-duel) .hint-chip { bottom: calc(var(--safe-bottom, 0px) + 86px); } }
+/* Touch has no ability bar, and the chip already sits left of the buttons. */
+@media (max-height: 500px) and (pointer: coarse) { body:has(#ui.in-duel) .hint-chip { bottom: calc(var(--safe-bottom, 0px) + 8px); } }
 
 /* Gait badge: under the Wanted pill, top-left. */
 .gait-layer { z-index: 5; }
@@ -98,6 +110,7 @@ body:has(#ui.in-duel) .hint-chip { bottom: calc(var(--safe-bottom, 0px) + 104px)
 .gait-bars i:nth-child(2) { height: 9px; }
 .gait-bars i:nth-child(3) { height: 12px; }
 .gait-level { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+@media (max-height: 500px) and (max-width: 760px) { .gait-level { display: none; } }
 .gait-badge[data-gait='walk'] { color: var(--window-amber); }
 .gait-badge[data-gait='walk'] .gait-bars i:nth-child(-n + 2) { background: var(--fire-orange); }
 

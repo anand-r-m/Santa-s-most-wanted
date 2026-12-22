@@ -50,10 +50,10 @@ export class WakeMeterUi {
     // Off screen (zoomed in on Santa): dock the meter at the nearest screen edge so it stays readable.
     const on = placeAt(this.el, this.layer, x, y, z, camera);
     this.el.classList.toggle('docked', !on);
-    if (on) return;
     const w = this.layer.clientWidth, hgt = this.layer.clientHeight;
     const sx = Math.min(w - DOCK.x, Math.max(DOCK.x, ((_v.x + 1) / 2) * w));
-    const sy = Math.min(hgt - DOCK.bottom, Math.max(DOCK.top, ((1 - _v.y) / 2) * hgt));
+    // Over a bed near the top edge it must not cover the HUD either.
+    const sy = Math.min(on ? hgt : hgt - DOCK.bottom, Math.max(DOCK.top, ((1 - _v.y) / 2) * hgt));
     this.el.style.visibility = 'visible';
     this.el.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -100%)`;
   }

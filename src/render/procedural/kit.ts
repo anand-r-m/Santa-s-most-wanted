@@ -67,6 +67,15 @@ export function box(w: number, h: number, d: number, m: THREE.Material, x = 0, y
   return mesh(new THREE.BoxGeometry(w, h, d), m, x, y + h / 2, z);
 }
 
+/** Centred box with its own material on the +z face, as two meshes (a six-material box costs six draw calls). */
+export function faceBox(w: number, h: number, d: number, edge: THREE.Material, face: THREE.Material): THREE.Group {
+  const back = new THREE.BoxGeometry(w, h, d);
+  const idx = Array.from(back.index!.array), front = back.groups[4]!;
+  back.setIndex([...idx.slice(0, front.start), ...idx.slice(front.start + front.count)]);
+  back.clearGroups();
+  return group('board', mesh(back, edge), mesh(new THREE.PlaneGeometry(w, h), face, 0, 0, d / 2));
+}
+
 /** Cylinder whose bottom sits at y. */
 export function cyl(rTop: number, rBot: number, h: number, m: THREE.Material, seg = 8, x = 0, y = 0, z = 0): THREE.Mesh {
   return mesh(new THREE.CylinderGeometry(rTop, rBot, h, seg), m, x, y + h / 2, z);

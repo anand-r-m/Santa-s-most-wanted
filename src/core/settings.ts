@@ -3,6 +3,7 @@ import { DIFFICULTY, isDifficulty, type DifficultyId } from '../systems/difficul
 import type { SettingsPatch } from './events';
 import type { PlayerConfig } from '../entities/playerConfig';
 import type { UiText } from '../ui/uiText';
+import type { AdaptiveConfig } from '../render/adaptiveDpr';
 
 export interface Settings {
   musicVolume: number;
@@ -28,6 +29,8 @@ export interface CameraConfig {
 
 export interface RenderConfig {
   maxDpr: number;
+  /** Lower resolution on devices that can't keep up. */
+  adaptive: AdaptiveConfig;
   shadowMapSize: number;
   /** cap on procedural emissive intensity (small lights) */
   glowMax: number;
@@ -62,6 +65,7 @@ export function parseSettings(raw: Json, file = 'settings.json'): SettingsConfig
   const c = v.obj(o.camera, 'camera');
   const r = v.obj(o.render, 'render');
   const b = v.obj(r.bloom, 'render.bloom');
+  const ad = v.obj(r.adaptive, 'render.adaptive');
   const dbg = v.obj(o.debug ?? {}, 'debug');
   const w = v.obj(o.world ?? {}, 'world');
   const cm = v.obj(o.combat ?? {}, 'combat');
@@ -86,6 +90,12 @@ export function parseSettings(raw: Json, file = 'settings.json'): SettingsConfig
     },
     render: {
       maxDpr: v.num(r.maxDpr, 'render.maxDpr', 0.5, 4),
+      adaptive: {
+        minFps: v.num(ad.minFps, 'render.adaptive.minFps', 0, 60),
+        windowSeconds: v.num(ad.windowSeconds, 'render.adaptive.windowSeconds', 0.5, 30),
+        steps: v.arr(ad.steps, 'render.adaptive.steps').map((x, i) => v.num(x, `render.adaptive.steps[${i}]`, 0.25, 1)),
+        gain: v.num(ad.gain, 'render.adaptive.gain', 1, 2),
+      },
       shadowMapSize: v.num(r.shadowMapSize, 'render.shadowMapSize', 256, 8192),
       glowMax: v.optNum(r.glowMax, 'render.glowMax', 1, 0),
       bloom: {

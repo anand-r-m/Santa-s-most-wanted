@@ -5,6 +5,7 @@ import { COTTAGES } from './cottages';
 import { buildCottage, type BuiltCottage } from '../render/cottage';
 import { buildCottageDecor } from '../render/cottageDecor';
 import { windowGlowMaterial } from '../render/windowGlow';
+import { tickSway } from '../render/sway';
 
 export interface BuiltLevel {
   root: THREE.Group;
@@ -81,6 +82,9 @@ export function buildLevel(level: Level, assets: AssetRegistry): BuiltLevel {
   const animated: ModelInstance[] = [];
   const updaters: THREE.Object3D[] = [];
   const stats = { instancedMeshes: 0, instances: 0, objects: 0 };
+  const wind = new THREE.Object3D();
+  wind.userData.update = (_dt: number, t: number) => tickSway(t);
+  updaters.push(wind);
   const { grid } = level;
 
   // Floors: one InstancedMesh of thin tiles per floor type.
@@ -123,13 +127,13 @@ export function buildLevel(level: Level, assets: AssetRegistry): BuiltLevel {
       const sc = g.jitter ? 0.85 + hash2(x, z, 7) * 0.3 : 1;
       return new THREE.Matrix4().compose(_p.set(x + 0.5, 0, z + 0.5), _q.setFromAxisAngle(_up, yaw), _s.setScalar(sc));
     });
-    const proto = assets.create(id);
+    const proto = assets.createScenery(id);
     if (canInstance(proto)) {
       stats.instancedMeshes += instanceModel(proto, transforms, root);
       stats.instances += transforms.length;
     } else {
       transforms.forEach((t, i) => {
-        const inst = i === 0 ? proto : assets.create(id);
+        const inst = i === 0 ? proto : assets.createScenery(id);
         t.decompose(inst.root.position, inst.root.quaternion, inst.root.scale);
         root.add(inst.root);
         if (inst.mixer) animated.push(inst);
@@ -146,7 +150,7 @@ export function buildLevel(level: Level, assets: AssetRegistry): BuiltLevel {
     const variant = h.cottage ? COTTAGES.variants[h.cottage] : undefined;
     if (h.cottage && !variant) throw new Error(`House ${h.id}: unknown cottage "${h.cottage}"`);
     const cot = variant ? buildCottage(assets, COTTAGES, variant) : null;
-    const inst = cot ? { root: cot.root, mixer: null } : assets.create(h.model);
+    const inst = cot ? { root: cot.root, mixer: null } : assets.createScenery(h.model);
     inst.root.position.set(h.tile[0] + h.size[0] / 2, 0, h.tile[1] + h.size[1] / 2);
     inst.root.rotation.y = THREE.MathUtils.degToRad(h.rotY);
     root.add(inst.root);
@@ -180,7 +184,7 @@ export function buildLevel(level: Level, assets: AssetRegistry): BuiltLevel {
   const propGroups = new Map<string, typeof level.props>();
   for (const p of level.props) propGroups.set(p.model, [...(propGroups.get(p.model) ?? []), p]);
   for (const [id, list] of propGroups) {
-    const proto = assets.create(id);
+    const proto = assets.createScenery(id);
     if (list.length > 1 && canInstance(proto)) {
       const ts = list.map((p) => new THREE.Matrix4().compose(_p.set(p.tile[0] + p.size[0] / 2, 0, p.tile[1] + p.size[1] / 2), _q.setFromAxisAngle(_up, THREE.MathUtils.degToRad(p.rotY)), _s.setScalar(p.scale)));
       // The registry's own scale lives inside the model, so instancing keeps it.
@@ -189,7 +193,7 @@ export function buildLevel(level: Level, assets: AssetRegistry): BuiltLevel {
       continue;
     }
     list.forEach((p, i) => {
-      const inst = i === 0 ? proto : assets.create(id);
+      const inst = i === 0 ? proto : assets.createScenery(id);
       inst.root.position.set(p.tile[0] + p.size[0] / 2, 0, p.tile[1] + p.size[1] / 2);
       inst.root.rotation.y = THREE.MathUtils.degToRad(p.rotY);
       inst.root.scale.multiplyScalar(p.scale);

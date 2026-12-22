@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PAL, box, cyl, glow, group, mat, mesh, pStr } from './kit';
+import { PAL, box, cyl, glow, group, mat, mesh, pStr, faceBox } from './kit';
 import { canvasTexture, fitText, hex, TYPEWRITER } from './b_text';
 import type { Factory } from '../../core/assets/registry';
 
@@ -31,7 +31,7 @@ export const gastBarrier: Factory = () => {
   return root;
 };
 
-function signBoard(text: string, w: number, h: number, d: number): THREE.Mesh {
+function signBoard(text: string, w: number, h: number, d: number): THREE.Group {
   const tex = canvasTexture(`sign:${text}`, 512, 256, (ctx, cw, ch) => {
     ctx.fillStyle = hex(PAL.gastYellow);
     ctx.fillRect(0, 0, cw, ch);
@@ -49,9 +49,7 @@ function signBoard(text: string, w: number, h: number, d: number): THREE.Mesh {
   });
   const face = tex ? new THREE.MeshLambertMaterial({ map: tex }) : mat(PAL.gastYellow);
   const edge = mat(PAL.gastYellowShade);
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), [edge, edge, edge, edge, face, edge]);
-  m.castShadow = true;
-  return m;
+  return faceBox(w, h, d, edge, face);
 }
 
 export const gastSign: Factory = (p) => {

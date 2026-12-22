@@ -1,6 +1,7 @@
 /* Gameplay HUD (board 19 / CmpHud). Desktop sizes by default; .touch = phone sizes. */
 .hud { --edge: var(--safe-left); --top: var(--safe-top); --ck: 38px; --st: 24px; --lbl: 13px; --tw: 340px; --th: 18px; --tk: 28px; --tfs: 24px; --gfs: 30px; --lbl2: 20px; --gi: 28px; }
 .hud.touch { --edge: calc(var(--safe-left) + 28px); --top: calc(env(safe-area-inset-top, 0px) + 10px); --ck: 28px; --st: 18px; --lbl: 11px; --tw: 220px; --th: 14px; --tk: 22px; --tfs: 18px; --gfs: 22px; --lbl2: 16px; --gi: 22px; }
+@media (max-width: 760px) { .hud.touch { --tw: 140px; } }
 .hud-left { position: absolute; left: var(--edge); top: var(--top); display: flex; flex-direction: column; gap: 6px; }
 .hud-cookies { display: flex; gap: 3px; }
 .cookie svg { width: var(--ck); height: var(--ck); display: block; }

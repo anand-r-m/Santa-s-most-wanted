@@ -20,6 +20,7 @@
   },
   "render": {
     "maxDpr": 2,
+    "adaptive": { "minFps": 40, "windowSeconds": 3, "steps": [1, 0.8, 0.65], "gain": 1.08 },
     "shadowMapSize": 2048,
     "glowMax": 1.0,
     "bloom": {

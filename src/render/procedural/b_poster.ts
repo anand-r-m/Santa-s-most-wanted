@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { PAL, box, cyl, ball, group, mat, pStr } from './kit';
+import { PAL, box, cyl, ball, group, mat, pStr, faceBox } from './kit';
 import { canvasTexture, fitText, hex, TYPEWRITER } from './b_text';
 import type { Factory } from '../../core/assets/registry';
 
@@ -59,8 +59,7 @@ export const wantedPoster: Factory = (p) => {
   const root = group('wantedPoster');
   const edge = mat(PAL.kraft);
   const face = posterMaterial();
-  const paper = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.02), [edge, edge, edge, edge, face, edge]);
-  paper.castShadow = true;
+  const paper = faceBox(0.6, 0.8, 0.02, edge, face);
   const baseY = kind === 'post' ? 0.9 : 0;
   paper.position.set(0, baseY + 0.4, kind === 'post' ? 0.07 : 0.01);
   root.add(paper);

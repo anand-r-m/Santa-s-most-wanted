@@ -4,6 +4,7 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { makePlaceholder } from './placeholder';
 import { applyMaterialStyle } from './tint';
 import { addOutline } from '../../render/outline';
+import { mergeStatic } from '../../render/mergeStatic';
 import type { AnimName, AssetsData, AttachDef, ModelDef, Resolution } from './types';
 
 export type Factory = (params: Record<string, unknown>) => THREE.Object3D;
@@ -101,6 +102,15 @@ export class AssetRegistry {
     return 'fallback';
   }
 
+  /** `create`, folded into as few meshes as possible when it is a procedural model without moving parts (scenery nobody looks inside). */
+  createScenery(id: string): ModelInstance {
+    const inst = this.create(id);
+    let still = this.resolve(id) === 'factory';
+    if (still) inst.root.traverse((o) => { if (o.userData.update) still = false; });
+    if (still) mergeStatic(inst.root);
+    return inst;
+  }
+
   /** Load the GLBs for these ids (default: all). Failures are recorded, not thrown. */
   async preload(ids: string[] = this.ids()): Promise<void> {
     if (!this.loadGltf) return;
@@ -184,6 +194,7 @@ export class AssetRegistry {
       return;
     }
     const acc = f(a.params ?? {});
+    mergeStatic(acc);
     const parent = (a.bone && model.getObjectByName(a.bone)) || model;
     if (a.pos) acc.position.set(...a.pos);
     if (a.rot) acc.rotation.set(...a.rot.map((r) => THREE.MathUtils.degToRad(r)) as [number, number, number]);
