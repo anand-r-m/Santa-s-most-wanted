@@ -6,7 +6,7 @@ type Outcomes = Record<'success' | 'okay' | 'fail', string>;
 
 export interface RegionText {
   kerala: { sweatBarks: string[]; ferryPrompt: string; ferryBoard: string; carolHidden: string; tourist: string; aunty: Outcomes; grandpa: Outcomes };
-  northPole: { promptUnlock: string; promptRescue: string; hudLabel: string; gateOpen: string };
+  northPole: { promptUnlock: string; promptRescue: string; hudLabel: string; krampusIntro: string; krampusTaunts: string[]; krampusHunt: string; krampusGoal: string };
 }
 
 export function parseRegionText(j: Json, file = 'regionText.json'): RegionText {
@@ -28,7 +28,9 @@ export function parseRegionText(j: Json, file = 'regionText.json'): RegionText {
     },
     northPole: {
       promptUnlock: v.str(n.promptUnlock, 'northPole.promptUnlock'), promptRescue: v.str(n.promptRescue, 'northPole.promptRescue'),
-      hudLabel: v.str(n.hudLabel, 'northPole.hudLabel'), gateOpen: v.str(n.gateOpen, 'northPole.gateOpen'),
+      hudLabel: v.str(n.hudLabel, 'northPole.hudLabel'), krampusIntro: v.str(n.krampusIntro, 'northPole.krampusIntro'),
+      krampusTaunts: v.arr(n.krampusTaunts, 'northPole.krampusTaunts').map((b, i) => v.str(b, `northPole.krampusTaunts[${i}]`)),
+      krampusHunt: v.str(n.krampusHunt, 'northPole.krampusHunt'), krampusGoal: v.str(n.krampusGoal, 'northPole.krampusGoal'),
     },
   };
 }

@@ -7,6 +7,11 @@ export interface ExteriorConfig {
   silhouette: { santa: string; enemy: string; biasMeters: number };
   threats: { max: number; size: number; inset: number; nearMeters: number; farMeters: number; nearHz: number; farHz: number; pulseScale: number };
   reinforce: { viewMargin: number; retrySeconds: number };
+  krampus: {
+    scale: number; paceMeters: number; paceHz: number;
+    intro: { delaySeconds: number; seconds: number; easeSeconds: number };
+    hunt: { roarSeconds: number; startSpeed: number; rampPerSecond: number; maxSpeed: number; catchRadius: number; forceSeconds: number; strideMeters: number; shake: number };
+  };
 }
 
 export function parseExterior(raw: Json, file = 'exterior.json'): ExteriorConfig {
@@ -21,11 +26,17 @@ export function parseExterior(raw: Json, file = 'exterior.json'): ExteriorConfig
   if (arrival.dropSeconds <= 0 || arrival.totalSeconds <= arrival.delaySeconds + arrival.dropSeconds) v.fail('arrival.totalSeconds', 'must be longer than delaySeconds + dropSeconds');
   const threats = nums(o.threats, 'threats', ['max', 'size', 'inset', 'nearMeters', 'farMeters', 'nearHz', 'farHz', 'pulseScale'] as const);
   if (threats.farMeters <= threats.nearMeters) v.fail('threats.farMeters', 'must be more than nearMeters');
+  const k = v.obj(o.krampus, 'krampus');
   return {
     arrival,
     silhouette: { santa: v.color(s.santa, 'silhouette.santa'), enemy: v.color(s.enemy, 'silhouette.enemy'), biasMeters: v.num(s.biasMeters, 'silhouette.biasMeters', 0) },
     threats,
     reinforce: nums(o.reinforce, 'reinforce', ['viewMargin', 'retrySeconds'] as const),
+    krampus: {
+      ...nums(k, 'krampus', ['scale', 'paceMeters', 'paceHz'] as const),
+      intro: nums(k.intro, 'krampus.intro', ['delaySeconds', 'seconds', 'easeSeconds'] as const),
+      hunt: nums(k.hunt, 'krampus.hunt', ['roarSeconds', 'startSpeed', 'rampPerSecond', 'maxSpeed', 'catchRadius', 'forceSeconds', 'strideMeters', 'shake'] as const),
+    },
   };
 }
 

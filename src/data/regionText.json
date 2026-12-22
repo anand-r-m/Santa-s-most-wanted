@@ -17,6 +17,14 @@
     "promptUnlock": "Unlock elf cage",
     "promptRescue": "Rescue elf",
     "hudLabel": "ELVES RESCUED",
-    "gateOpen": "All {n} elves rescued! Workshop yard gate is OPEN — head north!"
+    "krampusIntro": "KRAMPUS: Lovely sleigh. Consider it repossessed. No sleigh, no Christmas!",
+    "krampusTaunts": [
+      "KRAMPUS: One elf gone? That's coming out of YOUR deposit.",
+      "KRAMPUS: Two?! Do you know how much paperwork an elf is?",
+      "KRAMPUS: Three! My 4.9 stars! Touch another one and I'm coming out there!",
+      "KRAMPUS: ONE. MORE. ELF. I dare you."
+    ],
+    "krampusHunt": "KRAMPUS: THAT'S IT! Everyone stand down. Santa is MINE!",
+    "krampusGoal": "KRAMPUS IS HUNTING YOU! Beat him to get your sleigh back"
   }
 }

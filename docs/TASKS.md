@@ -36,6 +36,7 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - [x] **Stability sweep**: crash recorder + watchdogs, playtest bot (`?bot=1`, `tools/bot`), fixes S01-S24, S26, S27 (`docs/BUGS.md`). Done when: every scenario passes 3/3 on both profiles and 20 min of chaos has no errors.
 - [x] **Gameplay fix batch**: Easy / Normal / Hard (`data/difficulty.json`), Christmas Spirit super, mouse + tiptoe rework, first-house card, parent vs hiding spots, searchlight lamps, R4 patrols. Done when: a first-timer on Normal is expected to deliver 4-5/5 in R1 (owner playtest pending).
 - [x] **Playtest fixes**: spawn visibility, no outside arrest without a duel, off-screen threat markers, Normal halfway to Hard (owner playtest pending).
+- [x] **Krampus motivation**: sleigh impounded, intro, taunts, unavoidable hunt (owner playtest pending).
 - [ ] **M16 Mobile QA + perf + final deploy + a 60-second demo checklist**. Done when: 30+ fps on a mid-range phone, the deploy is green and `docs/DEMO.md` exists.
 
 ## Decisions / simplifications
@@ -102,6 +103,7 @@ Route estimate for a careful first-timer vs the night length (spare time in brac
 Christmas Spirit (`data/duels.json` `spirit`): hit +15%, perfect dodge +35%, hurt +15% (x0.45 against Krampus, then x the difficulty gain). Stampede: 40% of max HP (Krampus 20%), 2 s stun, 1.5 s cinematic, Santa untouchable.
 
 ## Session log
+- 2026-12-22: Krampus has a motive: he impounded the sleigh. R4 opens with a camera visit to his yard, he taunts after each elf, and the last elf makes him smash the gate and hunt Santa (4.2 m/s, +0.13 per second, max 7.5; agents called off) until he starts the boss fight. `scenes/exterior/krampusHunt.ts`, numbers in `data/exterior.json` `krampus`, lines in `data/regionText.json`. Bot scenario `krampus-hunt`.
 - 2026-12-22: Santa's stray cap: the role now builds on `male_d` (bare head) instead of `male_c` (moulded peaked cap); hat lowered and widened in `assets.json`. Grandpa → `male_d` and the parent → `female_d`: `male_a` / `female_a` keep their skin on another atlas strip, so their faces were painted hair-coloured.
 - 2026-12-22: Playtest fixes. Santa lands at every night start (drop, snow puff, gold ring), camera snaps to him, spawns moved to open ground (R1, R2, R4). Silhouettes through scenery (`render/silhouette.ts`). Outside only a lost duel or the dawn arrests: the camera dad now shouts (Wanted +1, calls an agent). Red edge markers for off-screen hunters. Reinforcements appear 12 m+ away and off screen, else wait (`systems/reinforcements.ts`; in R2 they often guard another roof). Normal moved halfway to Hard. Tunables: `data/exterior.json`. Bot scenarios `civilians`, `visibility`.
 - 2026-12-22: Gameplay fix batch: difficulty levels, Christmas Spirit, mouse + tiptoe, first-house card, parents respect hiding spots, searchlight lamps, R4 patrols. House odds are simulated in `systems/houseVisits.test.ts` (`SHOW=1` prints them).

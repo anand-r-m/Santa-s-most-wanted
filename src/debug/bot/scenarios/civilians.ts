@@ -74,7 +74,7 @@ export const visibility: Scenario = {
         d.g.bus.emit('scene:change', { to: 'exterior', params: { level: id } });
         await d.until(() => d.exterior?.level.id === id && d.on('exterior'), 25000, id);
       }
-      await d.wait(1500);
+      await d.wait(id === 'r4_pole' ? 8000 : 1500); // R4 first shows Krampus in his yard
       const p = d.exterior!.player;
       const v = new THREE.Vector3(p.x, 0.8, p.z).project((d.g.scenes.current as unknown as { camera: THREE.Camera }).camera);
       const hidden = silhouettePixels(d);

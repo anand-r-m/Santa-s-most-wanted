@@ -17,7 +17,7 @@ import { reachFrom } from '../../world/pathfinding';
 import { reinforcementSpot } from '../../systems/reinforcements';
 import { EXTERIOR } from '../../systems/exteriorConfig';
 import { addSilhouette } from '../../render/silhouette';
-import { ThreatArrows } from '../../ui/threatArrows';
+import { ThreatArrows, type Threat } from '../../ui/threatArrows';
 import { catchAction } from '../../systems/duel/duelRules';
 import { Flashes } from '../../render/particles/flash';
 import { EnemyMarks, mountSpottedToast, showBusted, type MarkKind } from '../../ui/enemyMarks';
@@ -57,6 +57,10 @@ export class StealthLoop {
   private waiting: string[] = [];
   private retryIn = 0;
   private camera: THREE.Camera | null = null;
+  /** Krampus sent everyone home: nobody sees, hears or catches Santa any more. */
+  private calledOff = false;
+  /** Krampus on the hunt: gets a red edge marker like any other hunter. */
+  boss: Threat | null = null;
   private px = 0;
   private pz = 0;
   private clock = 0;
@@ -114,7 +118,7 @@ export class StealthLoop {
     const bus = ctx.bus;
     this.cleanups.push(
       bus.on('noise:emitted', (n) => {
-        if (!this.undetectable && !this.suspended) {
+        if (!this.undetectable && !this.calledOff && !this.suspended) {
           const mul = this.carolNoiseMul(n.x, n.z);
           this.detection.noise(mul === 1 ? n : { ...n, radius: n.radius * mul });
         }
@@ -173,7 +177,7 @@ export class StealthLoop {
     this.graceLeft = Math.max(0, this.graceLeft - dt);
     if (this.busted) return this.updateBusted(dt, t, camera);
     const inCarol = this.carolHidden(player.x, player.z);
-    const visible = detectable && !this.undetectable && !inCarol && this.graceLeft <= 0;
+    const visible = detectable && !this.calledOff && !this.undetectable && !inCarol && this.graceLeft <= 0;
     const lightMul = this.lightShadowMul(player.x, player.z);
     this.detection.update(dt, { x: player.x, z: player.z, detectable: visible, lightMul });
     let seen = false;
@@ -221,7 +225,7 @@ export class StealthLoop {
     if (this.waiting.length > 0 && (this.retryIn -= dt) <= 0) this.sendWaiting();
     this.reportAudio(dt);
     this.draw(t, camera);
-    this.threats.update(dt, camera, this.enemies, player.x, player.z);
+    this.threats.update(dt, camera, this.boss ? [...this.enemies, this.boss] : this.enemies, player.x, player.z);
   }
 
   /** Feed the adaptive music (highest awareness, anyone chasing) and the spatial enemy sounds. */
@@ -239,6 +243,18 @@ export class StealthLoop {
     for (const sl of this.searchlights) awareness = Math.max(awareness, sl.state.watcher.perception.awareness);
     audio.setThreat(this.suspended ? 0 : awareness, !this.suspended && chasing);
     audio.updateEmitters(dt, this.suspended ? [] : list);
+  }
+
+  /** Krampus wants Santa for himself: every hunter goes back to its post. */
+  callOff(): void {
+    this.calledOff = true;
+    this.waiting = [];
+    for (const e of this.enemies) {
+      if (!e.active) continue;
+      e.watcher.awareness.reset();
+      e.watcher.enabled = false; // no cone
+      e.brain.standDown();
+    }
   }
 
   /** Route a drone / searchlight spot to the nearest active chaser so it searches Santa's position. */

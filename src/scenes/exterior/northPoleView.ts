@@ -5,6 +5,7 @@ import type { Level } from '../../world/levelLoader';
 import type { Player } from '../../entities/player';
 import type { StealthLoop } from './stealthLoop';
 import { ElfRescueSystem, setGateClosed } from '../../systems/elfRescue';
+import { KrampusHunt } from './krampusHunt';
 import { REGION_TEXT } from '../../systems/regionText';
 
 interface ElfVisual {
@@ -23,9 +24,11 @@ export class NorthPoleView {
   private gateMesh: THREE.Object3D | null = null;
   private gateOpened = false;
   private bossTriggered = false;
+  private krampus: KrampusHunt | null = null;
   private aurora: THREE.Mesh | null = null;
   private bannerEl: HTMLDivElement | null = null;
   private bannerLeft = 0;
+  private bannerNext: [string, number][] = [];
   /** The prompt on screen (the shared chip, and the USE button on touch). */
   private prompt: string | null = null;
   private cleanups: (() => void)[] = [];
@@ -39,6 +42,8 @@ export class NorthPoleView {
     /** Returns false when it can't start yet (another duel is starting): tried again next frame. */
     private onStartBoss: () => boolean,
     private onOpenRiddle: (id: string) => void,
+    /** Camera shake (Krampus's hooves). */
+    kick: (amount: number) => void = () => {},
   ) {
     this.active = level.northPole;
     this.rescue = new ElfRescueSystem(level.elves);
@@ -51,6 +56,12 @@ export class NorthPoleView {
     this.buildGate();
     this.mountOverlay();
     this.updateHud();
+    if (level.bossGate) {
+      this.krampus = new KrampusHunt(ctx, this.root, level, player, stealth, kick, (s, sec, wait) => {
+        if (wait) this.bannerNext.push([s, sec]);
+        else { this.bannerNext = []; this.showBanner(s, sec); }
+      });
+    }
 
     this.cleanups.push(
       ctx.bus.on('lock:solved', ({ houseId }) => {
@@ -63,7 +74,17 @@ export class NorthPoleView {
   }
 
   get busy(): boolean {
-    return this.active && this.rescue.busy;
+    return this.active && (this.rescue.busy || this.peeking);
+  }
+
+  /** The camera is visiting Krampus: Santa stands still and nobody notices him. */
+  get peeking(): boolean {
+    return this.look !== null;
+  }
+
+  /** Where the camera should look instead of Santa; `k` 0..1 blends from him to there. */
+  get look(): { x: number; z: number; k: number } | null {
+    return this.krampus?.look ?? null;
   }
 
   private buildAurora(): void {
@@ -128,7 +149,7 @@ export class NorthPoleView {
 
   private mountOverlay(): void {
     const b = document.createElement('div');
-    b.style.cssText = 'position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#FFF8E7;color:#141A33;border:2px solid #141A33;border-radius:12px;padding:8px 16px;font-weight:800;font-size:14px;max-width:85vw;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.35);opacity:0;transition:opacity 0.2s;pointer-events:none;z-index:25;';
+    b.style.cssText = 'position:fixed;bottom:140px;left:50%;transform:translateX(-50%);background:#FFF8E7;color:#141A33;border:2px solid #141A33;border-radius:12px;padding:8px 16px;font-weight:800;font-size:14px;max-width:85vw;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.35);opacity:0;transition:opacity 0.2s;pointer-events:none;z-index:25;';
     this.ctx.ui.el.append(b);
     this.bannerEl = b;
   }
@@ -160,13 +181,15 @@ export class NorthPoleView {
     if (!this.active) return;
     if (this.bannerLeft > 0) {
       this.bannerLeft -= dt;
-      if (this.bannerLeft <= 0 && this.bannerEl) this.bannerEl.style.opacity = '0';
+      const next = this.bannerLeft <= 0 ? this.bannerNext.shift() : undefined;
+      if (next) this.showBanner(...next);
+      else if (this.bannerLeft <= 0 && this.bannerEl) this.bannerEl.style.opacity = '0';
     }
     if (this.aurora) {
       this.aurora.position.y = 11 + Math.sin(t * 0.6) * 0.4;
     }
 
-    const near = !this.rescue.busy && !this.stealth.locked ? this.rescue.nearestPending(this.player.x, this.player.z) : null;
+    const near = !this.busy && !this.stealth.locked ? this.rescue.nearestPending(this.player.x, this.player.z) : null;
     this.setPrompt(near ? (this.rescue.isLocked(near.id) ? REGION_TEXT.northPole.promptUnlock : REGION_TEXT.northPole.promptRescue) : null);
 
     // Interact with nearest pending elf
@@ -188,12 +211,13 @@ export class NorthPoleView {
       }
       this.ctx.bus.emit('elf:rescued', { elfId: done.elf.id });
       this.updateHud();
-      this.showBanner(`Elf: "${done.elf.line}"`, 3.4);
+      this.bannerNext = [];
+      this.showBanner(`Elf: "${done.elf.line}"`, 3);
       if (done.gateOpened && !this.gateOpened) {
         this.gateOpened = true;
         setGateClosed(this.level, false);
-        this.showBanner(REGION_TEXT.northPole.gateOpen.replace('{n}', String(this.rescue.total)), 4.2);
-      }
+        this.krampus?.startHunt();
+      } else this.krampus?.taunt(this.rescue.count);
     }
 
     for (const v of this.visuals) {
@@ -205,24 +229,25 @@ export class NorthPoleView {
       }
     }
 
-    if (this.gateOpened && this.gateMesh && this.gateMesh.position.x < this.level.bossGate!.tile[0] + 3.0) {
-      this.gateMesh.position.x += dt * 3.0;
+    const k = this.krampus;
+    if (!k) return;
+    k.update(dt, t);
+    // He smashes the gate flat on his way out.
+    if (k.smashed && this.gateMesh && this.gateMesh.rotation.x < Math.PI / 2) {
+      this.gateMesh.rotation.x = Math.min(Math.PI / 2, this.gateMesh.rotation.x + dt * 7);
+      this.gateMesh.position.y = 0.15 + 0.55 * Math.cos(this.gateMesh.rotation.x);
+      this.gateMesh.position.z += dt * 4;
     }
-
-    // Trigger Krampus boss when walking into the workshop yard
-    if (this.gateOpened && !this.bossTriggered && this.level.bossGate) {
-      const [yx, yz] = this.level.bossGate.yardTile;
-      const dx = yx + 0.5 - this.player.x;
-      const dz = yz + 0.5 - this.player.z;
-      if (dx * dx + dz * dz <= 4.0) {
-        this.bossTriggered = !this.stealth.locked && this.onStartBoss();
-      }
+    if (k.caught && !this.bossTriggered) {
+      this.bossTriggered = !this.stealth.locked && this.onStartBoss();
+      if (this.bossTriggered && this.bannerEl) { this.bannerLeft = 0; this.bannerEl.style.opacity = '0'; }
     }
   }
 
   dispose(): void {
     for (const c of this.cleanups) c();
     this.cleanups = [];
+    this.krampus?.dispose();
     this.bannerEl?.remove();
     this.setPrompt(null);
     if (this.active) {

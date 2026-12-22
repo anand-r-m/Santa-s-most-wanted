@@ -114,7 +114,7 @@ export class ExteriorScene implements Scene {
       ...Object.values(l.chimneyModels ?? {}),
       ...stealthModels(l),
       ...(l.kerala ? ['vallam_boat', 'houseboat', 'aunty'] : []),
-      ...(l.northPole ? ['elf'] : []),
+      ...(l.northPole ? ['elf', 'krampus', 'hol_sled_long'] : []),
       'santa',
     ]);
     if (ctx.debug) for (const w of ctx.assets.warnings) console.warn(w);
@@ -160,6 +160,7 @@ export class ExteriorScene implements Scene {
       this.stealth,
       () => this.startKrampusBoss(),
       (id) => this.riddle.lock.open(id),
+      (a) => this.rig.kick(a),
     );
     const debugDuel = ctx.params.get('duel');
     if (debugDuel) queueMicrotask(() => this.duels.start(this.stealth.spawn(debugDuel, this.player.x + 2, this.player.z)));
@@ -342,7 +343,9 @@ export class ExteriorScene implements Scene {
       this.lookX += ((this.player.vx / sp) * f * pc.camera.lookAhead - this.lookX) * k;
       this.lookZ += ((this.player.vz / sp) * f * pc.camera.lookAhead - this.lookZ) * k;
       const m = pc.camera.boundsMargin;
-      const fx = clampAxis(this.player.x + this.lookX, g.w, m), fz = clampAxis(this.player.z + this.lookZ, g.h, m);
+      let fx = clampAxis(this.player.x + this.lookX, g.w, m), fz = clampAxis(this.player.z + this.lookZ, g.h, m);
+      const look = this.northPole.look;
+      if (look) { fx += (look.x - fx) * look.k; fz += (look.z - fz) * look.k; }
       if (this.snapNext) this.rig.snap(fx, fz);
       else this.rig.follow(fx, fz);
       this.snapNext = false;
@@ -353,7 +356,7 @@ export class ExteriorScene implements Scene {
     this.riddle.update(dt);
     // A riddle lock holds the world still (enemies, duels); the dawn clock above keeps running.
     if (!this.riddle.active && !this.kerala.busy) {
-      this.stealth.update(dt, t, this.player, this.rig.camera, !this.arrival.falling && !this.region.locked && !this.rooftops.busy);
+      this.stealth.update(dt, t, this.player, this.rig.camera, !this.arrival.falling && !this.northPole.peeking && !this.region.locked && !this.rooftops.busy);
       this.duels.update(dt, t, this.rig.camera);
     } else if (this.kerala.ridingFerry && !this.kerala.talking) {
       // During the ferry ride, Santa stays exposed on the water so watchers can spot him.

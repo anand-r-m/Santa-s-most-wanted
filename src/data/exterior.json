@@ -3,5 +3,11 @@
   "arrival": { "delaySeconds": 0.35, "dropSeconds": 0.6, "totalSeconds": 2.3, "height": 7, "puffs": 18, "ringRadius": 1.1, "ringColor": "#F2C94C" },
   "silhouette": { "santa": "#9FF3FF", "enemy": "#FF6B5E", "biasMeters": 0.6 },
   "threats": { "max": 4, "size": 38, "inset": 46, "nearMeters": 6, "farMeters": 24, "nearHz": 3.2, "farHz": 0.8, "pulseScale": 0.28 },
+  "krampus": {
+    "_note": "R4. scale = model size. intro = the camera visit to the yard (once per session). hunt: after the last elf he roars, then runs at startSpeed and gains rampPerSecond up to maxSpeed (Santa runs 5.6, so he always catches up); touching starts the boss fight, and so does forceSeconds.",
+    "scale": 0.8, "paceMeters": 1.4, "paceHz": 0.09,
+    "intro": { "delaySeconds": 1.6, "seconds": 4.2, "easeSeconds": 0.8 },
+    "hunt": { "roarSeconds": 1.6, "startSpeed": 4.2, "rampPerSecond": 0.13, "maxSpeed": 7.5, "catchRadius": 1.3, "forceSeconds": 45, "strideMeters": 1.7, "shake": 0.35 }
+  },
   "reinforce": { "viewMargin": 0.2, "retrySeconds": 1 }
 }

@@ -39,7 +39,7 @@ while the world hunts him.
 | 1 | Snowy Village (tutorial) | Tax agent (melee chaser), YouTuber kid (raises Wanted, never attacks), camera-trap dad (static trap that triggers Wanted) |
 | 2 | Big City Rooftops | Surveillance drones (patrol paths, spotlight cones), searchlights, rooftops linked by jump points. Apartment interior with a cat. |
 | 3 | Kerala Backwaters | Star lanterns, palms, canals, a boat crossing. **Neighbourhood Aunty** stops Santa and forces a dialogue (bad answers cost time). No snow; Santa "sweats" (HOT status). |
-| 4 | North Pole HQ Raid (finale) | Elite agents with net launchers, then **KRAMPUS**: 3 phases with telegraphed attacks drawn on the ground (fire-orange hatch). |
+| 4 | North Pole HQ Raid (finale) | Elite agents with net launchers, then **KRAMPUS**: he has impounded the sleigh, taunts Santa after every freed elf, and hunts him down after the last one (the fight can't be avoided); 3 phases with telegraphed attacks drawn on the ground (fire-orange hatch). |
 
 ## 5. Progression and screens
 - An upgrade draft between regions (cards in `data/upgrades.json`). Unlocked regions and upgrades persist in localStorage.

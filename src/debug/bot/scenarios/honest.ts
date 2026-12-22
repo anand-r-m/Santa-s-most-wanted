@@ -145,11 +145,13 @@ const night = (difficulty: DifficultyId): Scenario => ({
       d.g.bus.on('duel:end', ({ outcome }) => story.push(`${at()} duel ${outcome}, ${d.cookies()} cookies`)),
       d.g.bus.on('interior:exit', ({ houseId }) => story.push(`${at()} out of ${houseId}`))];
     const state = d.exterior!.region.system.state;
-    let left = start;
+    let left = start, last = '';
     d.step('the night');
     try {
       while (!over(d)) {
         left = d.dawn() ?? left;
+        const b = d.interior ?? d.exterior;
+        if (b) last = `${d.interior ? 'inside' : 'outside'} at ${b.player.x.toFixed(1)},${b.player.z.toFixed(1)}`;
         if (d.find(MODAL)) await modal(d);
         else if (d.on('duel')) await duel(d);
         else if (d.on('interior') && d.interior) {
@@ -169,7 +171,7 @@ const night = (difficulty: DifficultyId): Scenario => ({
         }
         await d.frame();
       }
-      d.note = d.find('.arrest-screen') ? 'arrested' : d.find('.region-card.fail') ? 'dawn broke' : 'finished';
+      d.note = d.find('.arrest-screen') ? 'arrested' : d.find('.region-card.fail') ? `dawn broke (${last})` : 'finished';
     } finally {
       for (const o of offs) o();
     }
