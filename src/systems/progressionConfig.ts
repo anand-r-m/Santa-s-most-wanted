@@ -4,13 +4,12 @@ import { parseRating, type RatingConfig } from './rating';
 import progressionJson from '../data/progression.json';
 
 export interface ProgressionText {
-  home: Record<'title1' | 'title2' | 'subtitle' | 'play' | 'next' | 'replay' | 'levels' | 'loadout' | 'settings' | 'held' | 'none' | 'keys' | 'version' | 'takeoff', string>;
+  home: Record<'title1' | 'title2' | 'subtitle' | 'play' | 'next' | 'replay' | 'levels' | 'loadout' | 'howto' | 'settings' | 'held' | 'none' | 'keys' | 'version' | 'takeoff', string>;
   levels: Record<'title' | 'completed' | 'available' | 'locked' | 'soon' | 'best' | 'close' | 'hint' | 'night', string>;
   settings: Record<'title' | 'music' | 'sfx' | 'shake' | 'fullscreen' | 'on' | 'off' | 'enter' | 'exit' | 'reset' | 'resetHint' | 'confirmTitle' | 'confirmBody' | 'yes' | 'no' | 'close', string>;
   summary: Record<'kicker' | 'gifts' | 'right' | 'spotted' | 'woken' | 'duels' | 'time' | 'ratingTitle' | 'kidsTitle' | 'newAbility' | 'best' | 'continue' | 'allRight', string>;
-  draft: Record<'kicker' | 'title' | 'hint' | 'confirm' | 'empty', string>;
+  draft: Record<'kicker' | 'title' | 'hint' | 'confirm' | 'empty' | 'back', string>;
   loadout: Record<'title' | 'hint' | 'slot' | 'locked' | 'close' | 'cooldown', string>;
-  ending: Record<'title' | 'body' | 'back', string>;
 }
 
 export interface ProgressionConfig {
@@ -33,13 +32,12 @@ export function parseProgression(raw: Json, file = 'progression.json'): Progress
     rating: parseRating(o.rating, file),
     flySeconds: v.num(v.obj(o.flow, 'flow').flySeconds, 'flow.flySeconds', 0.2, 10),
     text: {
-      home: group('home', ['title1', 'title2', 'subtitle', 'play', 'next', 'replay', 'levels', 'loadout', 'settings', 'held', 'none', 'keys', 'version', 'takeoff'] as const),
+      home: group('home', ['title1', 'title2', 'subtitle', 'play', 'next', 'replay', 'levels', 'loadout', 'howto', 'settings', 'held', 'none', 'keys', 'version', 'takeoff'] as const),
       levels: group('levels', ['title', 'completed', 'available', 'locked', 'soon', 'best', 'close', 'hint', 'night'] as const),
       settings: group('settings', ['title', 'music', 'sfx', 'shake', 'fullscreen', 'on', 'off', 'enter', 'exit', 'reset', 'resetHint', 'confirmTitle', 'confirmBody', 'yes', 'no', 'close'] as const),
       summary: group('summary', ['kicker', 'gifts', 'right', 'spotted', 'woken', 'duels', 'time', 'ratingTitle', 'kidsTitle', 'newAbility', 'best', 'continue', 'allRight'] as const),
-      draft: group('draft', ['kicker', 'title', 'hint', 'confirm', 'empty'] as const),
+      draft: group('draft', ['kicker', 'title', 'hint', 'confirm', 'empty', 'back'] as const),
       loadout: group('loadout', ['title', 'hint', 'slot', 'locked', 'close', 'cooldown'] as const),
-      ending: group('ending', ['title', 'body', 'back'] as const),
     },
   };
 }

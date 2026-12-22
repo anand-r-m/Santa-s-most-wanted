@@ -4,6 +4,7 @@ import { mountFrame } from './frame';
 import { bindNav, hoverFocus } from './nav';
 import { mountLevelsPanel } from './levelsPanel';
 import { mountSettingsPanel } from './settingsPanel';
+import { mountHowToPlay } from '../menus/howToPlay';
 import { mountLoadoutPanel } from '../loadoutPanel';
 import { ABILITIES } from '../../scenes/DuelScene';
 import { fmt, PROGRESSION } from '../../systems/progressionConfig';
@@ -46,9 +47,9 @@ export function mountHomeUi(ctx: GameContext, hooks: HomeHooks): HomeUi {
   const play = h('button', { class: 'home-play', type: 'button' },
     h('span', { class: 'play-label' }, T.play), h('span', { class: 'play-sub' }, fmt(replay ? T.replay : T.next, { name: target.name })));
   const btn = (label: string, icon: string): HTMLButtonElement => h('button', { class: 'home-btn', type: 'button' }, h('span', { class: 'hb-icon' }, icon), h('span', {}, label));
-  const levels = btn(T.levels, '🗺️'), loadout = btn(T.loadout, '⚔️'), settings = btn(T.settings, '⚙️');
-  const menu = h('div', { class: 'home-menu' }, play, levels, loadout, settings);
-  for (const b of [play, levels, loadout, settings]) hoverFocus(b);
+  const levels = btn(T.levels, '🗺️'), loadout = btn(T.loadout, '⚔️'), howto = btn(T.howto, '❓'), settings = btn(T.settings, '⚙️');
+  const menu = h('div', { class: 'home-menu' }, play, levels, loadout, howto, settings);
+  for (const b of [play, levels, loadout, howto, settings]) hoverFocus(b);
 
   const titleEl = h('div', { class: 'home-title' }, h('span', { class: 'ht-1' }, T.title1), h('span', { class: 'ht-2' }, T.title2),
     h('span', { class: 'ht-line' }, h('i', {}), '✦', h('i', {})), h('span', { class: 'ht-sub' }, T.subtitle));
@@ -94,7 +95,14 @@ export function mountHomeUi(ctx: GameContext, hooks: HomeHooks): HomeUi {
       onChange: (next) => { P.setLoadout(next); P.persist(); }, onClose: closePanel,
     }),
   })));
-  settings.addEventListener('click', () => open(() => mountSettingsPanel(root, ctx, { onClose: closePanel, onReset: () => { P.reset(); panel = null; hooks.onReset(); } })));
+  howto.addEventListener('click', () => open(() => mountHowToPlay(root, ctx, closePanel)));
+  const flow = (type: 'replayIntro' | 'viewCredits') => ctx.bus.emit('flow:event', { type });
+  settings.addEventListener('click', () => open(() => mountSettingsPanel(root, ctx, {
+    onClose: closePanel,
+    onReset: () => { P.reset(); panel = null; hooks.onReset(); },
+    onReplayIntro: () => flow('replayIntro'),
+    onCredits: () => flow('viewCredits'),
+  })));
   // Wave on hover / keyboard focus only (not the initial auto-focus, or Santa would nod at the camera forever).
   let armed = false;
   for (const on of ['pointerenter', 'focus'] as const) play.addEventListener(on, () => armed && hooks.onWave(true));

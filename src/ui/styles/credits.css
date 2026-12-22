@@ -1,0 +1,29 @@
+/* Credits: a kraft panel on the left scrolling over the live night cabin. */
+.credits-ui { pointer-events: none; z-index: 20; font-family: var(--font-ui); color: var(--cocoa-ink); }
+.credits-ui .cine-skip, .credits-ui .cr-panel { pointer-events: auto; }
+.cr-panel { position: absolute; left: max(36px, calc(var(--safe-left) + 14px)); top: 28px; bottom: 28px; width: min(480px, 46vw); background: var(--kraft); border-radius: 18px; box-shadow: 0 8px 0 var(--kraft-shade); padding: 12px; box-sizing: border-box; }
+.cr-sheet { position: relative; height: 100%; background: var(--beard-white); border-radius: 12px; overflow: hidden; }
+.cr-viewport { position: absolute; inset: 0; overflow: hidden; }
+.cr-content { position: absolute; left: 0; right: 0; top: 0; padding: 0 26px; display: flex; flex-direction: column; align-items: center; gap: 22px; text-align: center; will-change: transform; }
+.cr-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(rgba(247, 243, 234, 0), var(--beard-white)); pointer-events: none; }
+.cr-title { line-height: 0.92; text-shadow: 0 3px 0 var(--deep-red); }
+.cr-t1 { font-family: var(--font-display); font-size: 28px; color: var(--beard-white); text-shadow: 0 3px 0 var(--deep-red); background: var(--santa-red); display: inline-block; padding: 2px 12px; border-radius: 6px; }
+.cr-t2 { font-family: var(--font-display); font-size: 54px; color: var(--santa-red); text-shadow: 0 3px 0 #5A1216; margin-top: 4px; }
+.cr-block { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.cr-role { font-size: 13px; font-weight: 900; letter-spacing: 2px; color: var(--kraft-shade); text-transform: uppercase; }
+.cr-name { font-family: var(--font-display); font-size: 24px; line-height: 1.15; }
+.cr-small { font-family: var(--font-mono); font-size: 14px; color: var(--gast-grey); display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.cr-small p { margin: 0; }
+.cr-end { font-family: var(--font-display); font-size: 30px; color: var(--santa-red); margin-top: 24px; }
+.cr-note { font-family: var(--font-mono); font-size: 12px; color: var(--gast-grey); padding-bottom: 12px; }
+.cr-hint { position: absolute; left: max(36px, calc(var(--safe-left) + 14px)); bottom: 6px; font-size: 12px; font-weight: 800; color: var(--snow-shadow); text-shadow: 0 1px 4px #000; }
+@media (max-height: 500px) {
+  .cr-panel { top: 10px; bottom: 22px; width: min(400px, 52vw); padding: 8px; }
+  .cr-content { gap: 12px; padding: 0 16px; }
+  .cr-t1 { font-size: 18px; }
+  .cr-t2 { font-size: 34px; }
+  .cr-role { font-size: 10px; }
+  .cr-name { font-size: 17px; }
+  .cr-small { font-size: 11px; }
+  .cr-end { font-size: 22px; }
+}

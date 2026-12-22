@@ -1,7 +1,7 @@
 /**
  * The game's top-level state machine:
- *   home → region (exterior / interiors / duels) → summary → draft → home → … → ending → home
- * (home = the home screen: Play / Levels / Loadout / Settings over the 3D cabin)
+ *   home → [intro, new game only] → region (exterior / interiors / duels) → summary → draft → home → … → ending → credits → home
+ * (home = the home screen: Play / Levels / Loadout / Settings over the 3D cabin; intro = "Breaking news", replayable from settings)
  * `flowStep` is the pure transition table; `GameFlow` applies it, does the bookkeeping (rating, unlocks, autosave) and asks the
  * SceneManager for the matching scene through the bus. Scenes only emit `flow:event`.
  */
@@ -20,10 +20,13 @@ export interface SummaryInfo {
 
 export type FlowState =
   | { name: 'home' }
+  /** The "Breaking news" intro. `regionId` = where it leads (a new game); null = replayed from settings, back to the home screen. */
+  | { name: 'intro'; regionId: string | null }
   | { name: 'region'; regionId: string; attempt: number }
   | { name: 'summary'; regionId: string; info: SummaryInfo }
   | { name: 'draft'; regionId: string }
-  | { name: 'ending' };
+  | { name: 'ending' }
+  | { name: 'credits' };
 
 export type FlowStateName = FlowState['name'];
 
@@ -36,9 +39,14 @@ export type FlowEvent =
   | { type: 'summaryContinue' }
   | { type: 'draftDone' }
   | { type: 'endingDone' }
+  | { type: 'introDone' }
+  | { type: 'creditsDone' }
+  /** From settings / the pause menu. */
+  | { type: 'replayIntro' }
+  | { type: 'viewCredits' }
   | { type: 'toHome' }
   /** Debug / URL jumps. */
-  | { type: 'goto'; to: 'home' | 'ending' | 'draft' }
+  | { type: 'goto'; to: 'home' | 'ending' | 'draft' | 'intro' | 'credits' }
   | { type: 'enterRegion'; regionId: string }
   /** Debug: finish a region from any state. */
   | { type: 'forceComplete'; result: RegionResult };
@@ -47,6 +55,8 @@ export interface FlowGuards {
   canEnter(regionId: string): boolean;
   /** The whole route is done and `regionId` is its final region (after that draft: go to the ending). */
   routeDone(regionId: string): boolean;
+  /** A brand-new game: PLAY shows the intro first. */
+  needsIntro(): boolean;
   /** Summary payload for a finished region. */
   summarise(result: RegionResult): SummaryInfo;
 }
@@ -55,7 +65,17 @@ export interface FlowGuards {
 export function flowStep(s: FlowState, e: FlowEvent, g: FlowGuards): FlowState {
   switch (e.type) {
     case 'fly':
-      return s.name === 'home' && g.canEnter(e.regionId) ? { name: 'region', regionId: e.regionId, attempt: 1 } : s;
+      if (s.name !== 'home' || !g.canEnter(e.regionId)) return s;
+      return g.needsIntro() ? { name: 'intro', regionId: e.regionId } : { name: 'region', regionId: e.regionId, attempt: 1 };
+    case 'introDone':
+      if (s.name !== 'intro') return s;
+      return s.regionId && g.canEnter(s.regionId) ? { name: 'region', regionId: s.regionId, attempt: 1 } : { name: 'home' };
+    case 'replayIntro':
+      return s.name === 'home' || s.name === 'region' ? { name: 'intro', regionId: null } : s;
+    case 'viewCredits':
+      return s.name === 'home' ? { name: 'credits' } : s;
+    case 'creditsDone':
+      return s.name === 'credits' ? { name: 'home' } : s;
     case 'regionDone':
       return s.name === 'region' && s.regionId === e.result.regionId ? { name: 'summary', regionId: s.regionId, info: g.summarise(e.result) } : s;
     case 'retry':
@@ -65,11 +85,11 @@ export function flowStep(s: FlowState, e: FlowEvent, g: FlowGuards): FlowState {
     case 'draftDone':
       return s.name === 'draft' ? (g.routeDone(s.regionId) ? { name: 'ending' } : { name: 'home' }) : s;
     case 'endingDone':
-      return s.name === 'ending' ? { name: 'home' } : s;
+      return s.name === 'ending' ? { name: 'credits' } : s;
     case 'toHome':
       return s.name === 'home' ? s : { name: 'home' };
     case 'goto':
-      return e.to === 'draft' ? { name: 'draft', regionId: 'debug' } : { name: e.to };
+      return e.to === 'draft' ? { name: 'draft', regionId: 'debug' } : e.to === 'intro' ? { name: 'intro', regionId: null } : { name: e.to };
     case 'forceComplete':
       return { name: 'summary', regionId: e.result.regionId, info: g.summarise(e.result) };
     case 'enterRegion':
@@ -94,13 +114,17 @@ export class GameFlow {
       },
       // Replaying an earlier region after the finale goes home, not to the ending again (BUGS.md B26).
       routeDone: (id) => allCompleted(done(), this.regions) && (id === 'debug' || id === this.regions.filter((r) => r.available).at(-1)?.id),
+      needsIntro: () => this.progress.needsIntro,
       summarise: (result) => {
         const rating = rate(this.rating, {
           delivered: result.delivered, right: result.right, spotted: result.spotted, woken: result.woken, duelsWon: result.duelsWon,
           timeFraction: result.dawnSeconds > 0 ? result.secondsLeft / result.dawnSeconds : 0,
         });
         // Autosave happens here: the region counts as done the moment its summary is shown.
-        const { newAbility, newBest } = this.progress.completeRegion(result.regionId, rating);
+        const { newAbility, newBest } = this.progress.completeRegion(result.regionId, rating, {
+          // Region 4 counts rescued elves as its "gifts": keep them out of the gift totals, they have their own line.
+          delivered: Math.max(0, result.delivered - result.elves), right: Math.max(0, result.right - result.elves), duelsWon: result.duelsWon, elves: result.elves,
+        });
         this.progress.persist();
         return { result, rating, newAbility, newBest };
       },
@@ -120,7 +144,7 @@ export class GameFlow {
   /** Ask the SceneManager for the scene of a state. */
   private enter(s: FlowState): void {
     this.bus.emit('flow:state', s);
-    const to = (id: 'home' | 'summary' | 'draft' | 'ending' | 'exterior', params?: Record<string, unknown>) => this.bus.emit('scene:change', { to: id, params });
+    const to = (id: 'home' | 'summary' | 'draft' | 'ending' | 'exterior' | 'intro' | 'credits', params?: Record<string, unknown>) => this.bus.emit('scene:change', { to: id, params });
     switch (s.name) {
       case 'home': return to('home');
       case 'region': {
@@ -130,6 +154,11 @@ export class GameFlow {
       case 'summary': return to('summary', { ...s.info } as unknown as Record<string, unknown>);
       case 'draft': return to('draft', { regionId: s.regionId });
       case 'ending': return to('ending');
+      case 'intro':
+        // Counts as seen the moment it starts: skipping it must not bring it back.
+        this.progress.markIntroSeen();
+        return to('intro', { regionId: s.regionId });
+      case 'credits': return to('credits');
     }
   }
 

@@ -2,11 +2,12 @@
  * The player's progression, one object for the whole game (ctx.progress): completed regions + best ratings, owned upgrades
  * (→ `mods`), unlocked abilities and the equipped loadout. It edits the SaveData in place and persists on `persist()`.
  */
-import type { SaveData } from './save';
+import type { RegionStats, SaveData } from './save';
 import { Modifiers } from '../systems/modifiers';
 import { effectsOf, type UpgradesFile } from '../systems/upgrades';
 import { validateLoadout } from '../systems/loadout';
 import { bestRating, RATING_ORDER, type RatingId } from '../systems/rating';
+import { betterOrEqual, runTotals, type RunTotals } from '../systems/runTotals';
 import type { RegionDef } from '../systems/regions';
 
 export interface ProgressOptions {
@@ -53,10 +54,11 @@ export class Progress {
   }
 
   /** Record a finished region: keeps the best rating, unlocks the region's ability. */
-  completeRegion(regionId: string, rating: RatingId): { newAbility: string | null; newBest: boolean } {
+  completeRegion(regionId: string, rating: RatingId, stats?: RegionStats): { newAbility: string | null; newBest: boolean } {
     const region = this.o.regions.find((r) => r.id === regionId);
     const prev = this.data.completed[regionId];
     const best = bestRating(prev, rating)!;
+    if (stats && betterOrEqual(rating, prev)) this.data.stats[regionId] = { ...stats };
     this.data.completed[regionId] = best;
     let newAbility: string | null = null;
     if (region?.unlocks && !this.data.abilities.includes(region.unlocks)) {
@@ -69,6 +71,22 @@ export class Progress {
     }
     this.normalise();
     return { newAbility, newBest: !prev || RATING_ORDER.indexOf(rating) > RATING_ORDER.indexOf(prev) };
+  }
+
+  /** The "Breaking news" intro auto-plays once, on a brand-new game. */
+  get needsIntro(): boolean {
+    return !this.data.introSeen && Object.keys(this.data.completed).length === 0;
+  }
+
+  markIntroSeen(): void {
+    if (this.data.introSeen) return;
+    this.data.introSeen = true;
+    this.persist();
+  }
+
+  /** Whole-run numbers for the ending results. */
+  totals(): RunTotals {
+    return runTotals(this.data.stats, this.data.completed);
   }
 
   get gameComplete(): boolean {
@@ -98,6 +116,8 @@ export class Progress {
   reset(): void {
     const d = this.data;
     d.completed = {};
+    d.stats = {};
+    d.introSeen = false;
     d.upgrades = [];
     d.abilities = [...this.o.starters];
     d.loadout = [...this.o.starters];

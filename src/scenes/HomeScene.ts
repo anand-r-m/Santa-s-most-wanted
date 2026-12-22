@@ -23,6 +23,8 @@ export class HomeScene implements Scene {
   private look = new THREE.Vector3();
   private cleanups: (() => void)[] = [];
   private leaving: string | null = null;
+  /** 0 = not fading; otherwise seconds into the quick fade used instead of the take-off. */
+  private fadeOut = 0;
 
   async enter(ctx: GameContext): Promise<void> {
     this.ctx = ctx;
@@ -52,7 +54,9 @@ export class HomeScene implements Scene {
       onPlay: (id) => {
         this.leaving = id;
         this.ui?.lock();
-        this.world.startTakeoff();
+        // A brand-new game goes to the "breaking news" intro, which has its own whoosh into Region 1: just fade out.
+        if (this.ctx.progress.needsIntro) this.fadeOut = 0.0001;
+        else this.world.startTakeoff();
       },
       onWave: (on) => this.world.wave(on),
       // Reset progress: rebuild the menu (PLAY label, upgrades footer).
@@ -78,6 +82,15 @@ export class HomeScene implements Scene {
     this.look.y += e * e * 9;
     this.camera.lookAt(this.look);
     this.world.update(dt, t, this.focus);
+    if (this.fadeOut > 0) {
+      this.fadeOut += dt;
+      setFade(this.ctx.ui, Math.min(1, this.fadeOut / 0.6));
+      if (this.fadeOut >= 0.6 && this.leaving) {
+        const id = this.leaving;
+        this.leaving = null;
+        this.ctx.bus.emit('flow:event', { type: 'fly', regionId: id });
+      }
+    }
     if (e > HOME.takeoff.fadeFrom) setFade(this.ctx.ui, (e - HOME.takeoff.fadeFrom) / (1 - HOME.takeoff.fadeFrom));
   }
 

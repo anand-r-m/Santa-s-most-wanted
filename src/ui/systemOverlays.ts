@@ -5,22 +5,16 @@ import type { UiText } from './uiText';
 import { h } from './root';
 
 /**
- * Global overlays that live above every scene: the "rotate your phone" screen (touch + portrait pauses
- * the game) and a minimal pause card for Esc / the touch pause button. The full pause menu is M13.
+ * Global overlay above every scene: the "rotate your phone" screen (touch + portrait pauses the game).
+ * The pause menu itself is ui/menus/pauseMenu.ts.
  */
 export function mountSystemOverlays(pause: Pause, mode: InputMode, input: Input, text: UiText): () => void {
   const rotate = h('div', { class: 'sys-overlay rotate' },
     h('div', { class: 'rotate-icon' }, '📱'),
     h('div', { class: 'sys-title' }, text.rotate.title),
     h('div', { class: 'sys-body' }, text.rotate.body));
-  const resume = h('button', { class: 'btn btn-primary', type: 'button' }, text.paused.resume);
-  const card = h('div', { class: 'sys-overlay paused' },
-    h('div', { class: 'sys-card' },
-      h('div', { class: 'sys-title' }, text.paused.title),
-      h('div', { class: 'sys-body' }, text.paused.body),
-      resume));
-  rotate.hidden = card.hidden = true;
-  document.body.append(rotate, card);
+  rotate.hidden = true;
+  document.body.append(rotate);
 
   const mq = window.matchMedia('(orientation: portrait)');
   const sync = () => {
@@ -29,10 +23,8 @@ export function mountSystemOverlays(pause: Pause, mode: InputMode, input: Input,
   };
   const show = () => {
     rotate.hidden = !pause.has('orientation');
-    card.hidden = !pause.has('menu') || pause.has('orientation');
     input.releaseAll();
   };
-  resume.addEventListener('click', () => pause.set('menu', false));
   const offs = [pause.onChange(show), mode.onChange(sync)];
   mq.addEventListener('change', sync);
   sync();
@@ -40,6 +32,5 @@ export function mountSystemOverlays(pause: Pause, mode: InputMode, input: Input,
     for (const o of offs) o();
     mq.removeEventListener('change', sync);
     rotate.remove();
-    card.remove();
   };
 }

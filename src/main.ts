@@ -17,6 +17,9 @@ import './ui/styles/combat.css';
 import './ui/styles/talk.css';
 import './ui/styles/flow.css';
 import './ui/styles/home.css';
+import './ui/styles/menus.css';
+import './ui/styles/cinematic.css';
+import './ui/styles/credits.css';
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -25,6 +28,9 @@ import { Input, attachKeyboard } from './core/input/input';
 import { Loop } from './core/loop';
 import { InputMode } from './core/input/mode';
 import { Pause } from './core/pause';
+import { togglePauseMenu } from './core/pauseRules';
+import { bindPausableTimers } from './core/pausableTimer';
+import { mountPauseMenu } from './ui/menus/pauseMenu';
 import { parsePlayer } from './entities/playerConfig';
 import { parseUiText } from './ui/uiText';
 import { mountSystemOverlays } from './ui/systemOverlays';
@@ -41,6 +47,8 @@ import { HomeScene } from './scenes/HomeScene';
 import { SummaryScene } from './scenes/SummaryScene';
 import { DraftScene } from './scenes/DraftScene';
 import { EndingScene } from './scenes/EndingScene';
+import { IntroScene } from './scenes/IntroScene';
+import { CreditsScene } from './scenes/CreditsScene';
 import { mountFlowDebug } from './debug/flowDebug';
 import { parseAssets } from './core/assets/parse';
 import { AssetRegistry } from './core/assets/registry';
@@ -84,6 +92,7 @@ async function boot(): Promise<void> {
   const view = new View(document.getElementById('game')!, config.render);
   const mobile = isMobile();
   const pause = new Pause();
+  bindPausableTimers(pause);
   const inputMode = new InputMode(mobile ? 'touch' : 'keyboard');
   inputMode.attach();
   mountSystemOverlays(pause, inputMode, input, config.text);
@@ -101,7 +110,10 @@ async function boot(): Promise<void> {
   const audio = new AudioManager(assetsData.audio, `${BASE}assets/`, bus);
   audio.applySettings(settings);
 
-  const tutorial = new Tutorial(parseTutorial(tutorialJson), save.tutorial, () => progress.persist(), () => inputMode.kind === 'touch');
+  const tutorial = new Tutorial(
+    parseTutorial(tutorialJson), save.tutorial, () => progress.persist(), () => inputMode.kind === 'touch',
+    () => settings.showHints, () => bus.emit('settings:changed', { showHints: false }),
+  );
   linkTutorial(bus, tutorial);
   mountHintChip(tutorial);
   const ctx: GameContext = {
@@ -112,7 +124,9 @@ async function boot(): Promise<void> {
 
   // Settings changes are persisted and broadcast by the bus itself.
   bus.on('settings:changed', (patch) => {
+    const hintsBack = patch.showHints === true && !settings.showHints;
     settings = applySettingsPatch(settings, patch);
+    if (hintsBack) tutorial.reenable();
     save.settings = settings;
     writeSave(save);
     audio.applySettings(settings);
@@ -133,7 +147,16 @@ async function boot(): Promise<void> {
   scenes.register('summary', () => new SummaryScene());
   scenes.register('draft', () => new DraftScene());
   scenes.register('ending', () => new EndingScene());
+  scenes.register('intro', () => new IntroScene());
+  scenes.register('credits', () => new CreditsScene());
   const flow = new GameFlow(bus, progress, REGIONS, PROGRESSION.rating);
+  // Pause menu + a frozen game: no scene updates, no CSS animations, no sound while paused. Any scene change closes the menu.
+  mountPauseMenu(ctx);
+  pause.onChange((p) => {
+    document.body.classList.toggle('is-paused', p);
+    audio.mute(p);
+  });
+  bus.on('scene:change', () => pause.set('menu', false));
   if (debug) {
     mountFlowDebug(debug, flow, progress, scenes);
     const mem = view.renderer.info.memory;
@@ -151,7 +174,7 @@ async function boot(): Promise<void> {
 
   const loop = new Loop((dt, elapsed) => {
     if (input.pressed('fullscreen')) fullscreen.toggle();
-    if (input.pressed('pause') && !pause.has('orientation')) pause.toggle('menu');
+    if (input.pressed('pause')) togglePauseMenu(scenes.current?.id, pause);
     if (!pause.paused) tutorial.update(dt);
     scenes.frame(dt, elapsed);
     debug?.frame(dt);

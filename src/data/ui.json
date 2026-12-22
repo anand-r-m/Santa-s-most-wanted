@@ -3,11 +3,6 @@
     "title": "Rotate your phone",
     "body": "Santa needs landscape to sneak around."
   },
-  "paused": {
-    "title": "Paused",
-    "body": "Take a breath. The kids are still asleep.",
-    "resume": "Resume"
-  },
   "hints": [
     {
       "keys": [

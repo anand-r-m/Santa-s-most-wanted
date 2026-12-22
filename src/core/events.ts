@@ -3,13 +3,14 @@
 import type { FlowEvent, FlowState } from './gameFlow';
 
 export type SceneId =
-  | 'title' | 'intro' | 'home' | 'exterior' | 'interior' | 'duel' | 'boss' | 'summary' | 'draft' | 'ending' | 'gallery';
+  | 'title' | 'intro' | 'credits' | 'home' | 'exterior' | 'interior' | 'duel' | 'boss' | 'summary' | 'draft' | 'ending' | 'gallery';
 
 export interface SettingsPatch {
   musicVolume?: number;
   sfxVolume?: number;
   outline?: boolean;
   reduceShake?: boolean;
+  showHints?: boolean;
 }
 
 export interface GameEvents {
@@ -72,6 +73,8 @@ export interface GameEvents {
   'duel:telegraph': { move: string };
   'boss:music': { active: boolean; phase: 1 | 2 | 3 };
   'boss:phase': { phase: 1 | 2 | 3 };
+  /** An elf was untied in the North Pole yard (counts toward the ending results). */
+  'elf:rescued': { elfId: string };
   'combat:defeated': { x: number; z: number; enemyId: string };
   /** After the system accepted delivery:complete. */
   'delivery:done': { houseId: string; giftsLeft: number; total: number };

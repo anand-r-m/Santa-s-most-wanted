@@ -1,0 +1,91 @@
+{
+  "_note": "Pause menu, the extra settings rows, the controls reference and the How to play card. Every line of text lives here.",
+  "pause": {
+    "title": "Paused",
+    "resume": "Resume",
+    "restart": "Restart region",
+    "settings": "Settings",
+    "howto": "How to play",
+    "quit": "Quit to home",
+    "note": "Everything is frozen while paused, the dawn timer too.",
+    "restartConfirm": { "title": "Restart this region?", "body": "The night starts over. Your upgrades and unlocks stay.", "yes": "Restart", "no": "Keep playing" },
+    "quitConfirm": { "title": "Quit to the home screen?", "body": "Progress in this region is lost.", "yes": "Quit", "no": "Keep playing" },
+    "introConfirm": { "title": "Leave this night and replay the intro?", "body": "Progress in this region is lost.", "yes": "Replay intro", "no": "Keep playing" }
+  },
+  "settings": {
+    "hints": "Show tutorial hints",
+    "hintsHint": "Turning them back on replays the Region 1 tips.",
+    "replayIntro": "Replay intro",
+    "replayIntroButton": "Watch",
+    "controls": "Controls",
+    "controlsButton": "View",
+    "credits": "Credits",
+    "creditsButton": "Roll",
+    "iosTitle": "Add to Home Screen (iPhone)",
+    "iosSteps": [
+      "Tap the Share button in Safari.",
+      "Choose “Add to Home Screen”.",
+      "Open the game from the new icon: it runs fullscreen."
+    ]
+  },
+  "controls": {
+    "title": "Controls",
+    "keyboardTitle": "Keyboard",
+    "touchTitle": "Touch",
+    "close": "Back",
+    "keyboard": [
+      { "keys": ["W", "A", "S", "D"], "label": "Move (arrow keys too)" },
+      { "keys": ["Shift"], "label": "Dash / run" },
+      { "keys": ["E"], "label": "Interact: deliver, open, read" },
+      { "keys": ["C"], "label": "Tiptoe (inside houses)" },
+      { "keys": ["Tab"], "label": "Hold: peek at the whole house" },
+      { "keys": ["J", "Space"], "label": "Attack (duels)" },
+      { "keys": ["1", "2", "3"], "label": "Abilities (duels)" },
+      { "keys": ["Esc"], "label": "Pause" },
+      { "keys": ["F"], "label": "Fullscreen" }
+    ],
+    "touch": [
+      { "icon": "🕹️", "label": "Left thumb: move. A gentle push tiptoes." },
+      { "icon": "💨", "label": "DASH: run, or dodge in duels" },
+      { "icon": "🎁", "label": "USE: appears near chimneys, letters, gifts" },
+      { "icon": "🍬", "label": "HIT: attack in duels" },
+      { "icon": "1 2 3", "label": "Ability buttons (duels)" },
+      { "icon": "MAP", "label": "Hold: peek at the whole house" },
+      { "icon": "II", "label": "Pause" }
+    ]
+  },
+  "howto": {
+    "title": "How to play",
+    "close": "Got it",
+    "controlsTitle": "Controls",
+    "panels": [
+      {
+        "icon": "🏘️",
+        "title": "Outside",
+        "lines": [
+          { "text": "Sneak. Stay out of the glowing vision cones; hedges, crates and sheds block sight.", "touch": "Sneak. Stay out of the glowing vision cones; hedges, crates and sheds block sight." },
+          { "text": "Walk to a marked chimney and press E to deliver. Locked? Beat the riddle.", "touch": "Walk to a marked chimney and tap USE to deliver. Locked? Beat the riddle." },
+          { "text": "Beat the dawn: deliver every gift before the sky turns gold.", "touch": "Beat the dawn: deliver every gift before the sky turns gold." }
+        ]
+      },
+      {
+        "icon": "🏠",
+        "title": "Inside",
+        "lines": [
+          { "text": "Tiptoe (hold C): squeaky toys and heavy feet wake the kid.", "touch": "Tiptoe (push the stick gently): squeaky toys and heavy feet wake the kid." },
+          { "text": "Read the kid's letter, then pick the right gift at the tree.", "touch": "Read the kid's letter, then pick the right gift at the tree." },
+          { "text": "Escape up the chimney. Hide from the grown-ups.", "touch": "Escape up the chimney. Hide from the grown-ups." }
+        ]
+      },
+      {
+        "icon": "⚔️",
+        "title": "Duels",
+        "lines": [
+          { "text": "Caught by an agent? It's a duel. Dash through the glowing attacks.", "touch": "Caught by an agent? It's a duel. Tap DASH through the glowing attacks." },
+          { "text": "Chain hits into a combo and use your abilities (1, 2, 3).", "touch": "Chain hits into a combo and tap your abilities." },
+          { "text": "Cookies are your health. Out of cookies? You're arrested.", "touch": "Cookies are your health. Out of cookies? You're arrested." }
+        ]
+      }
+    ]
+  }
+}

@@ -3,7 +3,7 @@ import type { Settings } from './settings';
 import { RATING_ORDER, type RatingId } from '../systems/rating';
 
 export const SAVE_KEY = 'smw.save';
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 export interface SaveData {
   version: number;
@@ -22,6 +22,17 @@ export interface SaveData {
   gameComplete?: boolean;
   /** Placeholder flag unlocked on game completion. */
   newGamePlus?: boolean;
+  /** The "Breaking news" intro has played (it only auto-plays on a new game). */
+  introSeen: boolean;
+  /** Per completed region: what the best run delivered / won (for the ending's results). */
+  stats: Record<string, RegionStats>;
+}
+
+export interface RegionStats {
+  delivered: number;
+  right: number;
+  duelsWon: number;
+  elves: number;
 }
 
 export interface TutorialSave {
@@ -45,7 +56,7 @@ function defaultStorage(): StorageLike | null {
 }
 
 export function freshSave(settings: Settings, starters: readonly string[] = []): SaveData {
-  return { version: SAVE_VERSION, settings: { ...settings }, completed: {}, upgrades: [], abilities: [...starters], loadout: [...starters].slice(0, 3), tutorial: { seen: [], skipped: false, done: false }, gameComplete: false, newGamePlus: false };
+  return { version: SAVE_VERSION, settings: { ...settings }, completed: {}, upgrades: [], abilities: [...starters], loadout: [...starters].slice(0, 3), tutorial: { seen: [], skipped: false, done: false }, gameComplete: false, newGamePlus: false, introSeen: false, stats: {} };
 }
 
 const strings = (x: unknown): string[] => (Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : []);
@@ -55,6 +66,18 @@ function parseCompleted(x: unknown): Record<string, RatingId> {
   const out: Record<string, RatingId> = {};
   if (typeof x === 'object' && x !== null && !Array.isArray(x)) {
     for (const [k, v] of Object.entries(x)) if (RATING_ORDER.includes(v as RatingId)) out[k] = v as RatingId;
+  }
+  return out;
+}
+
+function parseStats(x: unknown): Record<string, RegionStats> {
+  const out: Record<string, RegionStats> = {};
+  if (typeof x !== 'object' || x === null || Array.isArray(x)) return out;
+  const n = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
+  for (const [k, v] of Object.entries(x)) {
+    if (typeof v !== 'object' || v === null) continue;
+    const o = v as Record<string, unknown>;
+    out[k] = { delivered: n(o.delivered), right: n(o.right), duelsWon: n(o.duelsWon), elves: n(o.elves) };
   }
   return out;
 }
@@ -86,6 +109,9 @@ export function migrateSave(raw: unknown, defaults: Settings, starters: readonly
     tutorial: parseTutorial(p.tutorial),
     gameComplete: p.gameComplete === true,
     newGamePlus: p.newGamePlus === true,
+    // v3 saves have no intro flag: a player who already finished a region has long since seen it.
+    introSeen: p.introSeen === true || (version < 4 && Object.keys(parseCompleted(p.completed)).length > 0),
+    stats: parseStats(p.stats),
   };
 }
 

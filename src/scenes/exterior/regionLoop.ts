@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import { pausableTimeout } from '../../core/pausableTimer';
 import type { GameContext } from '../Scene';
 import type { Level } from '../../world/levelLoader';
 import type { BuiltLevel } from '../../world/levelBuilder';
@@ -34,7 +35,7 @@ export class RegionLoop {
   readonly gifts: GiftLedger;
   /** Spotted / woken / duels won, for the dawn summary. */
   readonly stats: RunStats;
-  private doneTimer: ReturnType<typeof setTimeout> | null = null;
+  private doneTimer: (() => void) | null = null;
   private markers: TargetMarkers;
   readonly trip: ChimneyTrip;
   private tripView: ChimneyTripView;
@@ -67,9 +68,9 @@ export class RegionLoop {
       ctx.bus.on('region:complete', ({ secondsLeft, delivered, total }) => {
         const result: RegionResult = {
           regionId, delivered, total, secondsLeft, dawnSeconds: level.dawnSeconds, right: this.gifts.correct, gifts: this.gifts.records,
-          spotted: this.stats.spotted, woken: this.stats.woken, duelsWon: this.stats.duelsWon,
+          spotted: this.stats.spotted, woken: this.stats.woken, duelsWon: this.stats.duelsWon, elves: this.stats.elves,
         };
-        this.doneTimer = setTimeout(() => ctx.bus.emit('flow:event', { type: 'regionDone', result }), 900);
+        this.doneTimer = pausableTimeout(() => ctx.bus.emit('flow:event', { type: 'regionDone', result }), 900);
       }),
     );
     const d = ctx.debug;
@@ -120,7 +121,7 @@ export class RegionLoop {
     this.markers.dispose();
     this.gifts.dispose();
     this.stats.dispose();
-    if (this.doneTimer) clearTimeout(this.doneTimer);
+    this.doneTimer?.();
     this.system.dispose();
   }
 }

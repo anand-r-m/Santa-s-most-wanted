@@ -60,11 +60,23 @@ export class Tutorial {
   /** Called with the chip text (or null when it goes away). */
   onShow: (text: string | null) => void = () => {};
 
-  constructor(readonly cfg: TutorialConfig, private save: TutorialSave, private persist: () => void, private touch: () => boolean) {}
+  /** `enabled` = the "Show tutorial hints" setting; `onSkip` lets the "Skip tips" button switch that setting off. */
+  constructor(
+    readonly cfg: TutorialConfig, private save: TutorialSave, private persist: () => void, private touch: () => boolean,
+    private enabled: () => boolean = () => true, private onSkip: () => void = () => {},
+  ) {}
 
-  /** Tips are on for the first run of the tutorial region unless skipped or finished. */
+  /** Tips are on for the first run of the tutorial region unless switched off, skipped or finished. */
   get active(): boolean {
-    return this.region && !this.save.skipped && !this.save.done;
+    return this.region && this.enabled() && !this.save.skipped && !this.save.done;
+  }
+
+  /** The settings toggle went back ON: the Region 1 tips come again. */
+  reenable(): void {
+    this.save.skipped = false;
+    this.save.done = false;
+    this.save.seen.length = 0;
+    this.persist();
   }
 
   /** True while the hint hasn't been shown yet (so scenes can skip their own duplicate toast). */
@@ -104,6 +116,7 @@ export class Tutorial {
     this.save.skipped = true;
     this.persist();
     this.clear();
+    this.onSkip();
   }
 
   fire(t: Trigger): void {

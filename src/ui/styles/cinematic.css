@@ -1,0 +1,79 @@
+/* Cutscene layer (intro + ending): captions, cover wipes, the Skip button, the news graphics, the audit notice and the results card. */
+#ui .cine { pointer-events: auto; z-index: 20; overflow: hidden; font-family: var(--font-ui); color: var(--snow); }
+.cine-tap { position: absolute; inset: 0; }
+.cine-skip {
+  position: absolute; top: max(12px, var(--safe-top)); right: max(14px, var(--safe-right)); z-index: 5; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; cursor: pointer;
+  font-family: var(--font-display); font-size: 18px; letter-spacing: 1px; color: var(--snow); background: rgba(15, 22, 48, 0.78); box-shadow: 0 0 0 2px rgba(232, 240, 255, 0.55);
+}
+.cine-skip:hover, .cine-skip:focus-visible { background: var(--santa-red); outline: none; }
+.cine.showing-results .cine-skip, .cine.showing-results .cine-tap { display: none; }
+
+.cine-caps { position: absolute; left: 0; right: 0; bottom: max(22px, calc(var(--safe-bottom) + 12px)); display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.cine-cap { max-width: min(92vw, 780px); padding: 8px 18px; border-radius: 10px; background: rgba(15, 22, 48, 0.86); font-weight: 800; font-size: clamp(15px, 2.6vh, 22px); text-align: center; line-height: 1.25; animation: cap-in 0.25s ease-out; }
+.cine-cap b { color: var(--gold); font-weight: 900; }
+@keyframes cap-in { from { opacity: 0; transform: translateY(8px); } }
+.cine-bigs { position: absolute; left: 0; right: 0; top: 10%; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.cine-big {
+  font-family: var(--font-display); font-size: clamp(34px, 11vh, 96px); line-height: 1; text-align: center; color: var(--beard-white); max-width: 92vw;
+  -webkit-text-stroke: 8px var(--night-navy); paint-order: stroke fill; text-shadow: 0 6px 0 var(--night-navy); animation: big-in 0.35s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes big-in { from { opacity: 0; transform: scale(1.7); } }
+.cine-cover { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: #000; }
+.cine-cover[data-colour='white'] { background: radial-gradient(ellipse at 50% 50%, #fff 40%, #FFE9B0 100%); }
+
+/* Intro beat 1: LIVE tag, BREAKING bar and scrolling ticker. */
+.news[hidden] { display: none; }
+.news-live { position: absolute; top: max(14px, var(--safe-top)); left: max(16px, var(--safe-left)); padding: 4px 14px; background: var(--santa-red); font-family: var(--font-display); font-size: clamp(14px, 3vh, 22px); border-radius: 4px; pointer-events: none; }
+.news-lower { position: absolute; left: 0; right: 0; bottom: clamp(70px, 14vh, 130px); pointer-events: none; }
+.news-red { display: flex; align-items: center; background: var(--santa-red); height: clamp(34px, 8vh, 64px); padding-right: 16px; overflow: hidden; }
+.news-breaking { background: var(--deep-red); height: 100%; display: flex; align-items: center; padding: 0 clamp(10px, 2vw, 24px); font-family: var(--font-display); font-size: clamp(14px, 3.4vh, 26px); }
+.news-headline { padding-left: clamp(10px, 2vw, 22px); font-family: var(--font-display); font-size: clamp(15px, 3.6vh, 30px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.news-net { background: var(--gast-yellow); color: var(--ink-black); font-family: var(--font-mono); font-weight: 700; font-size: clamp(10px, 2vh, 16px); padding: 3px clamp(10px, 2vw, 18px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.news-ticker { background: var(--ink-black); height: clamp(22px, 4.6vh, 36px); overflow: hidden; display: flex; align-items: center; }
+.news-track { display: flex; white-space: nowrap; will-change: transform; }
+.news-ticker-text { font-family: var(--font-mono); font-weight: 700; font-size: clamp(11px, 2.4vh, 19px); color: var(--gast-yellow); padding-right: 2em; }
+
+/* Intro beat 2: the NAUGHTY stamp thumps onto the poster. */
+.intro-stamp { position: absolute; right: 18%; top: 38%; padding: 2px 14px; border: 5px solid var(--santa-red); color: var(--santa-red); font-family: var(--font-paper); font-size: clamp(22px, 6vh, 52px); transform: rotate(-14deg) scale(3); opacity: 0; pointer-events: none; background: rgba(247, 243, 234, 0.25); }
+.intro-stamp.on { opacity: 1; transform: rotate(-14deg) scale(1); transition: transform 0.14s ease-in, opacity 0.08s; }
+
+/* Ending: the notice that lands on the doormat. */
+.end-notice { position: absolute; left: 50%; top: 14%; width: min(420px, 78vw); transform: translateX(-50%) rotate(-4deg) scale(0.4); opacity: 0; pointer-events: none; background: var(--paper); color: var(--ink-black); text-align: center; padding: 70px 20px 22px; box-shadow: 0 10px 0 var(--paper-shade); }
+.end-notice::before { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 58%); background: #E8DCC4; }
+.end-notice.on { opacity: 1; transform: translateX(-50%) rotate(-4deg) scale(1); transition: transform 0.18s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.1s; }
+.en-seal { position: absolute; left: 50%; top: 30px; transform: translate(-50%, 0); width: 66px; height: 66px; border-radius: 50%; background: var(--santa-red); color: var(--paper); font-family: var(--font-paper); font-size: 12px; display: flex; align-items: center; justify-content: center; z-index: 1; }
+.en-title { position: relative; font-family: var(--font-paper); font-size: clamp(22px, 4.4vh, 34px); }
+.en-sub { position: relative; font-family: var(--font-mono); font-weight: 700; font-size: clamp(13px, 2.4vh, 18px); letter-spacing: 4px; margin-top: 4px; }
+.en-tag { position: absolute; right: -18px; top: -14px; transform: rotate(14deg); background: var(--gast-yellow); font-family: var(--font-mono); font-weight: 700; font-size: 13px; padding: 4px 12px; z-index: 1; }
+
+/* Ending results card (gift-wrap + kraft, same family as the dawn summary). */
+.er-wrap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(15, 22, 48, 0.62); animation: modal-in 0.4s ease-out; }
+.er-card { position: relative; width: min(480px, 92vw); max-height: 94vh; padding: 12px; border-radius: 16px; background: repeating-linear-gradient(45deg, #D6342E 0 14px, #C42F2A 14px 28px); box-shadow: 0 8px 0 var(--deep-red); }
+.er-ribbon { position: absolute; top: 0; bottom: 0; right: 36px; width: 16px; background: var(--gold); }
+.er-inner { position: relative; background: var(--beard-white); color: var(--cocoa-ink); border-radius: 10px; padding: 16px 24px; display: flex; flex-direction: column; gap: 6px; }
+.er-kicker { font-weight: 900; font-size: 12px; letter-spacing: 3px; color: var(--kraft-shade); }
+.er-title { font-family: var(--font-display); font-size: 32px; line-height: 1; margin-bottom: 4px; }
+.er-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 2px dashed #E8DCC4; animation: er-row 0.3s ease-out both; }
+@keyframes er-row { from { opacity: 0; transform: translateX(-14px); } }
+.er-key { font-weight: 800; font-size: 17px; }
+.er-val { font-family: var(--font-display); font-size: 28px; }
+.er-chip { font-family: var(--font-display); font-size: 17px; color: var(--beard-white); padding: 3px 12px; border-radius: 999px; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+.er-stamp { position: absolute; right: max(18px, calc(50% - 300px)); top: calc(50% - 150px); border: 6px solid; border-radius: 6px; padding: 6px 14px; text-align: center; font-family: var(--font-paper); font-size: 24px; line-height: 1.05; transform: rotate(8deg) scale(3); opacity: 0; pointer-events: none; background: rgba(247, 243, 234, 0.92); }
+.er-stamp.on { opacity: 1; transform: rotate(8deg) scale(1); transition: transform 0.14s ease-in, opacity 0.1s; }
+.er-go { position: absolute; left: 50%; bottom: max(18px, var(--safe-bottom)); transform: translateX(-50%); }
+.er-go:hover { transform: translateX(-50%) translateY(-2px); }
+.er-go:active { transform: translateX(-50%) translateY(5px); }
+
+@media (max-height: 500px) {
+  .cine-skip { min-height: 38px; font-size: 15px; padding: 0 14px; }
+  .cine-cap { padding: 5px 12px; }
+  .er-card { padding: 8px; }
+  .er-inner { padding: 8px 16px; gap: 2px; }
+  .er-title { font-size: 22px; }
+  .er-key { font-size: 13px; }
+  .er-val { font-size: 20px; }
+  .er-row { padding: 2px 0; }
+  .er-stamp { font-size: 16px; right: 12px; top: 20%; border-width: 4px; }
+  .er-go { bottom: 6px; min-height: 40px; font-size: 17px; }
+  .end-notice { top: 8%; padding-top: 56px; }
+}

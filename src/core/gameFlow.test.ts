@@ -10,11 +10,11 @@ import { ABILITY_IDS } from '../systems/combat/combatConfig';
 import type { RegionResult } from '../systems/runStats';
 import type { Settings } from './settings';
 
-const defaults: Settings = { musicVolume: 0.5, sfxVolume: 0.5, outline: true, reduceShake: false };
+const defaults: Settings = { musicVolume: 0.5, sfxVolume: 0.5, outline: true, reduceShake: false, showHints: true };
 const starters = PROGRESSION.starterAbilities;
 
 const result = (regionId: string, over: Partial<RegionResult> = {}): RegionResult => ({
-  regionId, delivered: 5, total: 5, secondsLeft: 180, dawnSeconds: 360, right: 5, gifts: [], spotted: 0, woken: 0, duelsWon: 0, ...over,
+  regionId, delivered: 5, total: 5, secondsLeft: 180, dawnSeconds: 360, right: 5, gifts: [], spotted: 0, woken: 0, duelsWon: 0, elves: 0, ...over,
 });
 
 function mem(): StorageLike & { m: Map<string, string> } {
@@ -22,9 +22,10 @@ function mem(): StorageLike & { m: Map<string, string> } {
   return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v), removeItem: (k) => void m.delete(k) };
 }
 
-function setup(regions = REGIONS, storage = mem()) {
+function setup(regions = REGIONS, storage = mem(), introSeen = true) {
   const bus = new EventBus();
   const save: SaveData = loadSave(defaults, storage, starters);
+  save.introSeen = introSeen;
   const progress = new Progress(save, { regions, upgrades: UPGRADES, starters, allAbilities: [...ABILITY_IDS], write: (d) => writeSave(d, storage) });
   const flow = new GameFlow(bus, progress, regions, PROGRESSION.rating);
   const scenes: { to: string; params?: Record<string, unknown> }[] = [];
@@ -33,7 +34,7 @@ function setup(regions = REGIONS, storage = mem()) {
 }
 
 const guards = (over: Partial<FlowGuards> = {}): FlowGuards => ({
-  canEnter: () => true, routeDone: () => false, summarise: (r) => ({ result: r, rating: 'nice', newAbility: null, newBest: true }), ...over,
+  canEnter: () => true, routeDone: () => false, needsIntro: () => false, summarise: (r) => ({ result: r, rating: 'nice', newAbility: null, newBest: true }), ...over,
 });
 
 describe('flowStep (pure transitions)', () => {
@@ -51,7 +52,30 @@ describe('flowStep (pure transitions)', () => {
   });
   it('the draft leads to the ending once the whole route is done, and the ending back to the map', () => {
     expect(flowStep(s('draft'), { type: 'draftDone' }, guards({ routeDone: () => true })).name).toBe('ending');
-    expect(flowStep(s('ending'), { type: 'endingDone' }, guards()).name).toBe('home');
+    expect(flowStep(s('ending'), { type: 'endingDone' }, guards()).name).toBe('credits');
+    expect(flowStep(s('credits'), { type: 'creditsDone' }, guards()).name).toBe('home');
+  });
+  it('a new game shows the intro before the region; skipping or finishing it leads to the same place', () => {
+    const g = guards({ needsIntro: () => true });
+    const st = flowStep({ name: 'home' }, { type: 'fly', regionId: 'r1' }, g);
+    expect(st).toEqual({ name: 'intro', regionId: 'r1' });
+    expect(flowStep(st, { type: 'introDone' }, g)).toEqual({ name: 'region', regionId: 'r1', attempt: 1 });
+    expect(flowStep({ name: 'home' }, { type: 'fly', regionId: 'r1' }, guards()).name).toBe('region');
+  });
+  it('the intro replayed from settings goes back to the home screen, and from the pause menu too', () => {
+    const replay = flowStep({ name: 'home' }, { type: 'replayIntro' }, guards());
+    expect(replay).toEqual({ name: 'intro', regionId: null });
+    expect(flowStep(replay, { type: 'introDone' }, guards())).toEqual({ name: 'home' });
+    expect(flowStep(s('region'), { type: 'replayIntro' }, guards())).toEqual({ name: 'intro', regionId: null });
+    expect(flowStep(s('summary'), { type: 'replayIntro' }, guards()).name).toBe('summary');
+  });
+  it('credits can be opened from the home screen and always end on it', () => {
+    expect(flowStep({ name: 'home' }, { type: 'viewCredits' }, guards()).name).toBe('credits');
+    expect(flowStep(s('region'), { type: 'viewCredits' }, guards()).name).toBe('region');
+    expect(flowStep(s('credits'), { type: 'toHome' }, guards()).name).toBe('home');
+  });
+  it('quitting from a region goes home', () => {
+    expect(flowStep(s('region'), { type: 'toHome' }, guards()).name).toBe('home');
   });
   it('after the finale, replaying an earlier region drafts back home (BUGS.md B26)', () => {
     const g = guards({ routeDone: (id) => id === 'r4' });
@@ -149,7 +173,47 @@ describe('GameFlow', () => {
     }
     expect(flow.state.name).toBe('ending');
     flow.dispatch({ type: 'endingDone' });
+    expect(flow.state.name).toBe('credits');
+    flow.dispatch({ type: 'creditsDone' });
     expect(flow.state.name).toBe('home');
+  });
+  it('whole game: new game → intro → R1 … finale → ending → credits → home, and replays afterwards go home (B26)', () => {
+    const all = parseRegions({ regions: REGIONS.map((r) => ({ ...r, level: r.level ?? 'r1_village', available: true })) });
+    const { flow, scenes, progress } = setup(all, mem(), false);
+    expect(progress.needsIntro).toBe(true);
+    flow.dispatch({ type: 'fly', regionId: all[0]!.id });
+    expect(flow.state).toEqual({ name: 'intro', regionId: all[0]!.id });
+    expect(progress.needsIntro).toBe(false);
+    flow.dispatch({ type: 'introDone' });
+    expect(flow.state.name).toBe('region');
+    for (const [i, r] of all.entries()) {
+      if (i > 0) flow.dispatch({ type: 'fly', regionId: r.id });
+      flow.dispatch({ type: 'regionDone', result: result(r.id, { elves: r.id === 'r4_pole' ? 5 : 0 }) });
+      flow.dispatch({ type: 'summaryContinue' });
+      flow.dispatch({ type: 'draftDone' });
+    }
+    flow.dispatch({ type: 'endingDone' });
+    flow.dispatch({ type: 'creditsDone' });
+    expect(scenes.map((x) => x.to)).toEqual([
+      'intro', 'exterior', 'summary', 'draft', 'home', ...all.slice(1).flatMap(() => ['exterior', 'summary', 'draft', 'home']).slice(0, -1), 'ending', 'credits', 'home',
+    ]);
+    // Replaying R1 after the finale: no intro, no ending.
+    flow.dispatch({ type: 'fly', regionId: all[0]!.id });
+    flow.dispatch({ type: 'regionDone', result: result(all[0]!.id) });
+    flow.dispatch({ type: 'summaryContinue' });
+    flow.dispatch({ type: 'draftDone' });
+    expect(flow.state.name).toBe('home');
+    expect(progress.totals().elves).toBe(5);
+  });
+  it('a skipped intro never comes back, but a progress reset makes the next PLAY a new game again', () => {
+    const { flow, progress } = setup(REGIONS, mem(), false);
+    flow.dispatch({ type: 'fly', regionId: 'r1_village' });
+    flow.dispatch({ type: 'introDone' });
+    flow.dispatch({ type: 'toHome' });
+    flow.dispatch({ type: 'fly', regionId: 'r1_village' });
+    expect(flow.state.name).toBe('region');
+    progress.reset();
+    expect(progress.needsIntro).toBe(true);
   });
   it('debug: forceComplete finishes a region from any state', () => {
     const { flow } = setup();

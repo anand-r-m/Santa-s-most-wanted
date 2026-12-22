@@ -240,6 +240,7 @@ export class ExteriorScene implements Scene {
             spotted: st.spotted,
             woken: st.woken,
             duelsWon: st.duelsWon + 1,
+            elves: this.northPole.rescue.count,
           },
         });
         return;

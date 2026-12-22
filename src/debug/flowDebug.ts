@@ -14,13 +14,15 @@ export function mountFlowDebug(d: DebugOverlay, flow: GameFlow, p: Progress, sce
     const total = REGIONS.find((r) => r.id === id)?.gifts ?? 5;
     return { regionId: id === 'debug' ? REGIONS[0]!.id : id, delivered: total, total, secondsLeft: 90, dawnSeconds: 360, right: Math.max(0, total - 1), gifts: [
       { houseId: 'h1', kid: 'Arjun', wantedId: 'telescope', gotId: 'socks', correct: false, line: 'Arjun wanted a telescope. Arjun got socks.' },
-    ], spotted: 1, woken: 0, duelsWon: 1 };
+    ], spotted: 1, woken: 0, duelsWon: 1, elves: id === 'r4_pole' ? 5 : 0 };
   };
   let upIdx = 0;
   d.info('flow', () => `${flow.state.name}${'regionId' in flow.state ? ` (${flow.state.regionId})` : ''} · scenes ${scenes.depth} · done [${[...p.completed].join(', ')}]`);
   d.info('progress', () => `upgrades [${p.upgrades.join(', ')}] · abilities [${p.abilities.join(', ')}] · loadout [${p.loadout.join(', ')}]`);
   d.button('flow: home', () => flow.dispatch({ type: 'goto', to: 'home' }));
   d.button('flow: draft', () => flow.dispatch({ type: 'goto', to: 'draft' }));
+  d.button('flow: intro', () => flow.dispatch({ type: 'goto', to: 'intro' }));
+  d.button('flow: credits', () => flow.dispatch({ type: 'goto', to: 'credits' }));
   d.button('flow: ending', () => flow.dispatch({ type: 'goto', to: 'ending' }));
   d.button('complete region', () => flow.dispatch({ type: 'forceComplete', result: fakeResult() }));
   d.button('upgrade +', () => {

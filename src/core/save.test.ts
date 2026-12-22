@@ -3,7 +3,7 @@ import { loadSave, writeSave, SAVE_KEY, SAVE_VERSION, type StorageLike } from '.
 import { applySettingsPatch, parseSettings, type Settings } from './settings';
 import settingsJson from '../data/settings.json';
 
-const defaults: Settings = { musicVolume: 0.5, sfxVolume: 0.5, outline: true, reduceShake: false };
+const defaults: Settings = { musicVolume: 0.5, sfxVolume: 0.5, outline: true, reduceShake: false, showHints: true };
 
 function mem(): StorageLike & { m: Map<string, string> } {
   const m = new Map<string, string>();
@@ -67,6 +67,39 @@ describe('save', () => {
     const s = mem();
     s.setItem(SAVE_KEY, '{nope');
     expect(loadSave(defaults, s, starters).completed).toEqual({});
+  });
+
+  it('v4 fields round-trip: the intro flag and the per-region stats; junk stats are cleaned', () => {
+    const s = mem();
+    const d = loadSave(defaults, s, starters);
+    d.introSeen = true;
+    d.stats['r1_village'] = { delivered: 5, right: 4, duelsWon: 1, elves: 0 };
+    writeSave(d, s);
+    expect(loadSave(defaults, s, starters).stats).toEqual({ r1_village: { delivered: 5, right: 4, duelsWon: 1, elves: 0 } });
+    expect(loadSave(defaults, s, starters).introSeen).toBe(true);
+    s.setItem(SAVE_KEY, JSON.stringify({ version: 4, stats: { a: { delivered: -3, right: 'x', duelsWon: 2.9 }, b: 7 } }));
+    const m = loadSave(defaults, s, starters);
+    expect(m.stats).toEqual({ a: { delivered: 0, right: 0, duelsWon: 2, elves: 0 } });
+    expect(m.introSeen).toBe(false);
+  });
+
+  it('a v3 save that already finished a region does not get the intro again', () => {
+    const s = mem();
+    s.setItem(SAVE_KEY, JSON.stringify({ version: 3, completed: { r1_village: 'nice' } }));
+    expect(loadSave(defaults, s, starters).introSeen).toBe(true);
+    s.setItem(SAVE_KEY, JSON.stringify({ version: 3 }));
+    expect(loadSave(defaults, s, starters).introSeen).toBe(false);
+  });
+
+  it('settings persist across a reload: volumes, reduce shake and the tutorial-hints toggle', () => {
+    const s = mem();
+    const d = loadSave(defaults, s, starters);
+    d.settings = applySettingsPatch(d.settings, { musicVolume: 0.2, sfxVolume: 0.9, reduceShake: true, showHints: false });
+    writeSave(d, s);
+    expect(loadSave(defaults, s, starters).settings).toEqual({ ...defaults, musicVolume: 0.2, sfxVolume: 0.9, reduceShake: true, showHints: false });
+    // An older save without the newer keys picks the defaults up.
+    s.setItem(SAVE_KEY, JSON.stringify({ version: 3, settings: { musicVolume: 0.4 } }));
+    expect(loadSave(defaults, s, starters).settings).toEqual({ ...defaults, musicVolume: 0.4 });
   });
 
   it('works without storage', () => {

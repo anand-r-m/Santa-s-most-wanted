@@ -188,6 +188,7 @@ export class NorthPoleView {
         vis.tape.visible = false;
         vis.running = true;
       }
+      this.ctx.bus.emit('elf:rescued', { elfId: done.elf.id });
       this.updateHud();
       this.showBanner(`Elf: "${done.elf.line}"`, 3.4);
       if (done.gateOpened && !this.gateOpened) {

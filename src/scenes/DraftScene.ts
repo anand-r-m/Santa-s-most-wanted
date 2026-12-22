@@ -36,7 +36,7 @@ export class DraftScene extends DomScene {
     this.hint = h('div', { class: 'draft-hint' }, picks.length ? T.hint : T.empty);
     const kids: HTMLElement[] = [h('div', { class: 'draft-kicker' }, T.kicker), h('div', { class: 'draft-title' }, T.title), row, this.hint];
     if (picks.length === 0) {
-      const skip = h('button', { class: 'btn btn-primary', type: 'button' }, PROGRESSION.text.ending.back);
+      const skip = h('button', { class: 'btn btn-primary', type: 'button' }, T.back);
       skip.addEventListener('click', () => this.flow({ type: 'draftDone' }));
       kids.push(skip);
     }

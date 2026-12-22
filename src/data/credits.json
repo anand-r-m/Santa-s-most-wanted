@@ -1,0 +1,37 @@
+{
+  "_note": "Credits. Every pack / track / font in docs/CREDITS.md must be listed here (a test checks it). `lines` = one name per row.",
+  "music": "music_title_snow_globe",
+  "scrollSpeed": 44,
+  "fastFactor": 3,
+  "title": ["SANTA'S", "MOST WANTED"],
+  "skipLabel": "Skip ›",
+  "holdHint": "Hold to speed up · Esc to skip",
+  "sections": [
+    { "role": "A game by", "lines": ["Anand R M"] },
+    { "role": "Made in 72 hours for", "lines": ["Slop and Drop (ACM Amrita)"] },
+    { "role": "Built with AI", "lines": ["Claude Code (Anthropic)"] },
+    { "role": "Design, code, sleigh maintenance", "lines": ["Anand R M & Claude"] },
+    { "role": "Tech", "lines": ["Three.js", "Vite", "Howler.js", "TypeScript", "glTF Transform (build time)"] },
+    { "role": "3D models (Kenney, CC0, kenney.nl)", "lines": ["Holiday Kit", "Mini Characters", "Furniture Kit", "City Kit (Commercial)", "City Kit (Suburban)", "City Kit (Roads)", "Nature Kit", "Particle Pack", "Blocky Characters (inspected, never shipped)"] },
+    { "role": "Sound effects & jingles (Kenney, CC0)", "lines": ["Interface Sounds", "Impact Sounds", "RPG Audio", "Music Jingles"] },
+    { "role": "Music (OpenGameArt, CC0)", "lines": [
+      "“Happy synths loop with slight christmas feeling” by 3xBlast",
+      "“Snow Globe” by Bobjt",
+      "“Super Santa Claus” by MintoDog",
+      "“Snow Stage” by MintoDog",
+      "“Every Xmas Merry Xmas” by congusbongus",
+      "“Village of Snow” by zesona",
+      "“Snowing Time!!” by SkyleTheFrench",
+      "“Cold Hands” by SkyleTheFrench"
+    ] },
+    { "role": "Fonts (SIL Open Font License)", "lines": ["Lilita One", "Nunito", "Special Elite", "Courier Prime", "Gochi Hand"] },
+    { "role": "Special thanks", "lines": ["Every aunty who ever asked about our salary"] }
+  ],
+  "closing": [
+    "Krampus appears courtesy of the Bounty Contractors' Union.",
+    "No tax agents were harmed. Several were gift-wrapped.",
+    "No Santas were audited in the making of this game. G.A.S.T. is fictional. Any resemblance to real taskforces is extremely suspicious."
+  ],
+  "theEnd": "Thanks for playing. Merry Christmas.",
+  "assetNote": "All third-party assets are CC0. Full list: docs/CREDITS.md"
+}

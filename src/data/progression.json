@@ -59,7 +59,8 @@
       "title": "Pick one",
       "hint": "Tap a card to inspect it, tap again to take it",
       "confirm": "Tap again to take it",
-      "empty": "You already own everything. Show-off."
+      "empty": "You already own everything. Show-off.",
+      "back": "Back to the map"
     },
     "loadout": {
       "title": "Duel loadout",
@@ -68,11 +69,6 @@
       "locked": "Unlocks after {region}",
       "close": "Done",
       "cooldown": "{n}s cooldown"
-    },
-    "ending": {
-      "title": "THE END",
-      "body": "Placeholder: the real ending arrives with M13.",
-      "back": "Back to the map"
     },
     "home": {
       "title1": "SANTA'S",
@@ -88,7 +84,8 @@
       "none": "none yet",
       "keys": "↑ ↓ choose · Enter select",
       "version": "v{v}",
-      "takeoff": "Santa is already at the sleigh…"
+      "takeoff": "Santa is already at the sleigh…",
+      "howto": "HOW TO PLAY"
     },
     "levels": {
       "title": "Levels",

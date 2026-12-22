@@ -7,8 +7,10 @@ export interface Settings {
   musicVolume: number;
   sfxVolume: number;
   outline: boolean;
-  /** Accessibility: no camera shake (M13 adds the toggle). */
+  /** Accessibility: no camera shake. */
   reduceShake: boolean;
+  /** Region-1 tutorial chips on/off (settings toggle "Show tutorial hints"). */
+  showHints: boolean;
 }
 
 export interface CameraConfig {
@@ -68,6 +70,7 @@ export function parseSettings(raw: Json, file = 'settings.json'): SettingsConfig
       sfxVolume: v.num(d.sfxVolume, 'defaults.sfxVolume', 0, 1),
       outline: v.bool(d.outline, 'defaults.outline'),
       reduceShake: v.optBool(d.reduceShake, 'defaults.reduceShake', false),
+      showHints: v.optBool(d.showHints, 'defaults.showHints', true),
     },
     camera: {
       pitchDeg: v.num(c.pitchDeg, 'camera.pitchDeg', 10, 89),
@@ -103,6 +106,7 @@ export function applySettingsPatch(s: Settings, p: SettingsPatch): Settings {
     sfxVolume: p.sfxVolume !== undefined ? clamp(p.sfxVolume) : s.sfxVolume,
     outline: p.outline ?? s.outline,
     reduceShake: p.reduceShake ?? s.reduceShake,
+    showHints: p.showHints ?? s.showHints,
   };
 }
 

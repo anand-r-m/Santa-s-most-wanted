@@ -14,18 +14,22 @@ export interface RegionResult {
   spotted: number;
   woken: number;
   duelsWon: number;
+  /** Elves untied (Region 4). */
+  elves: number;
 }
 
 export class RunStats {
   spotted = 0;
   woken = 0;
   duelsWon = 0;
+  elves = 0;
   private offs: (() => void)[];
 
   constructor(bus: EventBus) {
     this.offs = [
       bus.on('player:spotted', () => this.spotted++),
       bus.on('interior:kidWoke', () => this.woken++),
+      bus.on('elf:rescued', () => this.elves++),
       bus.on('duel:end', ({ outcome }) => {
         if (outcome === 'win') this.duelsWon++;
       }),

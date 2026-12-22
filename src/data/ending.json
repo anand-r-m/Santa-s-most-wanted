@@ -1,0 +1,184 @@
+{
+  "_note": "The victory ending: workshop → sunrise sleigh → the audit notice → results. ~18 s before the results screen. Shots are [x, y, z] metres.",
+  "music": "music_village_of_snow",
+  "skipLabel": "Skip ›",
+  "params": {
+    "coverEdge": 0.35,
+    "santaHeight": 1.8,
+    "elfHeight": 1.2,
+    "fireplaceWidth": 3.0,
+    "sheets": 16,
+    "sheetStart": 0.2,
+    "sheetGap": 0.26,
+    "sheetFlight": 0.9,
+    "sleighLength": 2.6,
+    "deerLength": 1.5,
+    "sleighRoll": 1.1,
+    "liftAt": 1.4,
+    "sunZ": -70,
+    "envelopeAt": 0.9,
+    "envelopeFall": 0.9,
+    "bellAt": 3.3,
+    "matWidth": 1.5,
+    "sleighRotY": 3.14159
+  },
+  "text": {
+    "noticeSeal": "G.A.S.T.",
+    "noticeTitle": "NOTICE OF AUDIT",
+    "noticeSub": "— NEXT YEAR —",
+    "noticeTag": "FINAL REMINDER",
+    "resultsKicker": "THE FINAL TALLY",
+    "resultsTitle": "Santa's record",
+    "gifts": "Gifts delivered",
+    "right": "RIGHT gifts",
+    "duels": "Duels won",
+    "elves": "Elves rescued",
+    "rating": "Overall rating",
+    "continue": "Roll credits ›"
+  },
+  "beats": [
+    {
+      "id": "fire",
+      "seconds": 5.5,
+      "cover": "black",
+      "shots": [
+        {
+          "from": [
+            0.6,
+            1.7,
+            5.2
+          ],
+          "to": [
+            0.1,
+            1.55,
+            4.0
+          ],
+          "look": [
+            0,
+            1.2,
+            -2
+          ],
+          "ease": "out",
+          "fov": 40
+        }
+      ],
+      "captions": [
+        {
+          "at": 0.5,
+          "until": 3.2,
+          "text": "Form 99-X, filed directly into the fireplace."
+        },
+        {
+          "at": 3.3,
+          "until": 5.4,
+          "text": "…I'm invoicing for overtime.",
+          "speaker": "Krampus (somewhere, dazed)"
+        }
+      ],
+      "sfx": [
+        {
+          "at": 0.4,
+          "id": "rpg_book_flip1"
+        },
+        {
+          "at": 1.2,
+          "id": "jingle_pizzi07"
+        }
+      ]
+    },
+    {
+      "id": "sleigh",
+      "seconds": 6,
+      "cover": "black",
+      "captions": [
+        {
+          "at": 3.2,
+          "until": 5.9,
+          "text": "Every gift delivered. Ho ho… ho."
+        }
+      ],
+      "sfx": [
+        {
+          "at": 1.4,
+          "id": "jingle_steel01"
+        }
+      ]
+    },
+    {
+      "id": "audit",
+      "seconds": 7,
+      "cover": "none",
+      "shots": [
+        {
+          "at": 0,
+          "from": [
+            0.2,
+            1.8,
+            9.4
+          ],
+          "to": [
+            0.2,
+            1.5,
+            7.2
+          ],
+          "look": [
+            0,
+            1.3,
+            1.0
+          ],
+          "lookTo": [
+            0,
+            1.0,
+            1.8
+          ],
+          "ease": "out",
+          "fov": 38
+        },
+        {
+          "at": 3.2,
+          "from": [
+            0.25,
+            1.05,
+            5.4
+          ],
+          "to": [
+            0.15,
+            0.9,
+            4.5
+          ],
+          "look": [
+            0,
+            0.3,
+            2.2
+          ],
+          "ease": "out",
+          "fov": 38
+        }
+      ],
+      "captions": [
+        {
+          "at": 4.5,
+          "until": 6.0,
+          "text": "…Ho ho… no.",
+          "speaker": "Santa"
+        },
+        {
+          "at": 6.0,
+          "until": 7,
+          "text": "THE END?",
+          "big": true
+        }
+      ],
+      "sfx": [
+        {
+          "at": 1.75,
+          "id": "impact_soft_heavy_000"
+        },
+        {
+          "at": 3.3,
+          "id": "impact_bell_heavy_000"
+        }
+      ]
+    }
+  ]
+}
