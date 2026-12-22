@@ -35,8 +35,8 @@ describe('tutorial', () => {
     expect(a.shown.filter(Boolean)).toHaveLength(0);
     a.t.setScope('interior');
     a.t.fire('toy');
-    run(a.t, 1);
-    expect(a.shown.filter(Boolean)).toEqual([cfg.hints.find((h) => h.id === 'toys')!.touch]);
+    run(a.t, 9); // the interior opener (tiptoe) goes first, then the toy chip
+    expect(a.shown.filter(Boolean)).toContain(cfg.hints.find((h) => h.id === 'toys')!.touch);
   });
   it('skip and finish stop everything and are saved', () => {
     const a = mk();
@@ -63,17 +63,28 @@ describe('tutorial', () => {
   it('a hint dropped before it showed is not marked seen and shows next time', () => {
     const a = mk();
     a.t.begin('r1_village');
-    a.t.setScope('interior');
-    a.t.fire('toy'); // queued behind nothing: shows after the gap
-    run(a.t, 1.5); // toys on screen, tiptoe (after 1 s) queued behind it
-    expect(a.save.seen).toContain('toys');
-    a.t.setScope('exterior'); // left the house before tiptoe showed
-    expect(a.save.seen).not.toContain('tiptoe');
-    expect(a.t.wants('tiptoe')).toBe(true);
-    a.t.setScope('interior');
-    run(a.t, 2);
-    expect(a.shown.at(-1)).toBe(cfg.hints.find((h) => h.id === 'tiptoe')!.text);
-    expect(a.save.seen).toContain('tiptoe');
+    run(a.t, 1.5); // "move" on screen
+    a.t.fire('enemyNear'); // "cones" queued behind it
+    expect(a.save.seen).toContain('move');
+    a.t.setScope('interior'); // down a chimney before "cones" showed
+    expect(a.save.seen).not.toContain('cones');
+    expect(a.t.wants('cones')).toBe(true);
+    a.t.setScope('exterior');
+    a.t.fire('enemyNear');
+    run(a.t, 1);
+    expect(a.shown.at(-1)).toBe(cfg.hints.find((h) => h.id === 'cones')!.text);
+    expect(a.save.seen).toContain('cones');
+  });
+  it('a trigger before the opener waits: "move" shows before "cones" (BUGS.md B17)', () => {
+    const a = mk();
+    a.t.begin('r1_village');
+    a.t.fire('enemyNear'); // an agent is near the spawn on frame 1
+    run(a.t, 0.5);
+    expect(a.shown.filter(Boolean)).toHaveLength(0);
+    run(a.t, 1);
+    expect(a.shown.filter(Boolean)[0]).toBe(cfg.hints.find((h) => h.id === 'move')!.text);
+    run(a.t, 8);
+    expect(a.shown.filter(Boolean)[1]).toBe(cfg.hints.find((h) => h.id === 'cones')!.text);
   });
   it('rejects a hint with no trigger', () => {
     expect(() => parseTutorial({ ...json, hints: [{ id: 'a', scope: 'duel', text: 'x' }] })).toThrow(/after/);

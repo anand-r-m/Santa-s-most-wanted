@@ -127,6 +127,7 @@ export class Tutorial {
     } else if (this.queue.length > 0) {
       this.gap -= dt;
       if (this.gap > 0) return;
+      if (this.waitingForOpener()) return;
       const h = this.queue.shift()!;
       // A hint that belongs to a scope we already left is dropped.
       if (h.scope !== this.scope) return;
@@ -138,10 +139,19 @@ export class Tutorial {
     }
   }
 
-  /** Queue a hint once; it is marked seen when it shows, so it can never repeat. */
+  /** Queue a hint once; it is marked seen when it shows, so it can never repeat. Timed hints go before triggered ones. */
   private enqueue(h: TutorialHint): void {
     if (this.save.seen.includes(h.id) || this.current?.hint.id === h.id || this.queue.some((q) => q.id === h.id)) return;
-    this.queue.push(h);
+    const i = h.after === undefined ? -1 : this.queue.findIndex((q) => q.after === undefined);
+    if (i < 0) this.queue.push(h);
+    else this.queue.splice(i, 0, h);
+  }
+
+  /** The scope's first timed hint (e.g. "move") hasn't shown yet and isn't due: hold triggered chips until it is (BUGS.md B17). */
+  private waitingForOpener(): boolean {
+    let opener: TutorialHint | null = null;
+    for (const h of this.cfg.hints) if (h.scope === this.scope && h.after !== undefined && (!opener || h.after < opener.after!)) opener = h;
+    return !!opener && !this.save.seen.includes(opener.id) && this.scopeTime < opener.after!;
   }
 
   private clear(): void {
