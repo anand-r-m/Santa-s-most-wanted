@@ -110,7 +110,7 @@ export function mountPauseMenu(ctx: GameContext): () => void {
     } else resume();
   };
   window.addEventListener('keydown', onKey);
-  const offPause = ctx.pause.onChange(sync);
+  const offPause = ctx.pause.onReasons(sync);
   return () => {
     offPause();
     window.removeEventListener('keydown', onKey);

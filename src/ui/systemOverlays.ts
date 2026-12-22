@@ -25,7 +25,7 @@ export function mountSystemOverlays(pause: Pause, mode: InputMode, input: Input,
     rotate.hidden = !pause.has('orientation');
     input.releaseAll();
   };
-  const offs = [pause.onChange(show), mode.onChange(sync)];
+  const offs = [pause.onReasons(show), mode.onChange(sync)];
   mq.addEventListener('change', sync);
   sync();
   return () => {

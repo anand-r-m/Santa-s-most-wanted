@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Pause } from './pause';
-import { canOpenPause, togglePauseMenu } from './pauseRules';
+import { freezesUi, canOpenPause, togglePauseMenu } from './pauseRules';
 import { bindPausableTimers, pausableTimeout } from './pausableTimer';
 import { EventBus } from './events';
 import { SceneManager } from '../scenes/SceneManager';
@@ -101,5 +101,28 @@ describe('pausable timers', () => {
     pausableTimeout(fn, 50);
     vi.advanceTimersByTime(60);
     expect(fn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('freezing the UI animations (BUGS.md S01)', () => {
+  it('the pause menu and the rotate screen freeze #ui; the arrest screen and the dawn card do not', () => {
+    const p = new Pause();
+    for (const [reason, frozen] of [['menu', true], ['orientation', true], ['arrest', false], ['card', false]] as const) {
+      p.set(reason, true);
+      expect(p.paused).toBe(true);
+      expect(freezesUi(p), reason).toBe(frozen);
+      p.set(reason, false);
+    }
+  });
+
+  it('reports a second reason while already paused', () => {
+    const p = new Pause();
+    const seen: string[][] = [];
+    p.onReasons(() => seen.push(p.list()));
+    p.set('arrest', true);
+    p.set('orientation', true);
+    p.set('orientation', true);
+    p.set('arrest', false);
+    expect(seen).toEqual([['arrest'], ['arrest', 'orientation'], ['orientation']]);
   });
 });

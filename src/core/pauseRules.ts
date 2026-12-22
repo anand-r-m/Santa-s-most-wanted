@@ -19,3 +19,14 @@ export function togglePauseMenu(scene: SceneId | undefined, pause: Pause): boole
   pause.set('menu', true);
   return true;
 }
+
+/** Pause reasons with their own screen above #ui: only these freeze the CSS animations of the game UI below. */
+const FREEZING: readonly string[] = ['menu', 'orientation'];
+
+/**
+ * True when #ui's CSS animations must stand still (body.is-paused). The arrest screen and the "Dawn broke" card also pause the
+ * game, but they live *inside* #ui: freezing them left the arrest camera flash opaque forever (a white screen, BUGS.md S01).
+ */
+export function freezesUi(pause: Pause): boolean {
+  return FREEZING.some((r) => pause.has(r));
+}

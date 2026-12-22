@@ -44,6 +44,7 @@ export function showArrest(ui: UIRoot, cfg: ArrestConfig, r: ArrestReport, onRet
 
   const timers: number[] = [];
   const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
+  at(420, () => flash.remove()); // the fade is a CSS animation; the screen must never stay covered if it doesn't run
   at(20, () => screen.classList.add('in'));
   at(700, () => { screen.classList.add('stamped'); uiSfx('stamp'); });
   let i = 0;

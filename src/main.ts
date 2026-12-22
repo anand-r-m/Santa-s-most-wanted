@@ -29,7 +29,7 @@ import { Input, attachKeyboard } from './core/input/input';
 import { Loop } from './core/loop';
 import { InputMode } from './core/input/mode';
 import { Pause } from './core/pause';
-import { togglePauseMenu } from './core/pauseRules';
+import { freezesUi, togglePauseMenu } from './core/pauseRules';
 import { bindPausableTimers } from './core/pausableTimer';
 import { mountPauseMenu } from './ui/menus/pauseMenu';
 import { parsePlayer } from './entities/playerConfig';
@@ -159,10 +159,8 @@ async function boot(): Promise<void> {
   const flow = new GameFlow(bus, progress, REGIONS, PROGRESSION.rating);
   // Pause menu + a frozen game: no scene updates, no CSS animations, no sound while paused. Any scene change closes the menu.
   mountPauseMenu(ctx);
-  pause.onChange((p) => {
-    document.body.classList.toggle('is-paused', p);
-    audio.mute(p);
-  });
+  pause.onChange((p) => audio.mute(p));
+  pause.onReasons(() => document.body.classList.toggle('is-paused', freezesUi(pause)));
   bus.on('scene:change', () => pause.set('menu', false));
   if (debug) {
     (window as unknown as { __game: unknown }).__game = { bus, scenes, ctx }; // headless screenshots / frame timing

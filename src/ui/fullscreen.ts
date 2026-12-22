@@ -74,7 +74,7 @@ export function mountFullscreen(pause: Pause, input: Input, text: UiText): Fulls
         pause.set('fullscreen', true);
       }
     };
-    const offPause = pause.onChange(() => { card.hidden = !pause.has('fullscreen') || pause.has('orientation'); });
+    const offPause = pause.onReasons(() => { card.hidden = !pause.has('fullscreen') || pause.has('orientation'); });
     window.addEventListener('pointerup', onTap, true);
     document.addEventListener('fullscreenchange', onChange);
     cleanups.push(offPause, () => {
