@@ -14,6 +14,7 @@ export async function deliver(s: Stage): Promise<void> {
     d.setup.calm(true);
     place(s, 10.5, 9.5);
     await d.wait(500);
+    if (s.skips('riddle')) await J.house(d, 'h3'); // that shot is the way in
   });
 
   const ext = d.exterior!;

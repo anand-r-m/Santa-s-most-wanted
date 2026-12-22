@@ -25,7 +25,9 @@ export async function openBrowser({ headed, width, height }) {
     '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
     `--window-size=${width},${height + (headed ? 0 : 143)}`, 'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
-  for (const sig of ['SIGINT', 'SIGTERM']) process.once(sig, () => { proc.kill(); process.exit(1); });
+  const stop = () => { proc.kill(); process.exit(1); };
+  for (const sig of ['SIGINT', 'SIGTERM']) process.once(sig, stop);
+  proc.once('exit', () => { for (const sig of ['SIGINT', 'SIGTERM']) process.off(sig, stop); });
   const url = await new Promise((resolve, reject) => {
     let buf = '';
     const t = setTimeout(() => reject(new Error(`Chromium did not start:\n${buf}`)), 20000);

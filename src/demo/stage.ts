@@ -109,6 +109,10 @@ export class Stage {
     await this.d.wait(250);
   }
 
+  /** Is this shot left out of the cut being played? */
+  skips(id: string): boolean {
+    return this.short && !this.chapter.shots[id]?.short;
+  }
   async shot(id: string, run: () => Promise<void>): Promise<void> {
     const s = this.chapter.shots[id];
     if (!s) throw new Error(`demoScript.json: chapter "${this.chapter.id}" has no shot "${id}"`);
