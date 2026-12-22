@@ -123,7 +123,9 @@ export class ExteriorScene implements Scene {
     this.stealth = new StealthLoop(ctx, this.three, this.level, () => 1 - dawn.secondsLeft / dawn.total);
     const mods = ctx.progress.mods, cc = ctx.config.player.combat;
     this.duels = new DuelLink(ctx, this.level, this.player, this.stealth, mods.getInt('health.max', cc.hp), mods.get('health.invuln', cc.invulnSeconds));
-    this.riddle = new RiddleLink(ctx, this.level, this.built, this.three, this.player, this.region.system.lockedCount);
+    // R4 has no locked houses: its riddle locks are the elf cages (BUGS.md B22).
+    const riddleLocks = this.region.system.lockedCount + this.level.elves.filter((e) => e.lock === 'riddle').length;
+    this.riddle = new RiddleLink(ctx, this.level, this.built, this.three, this.player, riddleLocks);
     this.rooftops = new RooftopView(
       ctx,
       this.three,

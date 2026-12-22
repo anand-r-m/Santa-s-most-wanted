@@ -5,6 +5,7 @@ import type { Level } from '../../world/levelLoader';
 import type { Player } from '../../entities/player';
 import type { StealthLoop } from './stealthLoop';
 import { ElfRescueSystem, setGateClosed } from '../../systems/elfRescue';
+import { REGION_TEXT } from '../../systems/regionText';
 
 interface ElfVisual {
   id: string;
@@ -146,7 +147,7 @@ export class NorthPoleView {
     const label = this.ctx.ui.el.querySelector('.gifts-lbl');
     const val = this.ctx.ui.el.querySelector('.gifts-num');
     const total = this.ctx.ui.el.querySelector('.gifts-total');
-    if (label) label.textContent = 'ELVES RESCUED';
+    if (label) label.textContent = REGION_TEXT.northPole.hudLabel;
     if (val) val.textContent = String(this.rescue.count);
     if (total) total.textContent = ` / ${this.rescue.total}`;
   }
@@ -164,7 +165,7 @@ export class NorthPoleView {
     const near = !this.rescue.busy && !this.stealth.locked ? this.rescue.nearestPending(this.player.x, this.player.z) : null;
     if (this.promptEl) {
       if (near) {
-        this.promptEl.textContent = this.rescue.isLocked(near.id) ? 'E — Unlock elf cage' : 'E — Rescue elf';
+        this.promptEl.textContent = this.rescue.isLocked(near.id) ? REGION_TEXT.northPole.promptUnlock : REGION_TEXT.northPole.promptRescue;
         this.promptEl.style.opacity = '1';
       } else {
         this.promptEl.style.opacity = '0';
@@ -192,7 +193,7 @@ export class NorthPoleView {
       if (done.gateOpened && !this.gateOpened) {
         this.gateOpened = true;
         setGateClosed(this.level, false);
-        this.showBanner('All 5 elves rescued! Workshop yard gate is OPEN — head north!', 4.2);
+        this.showBanner(REGION_TEXT.northPole.gateOpen.replace('{n}', String(this.rescue.total)), 4.2);
       }
     }
 
