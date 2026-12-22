@@ -156,3 +156,21 @@ describe('house parent and hiding spots', () => {
     expect(closest).toBeGreaterThan(RULES.crowdRadius);
   });
 });
+
+describe('a Santa who keeps peeking out', () => {
+  it('cannot pin the parent to one spot (bot find: cottage hallway, kitchen table)', () => {
+    const h = house('cottage_medium', 'r1_village:h5');
+    const spot = h.plan.hides.find((x) => x.id === 'kitchen_table')!, santa = { x: 10.9, z: 10.5 };
+    let calm = 0, out = false, same = 0, worst = 0, at = { x: h.p.x, z: h.p.z };
+    for (let t = 0; t < 150; t += DT) {
+      // Steps out after 1.5 s of peace, ducks back as soon as the parent stirs.
+      calm = h.p.state === 'patrol' && !out ? calm + DT : 0;
+      if (calm > 1.5) out = true;
+      if (h.p.state !== 'patrol') out = false;
+      h.frame(santa, out ? null : spot);
+      if (Math.hypot(h.p.x - at.x, h.p.z - at.z) > 1) { same = 0; at = { x: h.p.x, z: h.p.z }; } else same += DT;
+      worst = Math.max(worst, same);
+    }
+    expect(worst).toBeLessThan(20);
+  });
+});

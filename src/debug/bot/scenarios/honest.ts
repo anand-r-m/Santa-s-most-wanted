@@ -145,12 +145,20 @@ const night = (difficulty: DifficultyId): Scenario => ({
       d.g.bus.on('duel:end', ({ outcome }) => story.push(`${at()} duel ${outcome}, ${d.cookies()} cookies`)),
       d.g.bus.on('interior:exit', ({ houseId }) => story.push(`${at()} out of ${houseId}`))];
     const state = d.exterior!.region.system.state;
-    let left = start, last = '';
+    let left = start, last = '', insideAt = start;
+    const trace: string[] = [];
     d.step('the night');
     try {
       while (!over(d)) {
         left = d.dawn() ?? left;
         const b = d.interior ?? d.exterior;
+        // Two minutes in one house: stop and tell what was going on.
+        if (!d.interior) insideAt = left;
+        else if (insideAt - left > 90) { d.note = `STALLED in a house: ${trace.slice(-30).join(' | ')} · ${story.join('; ')}`; throw new Error(d.note); }
+        else if (insideAt - left > trace.length * 0.5 + 60) {
+          const i = d.interior, pr = i.stealth.parent;
+          trace.push(`${left.toFixed(1)}: ${i.player.x.toFixed(1)},${i.player.z.toFixed(1)} ${i.flow.phase} spot ${i.spots.spot} hidden ${i.stealth.hiddenIn} parent ${pr.state} ${pr.x.toFixed(1)},${pr.z.toFixed(1)} aw ${pr.watcher.perception.awareness.toFixed(2)} letter ${i.flow.letterRead} gift ${i.flow.giftPlaced} modal ${!!d.find(MODAL)} pauses ${d.pauses().join()} speed ${i.player.motion.speed.toFixed(1)}`);
+        }
         if (b) last = `${d.interior ? 'inside' : 'outside'} at ${b.player.x.toFixed(1)},${b.player.z.toFixed(1)}`;
         if (d.find(MODAL)) await modal(d);
         else if (d.on('duel')) await duel(d);

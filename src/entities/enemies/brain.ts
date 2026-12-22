@@ -61,6 +61,8 @@ export abstract class EnemyBrain {
   private peak = 0;
   private heard = false;
   private waiting = false;
+  /** Times the pause at the current point was cut short. */
+  private interrupted = 0;
   private wp = 0;
   private stimulus: Pt = { x: 0, z: 0 };
   private searchPt: Pt = { x: 0, z: 0 };
@@ -159,6 +161,18 @@ export abstract class EnemyBrain {
 
   /** Calm → suspicious / engaged. True if the state changed. */
   private react(p: Perception): boolean {
+    const wasWaiting = this.state === 'patrol' && this.waiting;
+    if (!this.notice(p)) return false;
+    // Indoors a pause interrupted twice counts as done: otherwise a Santa who keeps peeking out pins the parent to one spot.
+    if (wasWaiting && this.indoor && this.o.waypoints.length > 1 && ++this.interrupted >= 2) {
+      this.interrupted = 0;
+      this.waiting = false;
+      this.wp = (this.wp + 1) % this.o.waypoints.length;
+    }
+    return true;
+  }
+
+  private notice(p: Perception): boolean {
     if (p.spotted && p.sees) {
       this.spot(p);
       return true;
@@ -209,6 +223,7 @@ export abstract class EnemyBrain {
     this.scan = o.timing.waitSeconds > 0;
     if (this.timer >= o.timing.waitSeconds) {
       this.waiting = false;
+      this.interrupted = 0;
       this.scan = false;
       if (o.moves === 'wander') this.goal = o.pickWander?.() ?? o.home;
       else this.wp = (this.wp + 1) % o.waypoints.length;

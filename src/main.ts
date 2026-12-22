@@ -83,6 +83,8 @@ import { mountUiSounds } from './ui/audioHooks';
 import { installCrashGuard, type CrashDeps } from './core/crash/install';
 import { setReduceMotion } from './render/cameraRig';
 
+/** Set in vite.config.ts. */
+declare const __MODELS_HASH__: string;
 const BASE = import.meta.env.BASE_URL; // "/Santa-s-most-wanted/"
 
 async function boot(): Promise<void> {
@@ -119,7 +121,7 @@ async function boot(): Promise<void> {
   const ui = new UIRoot(document.getElementById('ui')!);
   const debug = params.has('debug') ? new DebugOverlay(document.body) : null;
   const loader = new GLTFLoader();
-  const assets = new AssetRegistry(assetsData, FACTORIES, loading.track((url: string) => loader.loadAsync(url)), `${BASE}assets/`);
+  const assets = new AssetRegistry(assetsData, FACTORIES, loading.track((url: string) => loader.loadAsync(`${url}?v=${__MODELS_HASH__}`)), `${BASE}assets/`);
   assets.characterScale = config.world.characterScale;
   assets.outline = settings.outline && params.get('outline') !== '0'; // ?outline=0 for A/B frame timing
   const audioCfg = parseAudio(audioJson, new Set(Object.keys(assetsData.audio)), SPRITE_IDS);
