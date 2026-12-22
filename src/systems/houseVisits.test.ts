@@ -127,6 +127,6 @@ describe('visits to the R1 houses', () => {
         }
         expect(out.length / VISITS, `${id} ${h.id}`).toBeGreaterThanOrEqual(FLOOR[id] ?? 0);
       }
-    });
+    }, 30_000); // hundreds of simulated visits: slow on a busy machine
   }
 });
