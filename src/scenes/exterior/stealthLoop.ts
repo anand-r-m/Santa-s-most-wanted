@@ -11,6 +11,7 @@ import { createSearchlight, stepSearchlight, type SearchlightState } from '../..
 import { VisionConeMesh } from '../../render/visionCone';
 import { enemyModels, enemyType, spawnLevelEnemies, type TrapLink } from '../../entities/enemies/spawn';
 import { pickSpawnPoint, rowsReached, WantedSystem } from '../../systems/wanted';
+import { reachFrom } from '../../world/pathfinding';
 import { catchAction } from '../../systems/duel/duelRules';
 import { Flashes } from '../../render/particles/flash';
 import { EnemyMarks, mountSpottedToast, showBusted, type MarkKind } from '../../ui/enemyMarks';
@@ -198,11 +199,9 @@ export class StealthLoop {
 
   /** Route a drone / searchlight spot to the nearest active chaser so it searches Santa's position. */
   alertNearestAgent(x: number, z: number): Enemy | null {
-    const target = findNearestAgent(
-      this.enemies.map((e) => ({ id: e.id, active: e.active, kind: e.type.kind, x: e.x, z: e.z, ref: e })),
-      x,
-      z,
-    );
+    const reach = reachFrom(this.level.grid, [Math.floor(x), Math.floor(z)]);
+    const agents = this.enemies.map((e) => ({ id: e.id, active: e.active, kind: e.type.kind, x: e.x, z: e.z, ref: e }));
+    const target = findNearestAgent(agents, x, z, (a) => reach(a.x, a.z)) ?? findNearestAgent(agents, x, z);
     if (target) target.ref.brain.dispatch(x, z);
     return target?.ref ?? null;
   }
@@ -267,9 +266,13 @@ export class StealthLoop {
     const w = this.level.wanted;
     const rows = rowsReached(w.table, this.maxLevel, level);
     this.maxLevel = Math.max(this.maxLevel, level);
+    // Reinforcements come from spawn points that can walk to Santa (on rooftops: his roof).
+    const reach = reachFrom(this.level.grid, [Math.floor(this.px), Math.floor(this.pz)]);
+    const near = w.points.filter((p) => reach(p[0], p[1]));
+    const points = near.length > 0 ? near : w.points;
     for (const r of rows) {
       for (let i = 0; i < r.count && this.extras < w.maxExtra; i++) {
-        const pt = pickSpawnPoint(w.points, this.px, this.pz, ENEMIES.wanted.spawnMinDistance);
+        const pt = pickSpawnPoint(points, this.px, this.pz, ENEMIES.wanted.spawnMinDistance);
         if (!pt) return;
         const type = enemyType(ENEMIES, r.type, `${this.level.id} wanted.table`);
         this.extras++;

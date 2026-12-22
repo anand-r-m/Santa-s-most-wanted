@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadLevel } from '../world/levelLoader';
 import { canReachHouse, reachableTilesViaJumps, RooftopJumpSystem } from './rooftopJump';
 import { findNearestAgent } from '../entities/enemies/drone';
+import { reachFrom } from '../world/pathfinding';
 import { createSearchlight, searchlightAngleRad, stepSearchlight } from './searchlight';
 import { CatHazard, SmartSpeakerHazard } from './apartmentHazards';
 import { parseDuels } from './duel/duelConfig';
@@ -68,6 +69,21 @@ describe('M10 Region 2 — Big City Rooftops', () => {
       2,
     );
     expect(picked?.id).toBe('guard#1');
+  });
+
+  it('skips a closer chaser that cannot walk to the spot (another roof, BUGS.md B10)', () => {
+    const agents = [
+      { id: 'near#other-roof', active: true, kind: 'chaser', x: 3, z: 2 },
+      { id: 'far#same-roof', active: true, kind: 'chaser', x: 9, z: 2 },
+    ];
+    expect(findNearestAgent(agents, 2, 2)?.id).toBe('near#other-roof');
+    expect(findNearestAgent(agents, 2, 2, (a) => a.id.endsWith('same-roof'))?.id).toBe('far#same-roof');
+    // On the real map, roofs are separate walk areas: not every jump-pad end is walkable from the spawn.
+    const level = loadLevel(r2Json as unknown as Record<string, unknown>, 'r2_city.json');
+    const reach = reachFrom(level.grid, level.spawns.player);
+    expect(reach(level.spawns.player[0], level.spawns.player[1])).toBe(true);
+    const ends = level.jumps.flatMap((j) => [j.from, j.to]);
+    expect(ends.some(([x, z]) => !reach(x, z))).toBe(true);
   });
 
   it('sweeps searchlights in a fixed pattern and respects freeze + cooldown', () => {

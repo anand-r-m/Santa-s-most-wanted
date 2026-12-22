@@ -12,6 +12,30 @@ export interface WalkGrid {
 
 export type Tile = [number, number];
 
+/** Every tile a walker (no jumps) can reach from `start`: 4-way flood fill (= 8-way without corner cutting). */
+export function reachFrom(grid: WalkGrid, start: Tile): (x: number, z: number) => boolean {
+  const seen = new Uint8Array(grid.w * grid.h);
+  const ok = (x: number, z: number) => x >= 0 && z >= 0 && x < grid.w && z < grid.h && !grid.isSolid(x, z);
+  const stack: number[] = [];
+  if (ok(start[0], start[1])) {
+    seen[start[1] * grid.w + start[0]] = 1;
+    stack.push(start[0], start[1]);
+  }
+  while (stack.length) {
+    const z = stack.pop()!, x = stack.pop()!;
+    for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+      const nx = x + dx, nz = z + dz;
+      if (!ok(nx, nz) || seen[nz * grid.w + nx]) continue;
+      seen[nz * grid.w + nx] = 1;
+      stack.push(nx, nz);
+    }
+  }
+  return (x, z) => {
+    const tx = Math.floor(x), tz = Math.floor(z);
+    return tx >= 0 && tz >= 0 && tx < grid.w && tz < grid.h && seen[tz * grid.w + tx] === 1;
+  };
+}
+
 const SQRT2 = Math.SQRT2;
 const DIRS: [number, number, number][] = [
   [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],

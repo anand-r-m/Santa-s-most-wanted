@@ -47,11 +47,12 @@ export interface CallableAgent {
 }
 
 /** Pick the nearest active chaser (never another drone, streamer, or trap) to alert. */
-export function findNearestAgent<T extends CallableAgent>(agents: readonly T[], x: number, z: number): T | null {
+export function findNearestAgent<T extends CallableAgent>(agents: readonly T[], x: number, z: number, canReach: (a: T) => boolean = () => true): T | null {
   let best: T | null = null;
   let bestD = Infinity;
   for (const a of agents) {
-    if (!a.active || a.kind !== 'chaser') continue;
+    // An agent on another roof can never walk to the spot (BUGS.md B10).
+    if (!a.active || a.kind !== 'chaser' || !canReach(a)) continue;
     const d = Math.hypot(a.x - x, a.z - z);
     if (d < bestD) {
       bestD = d;
