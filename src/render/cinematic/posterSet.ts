@@ -10,7 +10,7 @@ import { ease } from '../../systems/cinematic';
 import { lambert, lerp, slab, span } from './kit';
 
 // Same offsets as the poster on the home screen's tree (data/scenes/home.json): the two always match.
-const POSTER_AT = new THREE.Vector3(0.55, 2.1, 0.2);
+const POSTER_AT = new THREE.Vector3(0.1, 1.5, 0.3);
 
 export function buildPosterSet(assets: AssetRegistry, cfg: CinematicConfig, hooks: { kick(a: number): void }, snowCount: number): BeatSet {
   const P = cfg.params;
@@ -31,10 +31,10 @@ export function buildPosterSet(assets: AssetRegistry, cfg: CinematicConfig, hook
   for (let i = 0; i < 16; i++) {
     const t = assets.create(forest[i % forest.length]!);
     const a = (-0.9 + (i / 15) * 1.8) * Math.PI * 0.6;
-    const r = 7 + rng() * 6;
-    t.root.position.set(Math.sin(a) * r + 1, 0, -Math.cos(a) * r * 0.6 - 2);
+    const r = 12 + rng() * 8;
+    t.root.position.set(Math.sin(a) * r * 1.2, 0, -Math.cos(a) * r * 0.5 - 6);
     t.root.rotation.y = rng() * 6.28;
-    t.root.scale.multiplyScalar(1.4 + rng());
+    t.root.scale.multiplyScalar(1 + rng() * 0.6);
     g.add(t.root);
   }
 
@@ -55,7 +55,7 @@ export function buildPosterSet(assets: AssetRegistry, cfg: CinematicConfig, hook
   g.add(snow.points, puffs.mesh);
   const focus = new THREE.Vector3(0, 2, 0);
   const slamAt = P.slamAt ?? 0.55, slamLen = P.slamSeconds ?? 0.26, stackAt = P.stackAt ?? 2.7;
-  const far = new THREE.Vector3(0.9, 0.7, 6.5);
+  const far = new THREE.Vector3(0.5, 0.5, 5.2);
   let slammed = false, stacked = false;
   const scale = 1.5;
 

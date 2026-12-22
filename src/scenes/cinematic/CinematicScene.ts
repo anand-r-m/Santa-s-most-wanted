@@ -9,6 +9,7 @@ import type { GameContext, Scene } from '../Scene';
 import { h } from '../../ui/root';
 import { captionsAt, coverAmount, poseAt, Timeline, type CinematicConfig, type Pose } from '../../systems/cinematic';
 import { disposeObject } from '../../render/renderer';
+import { setFade } from '../../ui/fade';
 
 export interface BeatSet {
   group: THREE.Object3D;
@@ -74,6 +75,14 @@ export abstract class CinematicScene implements Scene {
     if (this.cfg.music) ctx.audio.playMusic(this.cfg.music);
     this.enterBeat(0);
     this.apply(0, 0, 0);
+    // The previous scene may have faded to black (home PLAY, the draft): the cutscene has its own cover.
+    setFade(ctx.ui, 0);
+    if (ctx.debug) {
+      // ?debug=1: `__cineSeek(seconds)` fast-forwards the cutscene (for checking a beat without waiting for it).
+      const w = window as unknown as { __cineSeek?: (s: number) => void };
+      w.__cineSeek = (sec) => { for (let x = 0; x < sec && !this.finished; x += 0.05) this.update(0.05, 0); };
+      this.cleanups.push(() => delete w.__cineSeek);
+    }
   }
 
   private mountDom(): void {

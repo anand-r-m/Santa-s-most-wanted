@@ -3,7 +3,7 @@ import { h } from './root';
 import type { RunTotals } from '../systems/runTotals';
 import type { RatingConfig } from '../systems/rating';
 
-export interface ResultsText { kicker: string; title: string; gifts: string; right: string; duels: string; elves: string; rating: string; continue: string }
+export interface ResultsText { resultsKicker: string; resultsTitle: string; gifts: string; right: string; duels: string; elves: string; rating: string; continue: string }
 
 export function mountEndingResults(layer: HTMLElement, text: ResultsText, totals: RunTotals, rating: RatingConfig, onContinue: () => void): () => void {
   const rows: [string, number][] = [[text.gifts, totals.delivered], [text.right, totals.right], [text.duels, totals.duelsWon], [text.elves, totals.elves]];
@@ -17,8 +17,8 @@ export function mountEndingResults(layer: HTMLElement, text: ResultsText, totals
   const card = h('div', { class: 'er-card' },
     h('div', { class: 'er-ribbon' }),
     h('div', { class: 'er-inner' },
-      h('span', { class: 'er-kicker' }, text.kicker),
-      h('span', { class: 'er-title' }, text.title),
+      h('span', { class: 'er-kicker' }, text.resultsKicker),
+      h('span', { class: 'er-title' }, text.resultsTitle),
       ...vals.map((v, i) => h('div', { class: 'er-row', style: `animation-delay:${0.25 + i * 0.35}s` }, h('span', { class: 'er-key' }, v.label), v.el)),
       h('div', { class: 'er-row er-rating', style: `animation-delay:${0.25 + rows.length * 0.35}s` }, h('span', { class: 'er-key' }, text.rating), h('span', { class: 'er-chip', style: totals.rating ? `background:${rating.colors[totals.rating]}` : '' }, totals.rating ? rating.labels[totals.rating] : '—'))));
   const wrap = h('div', { class: 'er-wrap' }, card, stamp, go);

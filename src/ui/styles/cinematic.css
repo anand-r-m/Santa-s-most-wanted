@@ -2,7 +2,7 @@
 #ui .cine { pointer-events: auto; z-index: 20; overflow: hidden; font-family: var(--font-ui); color: var(--snow); }
 .cine-tap { position: absolute; inset: 0; }
 .cine-skip {
-  position: absolute; top: max(12px, var(--safe-top)); right: max(14px, var(--safe-right)); z-index: 5; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; cursor: pointer;
+  position: absolute; top: max(12px, var(--safe-top)); right: max(72px, calc(var(--safe-right) + 62px)); z-index: 5; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; cursor: pointer;
   font-family: var(--font-display); font-size: 18px; letter-spacing: 1px; color: var(--snow); background: rgba(15, 22, 48, 0.78); box-shadow: 0 0 0 2px rgba(232, 240, 255, 0.55);
 }
 .cine-skip:hover, .cine-skip:focus-visible { background: var(--santa-red); outline: none; }
@@ -34,11 +34,11 @@
 .news-ticker-text { font-family: var(--font-mono); font-weight: 700; font-size: clamp(11px, 2.4vh, 19px); color: var(--gast-yellow); padding-right: 2em; }
 
 /* Intro beat 2: the NAUGHTY stamp thumps onto the poster. */
-.intro-stamp { position: absolute; right: 18%; top: 38%; padding: 2px 14px; border: 5px solid var(--santa-red); color: var(--santa-red); font-family: var(--font-paper); font-size: clamp(22px, 6vh, 52px); transform: rotate(-14deg) scale(3); opacity: 0; pointer-events: none; background: rgba(247, 243, 234, 0.25); }
-.intro-stamp.on { opacity: 1; transform: rotate(-14deg) scale(1); transition: transform 0.14s ease-in, opacity 0.08s; }
+.intro-stamp { position: absolute; left: 50%; top: 56%; padding: 2px 14px; border: 5px solid var(--santa-red); color: var(--santa-red); font-family: var(--font-paper); font-size: clamp(22px, 6vh, 52px); transform: translate(-50%, -50%) rotate(-14deg) scale(3); opacity: 0; pointer-events: none; background: rgba(247, 243, 234, 0.55); }
+.intro-stamp.on { opacity: 1; transform: translate(-50%, -50%) rotate(-14deg) scale(1); transition: transform 0.14s ease-in, opacity 0.08s; }
 
 /* Ending: the notice that lands on the doormat. */
-.end-notice { position: absolute; left: 50%; top: 14%; width: min(420px, 78vw); transform: translateX(-50%) rotate(-4deg) scale(0.4); opacity: 0; pointer-events: none; background: var(--paper); color: var(--ink-black); text-align: center; padding: 70px 20px 22px; box-shadow: 0 10px 0 var(--paper-shade); }
+.end-notice { position: absolute; left: 50%; top: 30%; width: min(420px, 78vw); transform: translateX(-50%) rotate(-4deg) scale(0.4); opacity: 0; pointer-events: none; background: var(--paper); color: var(--ink-black); text-align: center; padding: 70px 20px 22px; box-shadow: 0 10px 0 var(--paper-shade); }
 .end-notice::before { content: ''; position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 50% 58%); background: #E8DCC4; }
 .end-notice.on { opacity: 1; transform: translateX(-50%) rotate(-4deg) scale(1); transition: transform 0.18s cubic-bezier(0.2, 1.5, 0.4, 1), opacity 0.1s; }
 .en-seal { position: absolute; left: 50%; top: 30px; transform: translate(-50%, 0); width: 66px; height: 66px; border-radius: 50%; background: var(--santa-red); color: var(--paper); font-family: var(--font-paper); font-size: 12px; display: flex; align-items: center; justify-content: center; z-index: 1; }
@@ -75,5 +75,5 @@
   .er-row { padding: 2px 0; }
   .er-stamp { font-size: 16px; right: 12px; top: 20%; border-width: 4px; }
   .er-go { bottom: 6px; min-height: 40px; font-size: 17px; }
-  .end-notice { top: 8%; padding-top: 56px; }
+  .end-notice { top: 24%; padding-top: 56px; }
 }

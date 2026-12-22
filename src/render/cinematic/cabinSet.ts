@@ -81,9 +81,9 @@ export function buildCabinSets(assets: AssetRegistry, cfg: CinematicConfig, hook
   if (ownSack) ownSack.visible = false;
   const poster = assets.create('wanted_poster');
   fitTo(poster.root, { height: 0.62 });
-  poster.root.position.set(0.05, 1.05, 0.55);
-  poster.root.rotation.x = -0.15;
-  santa.root.add(poster.root);
+  poster.root.rotation.x = -0.45;
+  g.add(poster.root);
+  let posterDrop = 0;
   const puffs = new Puffs(16);
   g.add(puffs.mesh);
 
@@ -105,6 +105,7 @@ export function buildCabinSets(assets: AssetRegistry, cfg: CinematicConfig, hook
     ...common,
     enter: () => {
       sighed = false;
+      posterDrop = 0;
       if (hat) hat.visible = false;
       poster.root.visible = true;
       santa.root.position.copy(start);
@@ -127,9 +128,11 @@ export function buildCabinSets(assets: AssetRegistry, cfg: CinematicConfig, hook
       if (local >= sighAt + 0.9) {
         const k = ease('inOut', span(local, sighAt + 0.9, P.turnSeconds ?? 0.7));
         santa.root.rotation.y = lerp(0.45, faceSack, k);
-        poster.root.position.y = lerp(1.05, 0.7, k);
-        poster.root.rotation.x = lerp(-0.15, -0.9, k);
+        posterDrop = k;
+        poster.root.rotation.x = lerp(-0.45, -1.0, k);
       }
+      // Held at chest height in front of him, lowered when he turns to the sack.
+      poster.root.position.set(santa.root.position.x + 0.1, lerp(0.5, 0.32, posterDrop), santa.root.position.z + 0.6);
     },
   };
 
