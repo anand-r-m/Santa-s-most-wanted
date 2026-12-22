@@ -308,7 +308,7 @@ export class ExteriorScene implements Scene {
     const g = this.level.grid;
     this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked && !this.rooftops.busy && !this.kerala.busy && !this.northPole.busy && !this.riddle.active);
     this.rooftops.update(dt, t, this.region.locked || this.riddle.active || this.region.system.target !== null);
-    this.kerala.update(dt, t, this.rig.camera);
+    this.kerala.update(dt, t, this.rig.camera, this.region.locked || this.riddle.active || this.region.system.target !== null);
     if (!this.riddle.active) this.northPole.update(dt, t);
     this.hints?.update(dt);
     this.puffs.update(dt);

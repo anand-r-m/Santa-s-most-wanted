@@ -26,7 +26,8 @@ export class NorthPoleView {
   private aurora: THREE.Mesh | null = null;
   private bannerEl: HTMLDivElement | null = null;
   private bannerLeft = 0;
-  private promptEl: HTMLDivElement | null = null;
+  /** The prompt on screen (the shared chip, and the USE button on touch). */
+  private prompt: string | null = null;
   private cleanups: (() => void)[] = [];
 
   constructor(
@@ -130,11 +131,6 @@ export class NorthPoleView {
     b.style.cssText = 'position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#FFF8E7;color:#141A33;border:2px solid #141A33;border-radius:12px;padding:8px 16px;font-weight:800;font-size:14px;max-width:85vw;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,0.35);opacity:0;transition:opacity 0.2s;pointer-events:none;z-index:25;';
     this.ctx.ui.el.append(b);
     this.bannerEl = b;
-
-    const p = document.createElement('div');
-    p.style.cssText = 'position:fixed;bottom:144px;left:50%;transform:translateX(-50%);background:#141A33;color:#FFD447;border:2px solid #FFD447;border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px;opacity:0;transition:opacity 0.15s;pointer-events:none;z-index:24;';
-    this.ctx.ui.el.append(p);
-    this.promptEl = p;
   }
 
   private showBanner(text: string, seconds = 3.2): void {
@@ -153,6 +149,13 @@ export class NorthPoleView {
     if (total) total.textContent = ` / ${this.rescue.total}`;
   }
 
+  /** Through the bus like every other prompt: phones only show the USE button for `interact:prompt` (BUGS.md S26). */
+  private setPrompt(label: string | null): void {
+    if (label === this.prompt) return;
+    this.prompt = label;
+    this.ctx.bus.emit('interact:prompt', label ? { label, key: 'E' } : null);
+  }
+
   update(dt: number, t: number): void {
     if (!this.active) return;
     if (this.bannerLeft > 0) {
@@ -164,17 +167,11 @@ export class NorthPoleView {
     }
 
     const near = !this.rescue.busy && !this.stealth.locked ? this.rescue.nearestPending(this.player.x, this.player.z) : null;
-    if (this.promptEl) {
-      if (near) {
-        this.promptEl.textContent = this.rescue.isLocked(near.id) ? REGION_TEXT.northPole.promptUnlock : REGION_TEXT.northPole.promptRescue;
-        this.promptEl.style.opacity = '1';
-      } else {
-        this.promptEl.style.opacity = '0';
-      }
-    }
+    this.setPrompt(near ? (this.rescue.isLocked(near.id) ? REGION_TEXT.northPole.promptUnlock : REGION_TEXT.northPole.promptRescue) : null);
 
     // Interact with nearest pending elf
     if (near && this.ctx.input.pressed('interact')) {
+      this.setPrompt(null);
       if (this.rescue.isLocked(near.id)) {
         this.onOpenRiddle(near.id);
       } else {
@@ -227,7 +224,7 @@ export class NorthPoleView {
     for (const c of this.cleanups) c();
     this.cleanups = [];
     this.bannerEl?.remove();
-    this.promptEl?.remove();
+    this.setPrompt(null);
     if (this.active) {
       this.scene.remove(this.root);
     }

@@ -14,8 +14,8 @@
     "grandpa": { "success": "Zzz… (plum cake!)", "okay": "Zzz… (light sleeper)", "fail": "AYYO! WAKE UP!" }
   },
   "northPole": {
-    "promptUnlock": "E — Unlock elf cage",
-    "promptRescue": "E — Rescue elf",
+    "promptUnlock": "Unlock elf cage",
+    "promptRescue": "Rescue elf",
     "hudLabel": "ELVES RESCUED",
     "gateOpen": "All {n} elves rescued! Workshop yard gate is OPEN — head north!"
   }

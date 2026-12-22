@@ -328,7 +328,8 @@ export class KeralaView {
     });
   }
 
-  update(dt: number, t: number, camera: THREE.Camera): void {
+  /** `blockPrompt`: E belongs to a house in range, whose own prompt is up. */
+  update(dt: number, t: number, camera: THREE.Camera, blockPrompt = false): void {
     if (!this.active) return;
     this.dialogue?.update(dt);
     const frozen = this.dialogue?.active ?? false;
@@ -355,12 +356,13 @@ export class KeralaView {
       }
     } else if (!frozen) {
       const canBoard = this.ferries.some((fv) => nearFerryJetty(fv.state, this.player.x, this.player.z) !== null);
-      if (canBoard && !this.ferryPromptShown) {
+      if (canBoard && !blockPrompt) {
+        // Every frame: leaving a house next to the jetty clears the shared prompt (and the touch USE button).
         this.ferryPromptShown = true;
         this.ctx.bus.emit('interact:prompt', { label: REGION_TEXT.kerala.ferryPrompt, key: 'E' });
-      } else if (!canBoard && this.ferryPromptShown) {
+      } else if (this.ferryPromptShown) {
         this.ferryPromptShown = false;
-        this.ctx.bus.emit('interact:prompt', null);
+        if (!blockPrompt) this.ctx.bus.emit('interact:prompt', null);
       }
     }
 
