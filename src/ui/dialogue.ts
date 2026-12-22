@@ -8,6 +8,7 @@ import type { InputMode } from '../core/input/mode';
 import type { UIRoot } from './root';
 import { h } from './root';
 import { bindModalKeys, numberKeys, answerHints } from './modalKeys';
+import { uiDuck, uiSfx } from './audioHooks';
 import { DialogueRunner, type Dialogue, type DialogueUi } from '../systems/dialogue';
 
 export interface DialogueOpen {
@@ -30,6 +31,7 @@ export class DialogueBox {
   private runner: DialogueRunner | null = null;
   private current: DialogueOpen | null = null;
   private shownState = '';
+  private ticked = 0;
   private offKeys: (() => void) | null = null;
   private offHints: () => void;
 
@@ -66,7 +68,10 @@ export class DialogueBox {
     this.label.textContent = o.def.label;
     this.hint.textContent = this.mode.kind === 'touch' ? this.cfg.hintTouch : this.cfg.hintKeys;
     this.shownState = '';
+    this.ticked = 0;
     this.layer.classList.add('on');
+    uiSfx('ui_open');
+    uiDuck('dialogue', true);
     this.input.releaseAll();
     this.offKeys = bindModalKeys(this.input, {
       ...numberKeys(3, (i) => this.pick(i)),
@@ -82,6 +87,7 @@ export class DialogueBox {
     this.current = null;
     this.runner = null;
     this.layer.classList.remove('on');
+    uiDuck('dialogue', false);
   }
 
   private advance(): void {
@@ -112,7 +118,10 @@ export class DialogueBox {
     const r = this.runner;
     if (!r) return;
     r.update(dt);
-    this.line.textContent = r.visibleText;
+    const shown = r.visibleText;
+    if (shown.length < this.ticked) this.ticked = shown.length; // next line
+    if (shown.length - this.ticked >= 2 && /\S$/.test(shown)) { this.ticked = shown.length; uiSfx('type_tick'); }
+    this.line.textContent = shown;
     this.next.classList.toggle('on', r.revealed && r.state !== 'choices');
     this.next.textContent = this.cfg.next;
     if (r.state !== this.shownState) this.refresh();

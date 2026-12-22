@@ -21,6 +21,7 @@
     "controlsButton": "View",
     "credits": "Credits",
     "creditsButton": "Roll",
+    "soundNote": "iPhone: turn off silent mode for sound.",
     "iosTitle": "Add to Home Screen (iPhone)",
     "iosSteps": [
       "Tap the Share button in Safari.",
@@ -58,6 +59,7 @@
     "title": "How to play",
     "close": "Got it",
     "controlsTitle": "Controls",
+    "soundNote": "iPhone: turn off silent mode for sound.",
     "panels": [
       {
         "icon": "🏘️",

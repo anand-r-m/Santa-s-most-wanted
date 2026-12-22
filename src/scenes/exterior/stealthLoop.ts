@@ -18,6 +18,7 @@ import { EnemyMarks, mountSpottedToast, showBusted, type MarkKind } from '../../
 import { showArrest } from '../../ui/arrest';
 import { chargeFor, nightClock, parseArrest, pick } from '../../ui/arrestData';
 import { mountStealthDebug } from './stealthDebug';
+import type { EmitterInfo } from '../../core/audio/emitters';
 import enemiesJson from '../../data/enemies.json';
 import arrestJson from '../../data/arrestCharges.json';
 
@@ -194,7 +195,25 @@ export class StealthLoop {
       }
     }
     this.wanted.update(dt, seen);
+    this.reportAudio(dt);
     this.draw(t, camera);
+  }
+
+  /** Feed the adaptive music (highest awareness, anyone chasing) and the spatial enemy sounds. */
+  private reportAudio(dt: number): void {
+    const audio = this.ctx.audio;
+    let awareness = 0, chasing = false;
+    const list: EmitterInfo[] = [];
+    for (const e of this.enemies) {
+      if (e.active) {
+        awareness = Math.max(awareness, e.watcher.perception.awareness);
+        if (e.state === 'chase') chasing = true;
+      }
+      list.push({ id: e.id, kind: e.type.kind, x: e.x, z: e.z, state: e.state, active: e.active });
+    }
+    for (const sl of this.searchlights) awareness = Math.max(awareness, sl.state.watcher.perception.awareness);
+    audio.setThreat(this.suspended ? 0 : awareness, !this.suspended && chasing);
+    audio.updateEmitters(dt, this.suspended ? [] : list);
   }
 
   /** Route a drone / searchlight spot to the nearest active chaser so it searches Santa's position. */
@@ -239,6 +258,8 @@ export class StealthLoop {
 
   private onEvent(e: Enemy, ev: string): void {
     const bus = this.ctx.bus;
+    if (ev === 'suspicious') bus.emit('audio:play', { id: 'sus_blip', at: { x: e.x, z: e.z } });
+    if (ev === 'trigger') bus.emit('audio:play', { id: 'cam_shutter', at: { x: e.x, z: e.z } });
     if (ev !== 'spotted' && ev !== 'trigger') return;
     bus.emit('player:spotted', { enemyId: e.id, enemyType: e.type.id });
     const last = this.lastSpot.get(e.id) ?? -Infinity;

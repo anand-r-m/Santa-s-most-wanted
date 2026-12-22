@@ -50,6 +50,7 @@ export class KeralaView {
   private ferries: FerryView[] = [];
   private activeFerry: FerryView | null = null;
   private ferryPromptShown = false;
+  private lapT = 0;
   private carols: CarolView[] = [];
   private freezeCarols = false;
   private wasInCarol = false;
@@ -289,6 +290,7 @@ export class KeralaView {
       if (side) {
         boardFerry(fv.state, side);
         this.activeFerry = fv;
+        this.ctx.bus.emit('player:ferry', { riding: true });
         this.ctx.bus.emit('interact:prompt', null);
         this.ferryPromptShown = false;
         this.pops.show(REGION_TEXT.kerala.ferryBoard, fv.state.x, 1.8, fv.state.z);
@@ -335,7 +337,13 @@ export class KeralaView {
       this.player.root.position.set(step.x, 0.25, step.z);
       fv.mesh.position.set(step.x, -0.18, step.z);
       fv.mesh.rotation.y = fv.state.facing;
+      this.lapT -= dt;
+      if (this.lapT <= 0) {
+        this.lapT = 1.4;
+        this.ctx.bus.emit('audio:play', { id: 'water_lap' });
+      }
       if (step.arrived) {
+        this.ctx.bus.emit('player:ferry', { riding: false });
         this.player.root.position.y = 0;
         this.activeFerry = null;
       }
@@ -359,7 +367,7 @@ export class KeralaView {
         cv.members.forEach((m, i) => {
           m.position.y = Math.abs(Math.sin(t * 4.5 + i)) * 0.08;
         });
-        if (res.drumBeat && Math.hypot(cv.state.x - this.player.x, cv.state.z - this.player.z) < 12) {
+        if (res.drumBeat && Math.hypot(cv.state.x - this.player.x, cv.state.z - this.player.z) < 22) {
           this.ctx.bus.emit('audio:play', { id: 'carol_drum', at: { x: cv.state.x, z: cv.state.z } });
         }
       }

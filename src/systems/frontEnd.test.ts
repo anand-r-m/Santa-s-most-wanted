@@ -29,9 +29,7 @@ describe('intro + ending data', () => {
   it('every sound and music id exists in assets.json', () => {
     for (const c of [INTRO, ENDING]) {
       for (const b of c.beats) for (const s of b.sfx) expect(audio.has(s.id), `sfx ${s.id}`).toBe(true);
-      if (c.music) expect(audio.has(c.music), `music ${c.music}`).toBe(true);
     }
-    expect(audio.has(CREDITS.music)).toBe(true);
   });
   it('captions never outlive their beat and shots have sane field of view', () => {
     for (const c of [INTRO, ENDING]) for (const b of c.beats) {

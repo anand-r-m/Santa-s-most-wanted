@@ -29,6 +29,8 @@ export class DraftScene extends DomScene {
         h('span', { class: 'up-key key' }, String(i + 1)));
       el.style.setProperty('--rar', R.color);
       el.style.animationDelay = `${0.15 + i * 0.18}s`;
+      const flip = setTimeout(() => this.ctx.bus.emit('audio:play', { id: 'card_flip' }), (0.15 + i * 0.18) * 1000);
+      this.cleanups.push(() => clearTimeout(flip));
       el.addEventListener('click', () => this.press(i));
       row.append(el);
       this.cards.push({ up, el });
@@ -53,12 +55,14 @@ export class DraftScene extends DomScene {
     if (this.done || !this.cards[i]) return;
     if (this.selected === i) return this.take(i);
     this.selected = i;
+    this.ctx.bus.emit('audio:play', { id: 'card_flip' });
     this.cards.forEach((c, k) => c.el.classList.toggle('sel', k === i));
     this.hint.textContent = PROGRESSION.text.draft.confirm;
   }
 
   private take(i: number): void {
     this.done = true;
+    this.ctx.bus.emit('audio:play', { id: 'stinger.draft' });
     const c = this.cards[i]!;
     c.el.classList.add('taken');
     this.root.classList.add('picked');

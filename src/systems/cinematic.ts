@@ -23,7 +23,6 @@ export interface BeatDef {
 }
 
 export interface CinematicConfig {
-  music: string | null;
   skipLabel: string;
   beats: BeatDef[];
   /** Free numbers the 3D sets read (sizes, timings): tune in the JSON. */
@@ -85,7 +84,7 @@ export function parseCinematic(raw: Json, file: string): CinematicConfig {
   if (beats.length === 0) v.fail('beats', 'needs at least one beat');
   const params = Object.fromEntries(Object.entries(v.obj(o.params ?? {}, 'params')).map(([k, x]) => [k, v.num(x, `params.${k}`)]));
   const text = Object.fromEntries(Object.entries(v.obj(o.text ?? {}, 'text')).map(([k, x]) => [k, v.str(x, `text.${k}`)]));
-  return { music: v.optStr(o.music, 'music') ?? null, skipLabel: v.optStr(o.skipLabel, 'skipLabel') ?? 'Skip', beats, params, text };
+  return { skipLabel: v.optStr(o.skipLabel, 'skipLabel') ?? 'Skip', beats, params, text };
 }
 
 export interface Pose { pos: V3; look: V3; fov: number }

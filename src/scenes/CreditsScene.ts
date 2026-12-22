@@ -10,7 +10,7 @@ import lightingJson from '../data/lighting.json';
 
 /**
  * Scrolling credits over a calm snowy night: Santa's cabin from the home screen (slow camera drift, falling snow) with a kraft panel
- * that scrolls the credits (data/credits.json) and calm music. Skippable (button, Esc, Enter). Ends on the home screen.
+ * that scrolls the credits (data/credits.json) and the credits music (data/audio.json). Skippable (button, Esc, Enter). Ends on the home screen.
  */
 export class CreditsScene implements Scene {
   readonly id = 'credits' as const;
@@ -51,8 +51,6 @@ export class CreditsScene implements Scene {
       this.measure();
     }));
     this.mountDom();
-    ctx.audio.playMusic(CREDITS.music);
-    this.cleanups.push(() => ctx.audio.stopMusic());
     setFade(ctx.ui, 0);
   }
 

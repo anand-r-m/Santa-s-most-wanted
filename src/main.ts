@@ -20,6 +20,7 @@ import './ui/styles/home.css';
 import './ui/styles/menus.css';
 import './ui/styles/cinematic.css';
 import './ui/styles/credits.css';
+import './ui/styles/juice.css';
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -52,7 +53,9 @@ import { CreditsScene } from './scenes/CreditsScene';
 import { mountFlowDebug } from './debug/flowDebug';
 import { parseAssets } from './core/assets/parse';
 import { AssetRegistry } from './core/assets/registry';
-import { AudioManager } from './core/audio';
+import { AudioManager, SPRITE_IDS } from './core/audio';
+import { parseAudio } from './core/audio/config';
+import audioJson from './data/audio.json';
 import { View } from './render/renderer';
 import { Post } from './render/post';
 import { FACTORIES } from './render/procedural';
@@ -74,6 +77,8 @@ import tutorialJson from './data/tutorial.json';
 import { Tutorial, parseTutorial } from './systems/tutorial';
 import { linkTutorial } from './systems/tutorialLink';
 import { mountHintChip } from './ui/hintChip';
+import { mountUiSounds } from './ui/audioHooks';
+import { setReduceMotion } from './render/cameraRig';
 
 const BASE = import.meta.env.BASE_URL; // "/Santa-s-most-wanted/"
 
@@ -111,7 +116,8 @@ async function boot(): Promise<void> {
   const assets = new AssetRegistry(assetsData, FACTORIES, loading.track((url: string) => loader.loadAsync(url)), `${BASE}assets/`);
   assets.characterScale = config.world.characterScale;
   assets.outline = settings.outline && params.get('outline') !== '0'; // ?outline=0 for A/B frame timing
-  const audio = new AudioManager(assetsData.audio, `${BASE}assets/`, bus);
+  const audioCfg = parseAudio(audioJson, new Set(Object.keys(assetsData.audio)), SPRITE_IDS);
+  const audio = new AudioManager(assetsData.audio, `${BASE}assets/`, bus, audioCfg);
   audio.applySettings(settings);
 
   const tutorial = new Tutorial(
@@ -137,6 +143,8 @@ async function boot(): Promise<void> {
   });
 
 
+  mountUiSounds(bus);
+  setReduceMotion(() => settings.reduceShake);
   const scenes = new SceneManager(ctx);
   scenes.register('exterior', () => new ExteriorScene());
   scenes.register('interior', () => new InteriorScene());
@@ -159,6 +167,7 @@ async function boot(): Promise<void> {
   if (debug) {
     (window as unknown as { __game: unknown }).__game = { bus, scenes, ctx }; // headless screenshots / frame timing
     mountFlowDebug(debug, flow, progress, scenes);
+    debug.info('audio', () => audio.describe());
     const mem = view.renderer.info.memory;
     debug.info('leaks', () => `listeners ${bus.total()} · geo ${mem.geometries} · tex ${mem.textures} · dom ${document.getElementsByTagName('*').length}`);
   }
@@ -177,6 +186,7 @@ async function boot(): Promise<void> {
     if (input.pressed('pause')) togglePauseMenu(scenes.current?.id, pause);
     if (!pause.paused) tutorial.update(dt);
     scenes.frame(dt, elapsed);
+    audio.update(dt);
     debug?.frame(dt);
     input.endFrame();
   });

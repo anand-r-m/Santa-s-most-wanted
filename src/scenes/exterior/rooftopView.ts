@@ -57,7 +57,7 @@ export class RooftopView {
       ctx.bus.on('input:interact', () => {
         if (this.jumps.busy) return;
         const p = this.jumps.nearestPrompt(player.x, player.z);
-        if (p) this.jumps.tryStart(player.x, player.z);
+        if (p && this.jumps.tryStart(player.x, player.z)) ctx.bus.emit('player:jumped', { kind: p.kind });
       }),
     );
 
@@ -328,7 +328,9 @@ export class RooftopView {
     }
 
     // Advance active jump/zipline (uninterruptible).
+    const wasBusy = this.jumps.busy;
     const step = this.jumps.update(dt);
+    if (wasBusy && !this.jumps.busy) this.ctx.bus.emit('player:landed', { x: this.player.x, z: this.player.z });
     if (step) {
       this.player.motion.x = step.x;
       this.player.motion.z = step.z;

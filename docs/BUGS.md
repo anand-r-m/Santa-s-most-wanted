@@ -53,7 +53,7 @@ None found.
   mechanic isn't enforced. Fix: make the gap solid and clear it when the gate opens (grid mutation + collision rebuild; >10 lines).
 - **B10 [MEDIUM] R2 — Drone/searchlight alerts and Wanted reinforcements ignore roof reachability** · fixed f2401b4
   Nearest chaser by straight-line distance may be on another roof (abyss is solid) and can never path to Santa. Fix: prefer chasers with an A* path / same roof.
-- **B11 [MEDIUM] R4 — `boss:music` / `boss:phase` have no listener (no boss music)** · deferred (M15 audio)
+- **B11 [MEDIUM] R4 — `boss:music` / `boss:phase` have no listener (no boss music)** · fixed in M15 (boss tracks per phase via audio.json)
 
 ## LOW
 - **B12 [LOW] R2 — Jump prompt stays up mid-air; landing pad can bounce Santa straight back** · fixed b7d2db6 (`rooftopView.ts` ~320–340). Fix: clear the prompt on jump start, short landing cooldown.
@@ -63,7 +63,7 @@ None found.
 - **B16 [LOW] R2 — Flashlight glare is a full-screen 0.72 white flash** · fixed b7d2db6 (0.4 from `duels.json` `timing.glareFlash`, a quarter of that with Reduce Shake).
 - **B17 [LOW] R1 — "Stay out of the cones!" chip can fire before "Move with WASD"** · fixed c39478c — the scope's first timed tip always shows first (enemy within 12 tiles of spawn on frame 1; `tutorial.json` `enemyNearTiles`).
 - **B18 [LOW] R1 — Hint chip can overlap the duel ability bar on phones** · fixed c39478c — raised above the bar in duels (`interior.css` `.hint-chip` bottom-centre). Unverified on touch.
-- **B19 [LOW] R3 — `carol_drum` SFX id is not defined** · deferred (M15): no gameplay SFX id is mapped yet (`lock_click`, `siren_chirp`, `carol_drum` all no-op), so this is the audio milestone's wiring.
+- **B19 [LOW] R3 — `carol_drum` SFX id is not defined** · fixed in M15 (carol_drum synthesized, spatial). Was: no gameplay SFX id is mapped yet (`lock_click`, `siren_chirp`, `carol_drum` all no-op), so this is the audio milestone's wiring.
 - **B20 [LOW] R3 — `KeralaView.dispose()` doesn't dispose its geometries/materials** · fixed 86bbcb4 (the exterior exit sweep now runs first and covers its root) (light pools, mist, reflections, fireflies, sweat drops). Small GPU leak per R3 retry.
 - **B21 [LOW] R3/R4 — Hard-coded English strings** · fixed 63258c1 + d7d701d → `data/regionText.json` (Aunty/grandpa pops, sweat barks, "All aboard the vallam!", elf prompts, "All 5 elves rescued!", "ELVES RESCUED"). Breaks the "text in JSON" rule.
 - **B22 [LOW] R4 — Elf cage riddle header totals are 0** · fixed d7d701d (`RiddleLock` total = locked houses = 0 in R4). Fix: pass the riddle-elf count.

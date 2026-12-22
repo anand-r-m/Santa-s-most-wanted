@@ -56,6 +56,7 @@ export class ApartmentHazardsView {
             const trig = sp.logic.hear(n);
             if (trig) {
               this.pops.show(`"${trig.announce}!"`, sp.logic.x, 1.5, sp.logic.z);
+              bus.emit('audio:play', { id: 'speaker_detected', at: { x: sp.logic.x, z: sp.logic.z } });
               bus.emit('noise:emitted', trig.noise);
             }
           }
@@ -73,6 +74,7 @@ export class ApartmentHazardsView {
       if (fn) fn(dt, t);
       if (noise) {
         this.pops.show('MEOW!', c.logic.x, 1.0, c.logic.z);
+        this.bus.emit('audio:play', { id: 'meow', at: { x: c.logic.x, z: c.logic.z } });
         this.bus.emit('noise:emitted', noise);
       }
     }

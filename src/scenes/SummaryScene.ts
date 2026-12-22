@@ -85,12 +85,15 @@ export class SummaryScene extends DomScene {
     this.t += dt;
     for (const r of this.rows) {
       const k = Math.min(1, Math.max(0, (this.t - r.at) / 0.4));
-      r.el.classList.toggle('on', this.t >= r.at);
+      const on = this.t >= r.at;
+      if (on && !r.el.classList.contains('on')) this.ctx.bus.emit('audio:play', { id: 'counter_pop' });
+      r.el.classList.toggle('on', on);
       r.val.textContent = r.format(Math.round(r.target * k));
     }
     if (!this.stamped && this.t >= this.stampAt) {
       this.stamped = true;
       this.stamp.classList.add('on');
+      this.ctx.bus.emit('audio:play', { id: 'stamp' });
       this.root.classList.add('stamped');
     }
   }

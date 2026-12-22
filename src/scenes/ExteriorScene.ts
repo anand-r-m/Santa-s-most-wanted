@@ -25,6 +25,7 @@ import { showArrest } from '../ui/arrest';
 import { parseArrest } from '../ui/arrestData';
 import arrestJson from '../data/arrestCharges.json';
 import { formatClock } from '../systems/dawnTimer';
+import { JUICE } from '../systems/juice';
 
 const ARREST = parseArrest(arrestJson);
 import { setFade } from '../ui/fade';
@@ -151,6 +152,8 @@ export class ExteriorScene implements Scene {
     setFade(ctx.ui, 0);
     this.cleanups.push(
       ctx.inputMode.onChange(() => this.mountControls()),
+      ctx.bus.on('player:spotted', () => this.rig.pulseZoom(JUICE.spotZoom.amount, JUICE.spotZoom.inSec, JUICE.spotZoom.outSec)),
+      ctx.bus.on('player:landed', () => this.rig.nudge(JUICE.landNudge)),
       ctx.bus.on('interior:enter', ({ houseId }) => {
         const house = this.level.houses.find((h) => h.id === houseId);
         const params: InteriorParams = { houseId, levelId: this.level.id, levelName: this.level.name, room: house?.room, easy: house?.easy, nightProgress: () => 1 - dawn.secondsLeft / dawn.total };

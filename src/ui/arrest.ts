@@ -6,6 +6,7 @@
 import { h, type UIRoot } from './root';
 import type { ArrestConfig } from './arrestData';
 import { MUGSHOT_SVG } from './arrestArt';
+import { uiSfx } from './audioHooks';
 
 export interface ArrestReport {
   arrestedBy: string;
@@ -44,11 +45,12 @@ export function showArrest(ui: UIRoot, cfg: ArrestConfig, r: ArrestReport, onRet
   const timers: number[] = [];
   const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
   at(20, () => screen.classList.add('in'));
-  at(700, () => screen.classList.add('stamped'));
+  at(700, () => { screen.classList.add('stamped'); uiSfx('stamp'); });
   let i = 0;
   const type = () => {
     i++;
     typed.textContent = r.charge.slice(0, i);
+    if (i % 3 === 0) uiSfx('type_tick');
     if (i < r.charge.length) at(22, type);
     else retry.focus();
   };

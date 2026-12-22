@@ -1,0 +1,8 @@
+{
+  "_readme": "Small feel tweaks. Camera effects (zoom, nudge) obey Settings > Reduce Shake.",
+  "slowMo": { "seconds": 0.3, "bossSeconds": 0.55, "scale": 0.22 },
+  "spotZoom": { "amount": 0.06, "inSec": 0.12, "outSec": 0.7 },
+  "landNudge": 0.16,
+  "fade": { "seconds": 0.45 },
+  "ui": { "pressScale": 0.94, "counterPopMs": 260, "cardBounceMs": 520, "hudSlideMs": 520, "hudSlideStaggerMs": 90 }
+}

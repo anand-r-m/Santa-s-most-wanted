@@ -27,6 +27,7 @@ import { mountDuelDebug } from './duel/duelDebug';
 import duelsJson from '../data/duels.json';
 import abilitiesJson from '../data/abilities.json';
 import lightingJson from '../data/lighting.json';
+import { JUICE, SlowMo } from '../systems/juice';
 
 export const DUELS = parseDuels(duelsJson);
 export const ABILITIES = parseAbilities(abilitiesJson);
@@ -187,7 +188,7 @@ export class DuelScene implements Scene {
       this.queue = { ...NO_INPUT };
       return;
     }
-    let gdt = dt;
+    let gdt = dt * this.slow.step(dt);
     if (this.phase === 'fight' && sim.hitStop > 0) {
       sim.hitStop -= dt;
       gdt = 0; // melee hit-stop: everything freezes for a beat
@@ -225,6 +226,8 @@ export class DuelScene implements Scene {
     this.ui.update(dt, st, false);
   }
 
+  private readonly slow = new SlowMo();
+
   private shake(amount: number): void {
     if (this.ctx.settings().reduceShake) return;
     this.rig.kick(amount * this.ctx.config.combat.shakeStrength);
@@ -256,7 +259,7 @@ export class DuelScene implements Scene {
         }
         break;
       case 'telegraph':
-        bus.emit('duel:telegraph', { move: e.move.name });
+        bus.emit('duel:telegraph', { move: e.move.name, moveId: e.move.id, kind: e.move.kind });
         break;
       case 'ability':
         bus.emit('ability:used', { id: e.id, cooldown: 0 });
@@ -334,6 +337,7 @@ export class DuelScene implements Scene {
         break;
       case 'miss':
         this.pops.show(tx.miss, e.x, 2.2, e.z);
+        bus.emit('audio:play', { id: 'whiff', at: { x: e.x, z: e.z } });
         break;
       case 'end':
         this.finish(e.outcome);
@@ -351,6 +355,7 @@ export class DuelScene implements Scene {
     this.hud.setNet(false);
     this.health();
     if (outcome === 'win') {
+      this.slow.start(this.sim.isBoss ? JUICE.slowMo.bossSeconds : JUICE.slowMo.seconds, JUICE.slowMo.scale);
       this.enemyView.wrap(this.sim.ai.x, this.sim.ai.z);
       this.vfx.ribbonBurst(this.sim.ai.x, this.sim.ai.z);
       this.ui.big(this.sim.isBoss ? 'CONTRACT VOID!' : this.cfg.text.victory, this.cfg.timing.victorySeconds);

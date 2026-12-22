@@ -26,6 +26,11 @@ export interface GameEvents {
   'settings:changed': SettingsPatch;
   'player:moved': { x: number; z: number };
   'player:dashed': { x: number; z: number };
+  /** Rooftop jump / zipline started and landed (SFX + landing camera nudge). */
+  'player:jumped': { kind: 'jump' | 'zipline' };
+  'player:landed': { x: number; z: number };
+  /** Santa boards / leaves a Kerala ferry (no footsteps while riding; water laps). */
+  'player:ferry': { riding: boolean };
   'player:damaged': { amount: number; hp: number; source: string };
   'player:spotted': { enemyId: string; enemyType: string };
   /** An enemy caught Santa. The stealth loop freezes play, then shows the arrest screen. */
@@ -70,7 +75,7 @@ export interface GameEvents {
   'duel:start': { enemyId: string; duelId: string };
   'duel:end': { outcome: 'win' | 'lose' | 'escape'; enemyId: string };
   /** An enemy wound up a named move (SFX hook; the name floats over its head). */
-  'duel:telegraph': { move: string };
+  'duel:telegraph': { move: string; /** move id / kind from duels.json (audio picks the sound by them) */ moveId: string; kind: string };
   'boss:music': { active: boolean; phase: 1 | 2 | 3 };
   'boss:phase': { phase: 1 | 2 | 3 };
   /** An elf was untied in the North Pole yard (counts toward the ending results). */
@@ -88,7 +93,10 @@ export interface GameEvents {
   'ability:used': { id: string; cooldown: number };
   /** An ability was pressed but is cooling down / disabled (SFX hook). */
   'ability:denied': { id: string };
+  /** Play an audio.json sfx id (or 'stinger.<key>'). `at` = world position for spatial sounds. */
   'audio:play': { id: string; at?: { x: number; z: number } };
+  /** A modal UI (dialogue, riddle) opened/closed: the music ducks while any `source` is on. */
+  'audio:duck': { source: string; on: boolean };
 }
 
 export type EventKey = keyof GameEvents;

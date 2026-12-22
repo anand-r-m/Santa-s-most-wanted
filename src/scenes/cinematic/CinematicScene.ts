@@ -72,7 +72,6 @@ export abstract class CinematicScene implements Scene {
       this.camera.aspect = w / hh;
       this.camera.updateProjectionMatrix();
     }), () => ctx.post.setBloomStrength(ctx.post.baseBloomStrength));
-    if (this.cfg.music) ctx.audio.playMusic(this.cfg.music);
     this.enterBeat(0);
     this.apply(0, 0, 0);
     // The previous scene may have faded to black (home PLAY, the draft): the cutscene has its own cover.

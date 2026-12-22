@@ -1,6 +1,5 @@
 {
   "_note": "Credits. Every pack / track / font in docs/CREDITS.md must be listed here (a test checks it). `lines` = one name per row.",
-  "music": "music_title_snow_globe",
   "scrollSpeed": 44,
   "fastFactor": 3,
   "title": ["SANTA'S", "MOST WANTED"],

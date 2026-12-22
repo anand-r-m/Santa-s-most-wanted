@@ -65,3 +65,4 @@
 
 /* Everything animated inside the game layers stands still while the pause menu is open. */
 body.is-paused #ui *, body.is-paused #game * { animation-play-state: paused !important; }
+.set-sound-note { font-size: 14px; font-weight: 800; text-align: center; color: var(--cocoa-ink); background: var(--kraft-light); border-radius: 10px; padding: 6px 10px; }

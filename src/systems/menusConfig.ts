@@ -9,9 +9,9 @@ export interface HowToPanel { icon: string; title: string; lines: { text: string
 
 export interface MenusConfig {
   pause: { title: string; resume: string; restart: string; settings: string; howto: string; quit: string; note: string; restartConfirm: ConfirmText; quitConfirm: ConfirmText; introConfirm: ConfirmText };
-  settings: { hints: string; hintsHint: string; replayIntro: string; replayIntroButton: string; controls: string; controlsButton: string; credits: string; creditsButton: string; iosTitle: string; iosSteps: string[] };
+  settings: { hints: string; hintsHint: string; replayIntro: string; replayIntroButton: string; controls: string; controlsButton: string; credits: string; creditsButton: string; iosTitle: string; iosSteps: string[]; soundNote: string };
   controls: { title: string; keyboardTitle: string; touchTitle: string; close: string; keyboard: KeyRow[]; touch: TouchRow[] };
-  howto: { title: string; close: string; controlsTitle: string; panels: HowToPanel[] };
+  howto: { title: string; close: string; controlsTitle: string; soundNote: string; panels: HowToPanel[] };
 }
 
 export function parseMenus(raw: Json, file = 'menus.json'): MenusConfig {
@@ -47,6 +47,7 @@ export function parseMenus(raw: Json, file = 'menus.json'): MenusConfig {
     },
     settings: {
       ...strs(set, 'settings', ['hints', 'hintsHint', 'replayIntro', 'replayIntroButton', 'controls', 'controlsButton', 'credits', 'creditsButton', 'iosTitle'] as const),
+      soundNote: v.str(set.soundNote, 'settings.soundNote'),
       iosSteps: v.arr(set.iosSteps, 'settings.iosSteps').map((s, i) => v.str(s, `settings.iosSteps[${i}]`)),
     },
     controls: {
@@ -60,7 +61,7 @@ export function parseMenus(raw: Json, file = 'menus.json'): MenusConfig {
         return { icon: v.str(d.icon, `controls.touch[${i}].icon`), label: v.str(d.label, `controls.touch[${i}].label`) };
       }),
     },
-    howto: { ...strs(how, 'howto', ['title', 'close', 'controlsTitle'] as const), panels },
+    howto: { ...strs(how, 'howto', ['title', 'close', 'controlsTitle', 'soundNote'] as const), panels },
   };
 }
 

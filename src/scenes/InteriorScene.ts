@@ -300,6 +300,7 @@ export class InteriorScene implements Scene {
     } else this.simulate(dt, t);
     const bed = this.built.bed, w = st.wake;
     this.wakeUi.update(w.value, w.state, bed.x, INTERIOR.wake.markHeight, bed.z, this.rig.camera);
+    this.ctx.audio.setWake(w.value);
     if (this.grandpaUi && this.grandpaWake && this.grandpaPos) {
       this.grandpaUi.update(this.grandpaWake.value, this.grandpaWake.state, this.grandpaPos.x, 1.65, this.grandpaPos.z, this.rig.camera);
     }

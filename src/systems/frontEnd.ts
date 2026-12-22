@@ -10,7 +10,6 @@ export const ENDING = parseCinematic(endingJson, 'ending.json');
 
 export interface CreditsSection { role: string; lines: string[] }
 export interface CreditsConfig {
-  music: string;
   /** px / second at 100% UI scale. */
   scrollSpeed: number;
   fastFactor: number;
@@ -28,7 +27,6 @@ export function parseCredits(raw: Json, file = 'credits.json'): CreditsConfig {
   const o = v.obj(raw, '$');
   const strs = (x: Json, p: string): string[] => v.arr(x, p).map((s, i) => v.str(s, `${p}[${i}]`));
   return {
-    music: v.str(o.music, 'music'),
     scrollSpeed: v.num(o.scrollSpeed, 'scrollSpeed', 5, 400),
     fastFactor: v.num(o.fastFactor, 'fastFactor', 1, 10),
     title: strs(o.title, 'title'),

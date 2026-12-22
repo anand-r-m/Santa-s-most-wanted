@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { captionsAt, coverAmount, ease, parseCinematic, poseAt, Timeline, type BeatDef } from './cinematic';
 
 const raw = {
-  music: 'm',
   beats: [
     { id: 'a', seconds: 2, cover: 'black', shots: [{ from: [0, 0, 0], to: [10, 0, 0], look: [0, 0, 1] }], captions: [{ at: 0.5, until: 1.5, text: 'hi' }], sfx: [{ at: 1, id: 'ding' }] },
     { id: 'b', seconds: 3, shots: [{ at: 0, from: [0, 0, 0], look: [0, 0, 0], ease: 'linear' }, { at: 1, from: [1, 1, 1], look: [0, 0, 0] }], captions: [], sfx: [{ at: 0, id: 'swish' }] },

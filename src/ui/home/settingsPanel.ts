@@ -109,6 +109,7 @@ export function mountSettingsPanel(parent: HTMLElement, ctx: GameContext, hooks:
 
   panel.append(slider(T.music, () => s().musicVolume, (v) => set({ musicVolume: v })), slider(T.sfx, () => s().sfxVolume, (v) => set({ sfxVolume: v })), grid);
   const plat = detectPlatform();
+  if (plat.ios) panel.append(h('div', { class: 'set-sound-note' }, M.soundNote));
   if (plat.ios && !plat.standalone) {
     panel.append(h('div', { class: 'set-ios' }, h('div', { class: 'set-ios-title' }, M.iosTitle), h('ol', {}, ...M.iosSteps.map((t) => h('li', {}, t)))));
   }

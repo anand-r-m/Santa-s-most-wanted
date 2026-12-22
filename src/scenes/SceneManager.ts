@@ -1,5 +1,7 @@
 import type { SceneId } from '../core/events';
 import type { GameContext, Scene } from './Scene';
+import { revealScene } from '../ui/sceneVeil';
+import { JUICE } from '../systems/juice';
 
 export type SceneFactory = () => Scene;
 
@@ -46,10 +48,13 @@ export class SceneManager {
     try {
       this.pendingPop = null;
       while (this.stack.length) this.stack.pop()!.exit();
+      this.ctx.audio?.sceneLeaving();
       // Scene-scoped listeners are owned by scenes; keep the manager's own subscription.
       this.ctx.input.releaseAll();
       await next.enter(this.ctx, params);
       this.stack = [next];
+      this.announce(params, true);
+      if (this.ctx.ui) revealScene(JUICE.fade.seconds);
     } finally {
       this.switching = false;
     }
@@ -65,6 +70,7 @@ export class SceneManager {
       this.current?.suspend?.();
       this.ctx.input.releaseAll();
       this.stack.push(next);
+      this.announce(params, false);
     } finally {
       this.switching = false;
     }
@@ -73,8 +79,16 @@ export class SceneManager {
   private pop(result?: Record<string, unknown>): void {
     if (this.stack.length < 2) return;
     this.stack.pop()!.exit();
+    this.ctx.audio?.sceneLeaving();
     this.ctx.input.releaseAll();
     this.current!.resume?.(result);
+    this.announce(undefined, false);
+  }
+
+  /** Tell the audio system the scene stack changed (music, ambience, footstep surface). */
+  private announce(params: Record<string, unknown> | undefined, replaced: boolean): void {
+    const region = typeof params?.regionId === 'string' ? params.regionId : null;
+    this.ctx.audio?.setScenes(this.stack.map((s) => s.id), region, replaced);
   }
 
   frame(dt: number, elapsed: number): void {
