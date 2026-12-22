@@ -132,4 +132,11 @@ export class EventBus {
   count(key: EventKey): number {
     return this.handlers.get(key)?.size ?? 0;
   }
+
+  /** Every live handler (debug overlay: should not grow across retries). */
+  total(): number {
+    let n = 0;
+    for (const s of this.handlers.values()) n += s.size;
+    return n;
+  }
 }

@@ -373,6 +373,8 @@ export class DuelScene implements Scene {
   }
 
   exit(): void {
+    // Free GPU resources first: the sub-dispose calls below detach objects (enemies, views) that the sweep would miss.
+    disposeObject(this.three);
     this.cancelVs?.();
     for (const c of this.cleanups) c();
     this.cleanups = [];
@@ -386,7 +388,6 @@ export class DuelScene implements Scene {
     this.santaFlash.dispose();
     this.snow?.dispose();
     this.puffs.dispose();
-    disposeObject(this.three);
     this.three.clear();
   }
 }

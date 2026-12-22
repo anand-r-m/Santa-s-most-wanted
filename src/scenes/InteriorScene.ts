@@ -319,6 +319,8 @@ export class InteriorScene implements Scene {
   }
 
   exit(): void {
+    // Free GPU resources first: the sub-dispose calls below detach objects (enemies, views) that the sweep would miss.
+    disposeObject(this.three);
     for (const c of this.cleanups) c();
     this.cleanups = [];
     this.setSpot(null);
@@ -340,7 +342,6 @@ export class InteriorScene implements Scene {
     this.ctx.post.setBloomStrength(this.ctx.post.baseBloomStrength);
     this.puffs.dispose();
     this.built.dispose();
-    disposeObject(this.three);
     this.three.clear();
   }
 }

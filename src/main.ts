@@ -134,7 +134,11 @@ async function boot(): Promise<void> {
   scenes.register('draft', () => new DraftScene());
   scenes.register('ending', () => new EndingScene());
   const flow = new GameFlow(bus, progress, REGIONS, PROGRESSION.rating);
-  if (debug) mountFlowDebug(debug, flow, progress, scenes);
+  if (debug) {
+    mountFlowDebug(debug, flow, progress, scenes);
+    const mem = view.renderer.info.memory;
+    debug.info('leaks', () => `listeners ${bus.total()} · geo ${mem.geometries} · tex ${mem.textures} · dom ${document.getElementsByTagName('*').length}`);
+  }
   const level = params.get('level');
   if (params.has('gallery')) await scenes.go('gallery');
   else if (level) {

@@ -341,6 +341,8 @@ export class ExteriorScene implements Scene {
   }
 
   exit(): void {
+    // Free GPU resources first: the sub-dispose calls below detach objects (enemies, views) that the sweep would miss.
+    disposeObject(this.three);
     this.ctx.tutorial.end();
     for (const c of this.cleanups) c();
     this.cleanups = [];
@@ -355,7 +357,6 @@ export class ExteriorScene implements Scene {
     this.controlsOff?.();
     this.hints?.dispose();
     this.puffs.dispose();
-    disposeObject(this.three);
     this.three.clear();
   }
 }

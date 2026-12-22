@@ -45,6 +45,9 @@ export class View {
 /** Dispose every geometry/material/texture under an object. Call on scene exit. */
 export function disposeObject(root: THREE.Object3D): void {
   root.traverse((o) => {
+    // Shadow-casting lights own a shadow-map render target; skinned meshes own a bone texture.
+    if ((o as THREE.Light).isLight) (o as THREE.Light).dispose();
+    if ((o as THREE.SkinnedMesh).isSkinnedMesh) (o as THREE.SkinnedMesh).skeleton.dispose();
     const m = o as THREE.Mesh;
     if (m.geometry) m.geometry.dispose();
     const mat = m.material as THREE.Material | THREE.Material[] | undefined;
