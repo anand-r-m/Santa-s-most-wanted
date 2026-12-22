@@ -14,11 +14,11 @@ interface Ring { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; t: number; max:
  */
 export class CombatVfx {
   readonly root = new THREE.Group();
-  private snowPuffs = new Puffs(40, 0xffffff);
-  private coalPuffs = new Puffs(40, 0x1c1c22);
-  private ribbons = [new Sparkles('#D6342E', 0.12, 0.8, 20), new Sparkles('#2E9E5B', 0.12, 0.8, 20), new Sparkles('#F2C94C', 0.12, 0.8, 20)];
+  private snowPuffs = new Puffs(40, 0xe8f0ff);
+  private coalPuffs = new Puffs(40, 0x23202b);
+  private ribbons = [new Sparkles('#D6342E', 0.12, 0.8, 20), new Sparkles('#3F9C5A', 0.12, 0.8, 20), new Sparkles('#F2C94C', 0.12, 0.8, 20)];
   private ballGeo = new THREE.SphereGeometry(0.17, 8, 6);
-  private ballMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  private ballMat = new THREE.MeshBasicMaterial({ color: 0xe8f0ff });
   private balls: THREE.Mesh[] = [];
   private bombMesh: THREE.Mesh;
   private bombMeshes: THREE.Mesh[] = [];
@@ -29,7 +29,7 @@ export class CombatVfx {
 
   constructor() {
     this.root.name = 'combat-vfx';
-    this.bombMesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0x15151b }));
+    this.bombMesh = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), new THREE.MeshBasicMaterial({ color: 0x23202b }));
     this.bombMeshes.push(this.bombMesh);
     this.root.add(this.snowPuffs.mesh, this.coalPuffs.mesh, ...this.ribbons.map((r) => r.mesh));
     this.snowPuffs.mesh.renderOrder = 3;

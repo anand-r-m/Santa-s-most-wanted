@@ -37,7 +37,7 @@
   font-family: var(--font-mono); font-weight: 700; font-size: 16px;
 }
 .hint-toast.on { opacity: 1; transform: translate(-50%, 0); }
-@media (max-height: 500px) { .hint-toast { font-size: 12px; padding: 5px 12px; top: calc(var(--safe-top) + 62px); } }
+@media (max-height: 500px) { .hint-toast { font-size: 14px; padding: 5px 12px; top: calc(var(--safe-top) + 62px); } }
 
 /* Objective chain (read letter → place gift → escape), under the dawn bar */
 .objective-layer { z-index: 5; pointer-events: none; }
@@ -56,7 +56,7 @@
 .objective[data-state='done'] .objective-t { text-decoration: line-through; }
 .objective[data-state='done'] .objective-n { background: #3C8F5A; color: #fff; }
 .objective-arrow { color: var(--moon-blue); opacity: 0.5; font-weight: 900; }
-@media (max-width: 760px) { .objective { font-size: 11px; } .objective-chain { gap: 4px; padding: 4px 10px; top: calc(var(--safe-top) + 56px); } }
+@media (max-width: 760px) { .objective { font-size: 12px; } .objective-chain { gap: 4px; padding: 4px 10px; top: calc(var(--safe-top) + 56px); } }
 
 /* Touch "map" (peek) button, under the gifts counter */
 .peek-layer { z-index: 5; }
@@ -81,7 +81,7 @@
   pointer-events: none; flex: none; border: 0; border-radius: 999px; padding: 4px 10px; background: var(--dusk-blue); color: var(--snow); font: 900 11px var(--font-body, sans-serif); cursor: pointer;
 }
 .hint-chip.on .hint-chip-skip { pointer-events: auto; }
-@media (max-height: 500px) { .hint-chip { font-size: 12px; padding: 5px 8px 5px 12px; bottom: calc(var(--safe-bottom, 0px) + 8px); } }
+@media (max-height: 500px) { .hint-chip { font-size: 14px; padding: 5px 8px 5px 12px; bottom: calc(var(--safe-bottom, 0px) + 8px); } }
 /* In a duel the chip sits above the ability bar, never over it (BUGS.md B18). */
 body:has(#ui.in-duel) .hint-chip { bottom: calc(var(--safe-bottom, 0px) + 104px); }
 @media (max-height: 500px) { body:has(#ui.in-duel) .hint-chip { bottom: calc(var(--safe-bottom, 0px) + 86px); } }

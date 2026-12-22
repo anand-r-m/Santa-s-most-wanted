@@ -22,8 +22,8 @@
   .cr-content { gap: 12px; padding: 0 16px; }
   .cr-t1 { font-size: 18px; }
   .cr-t2 { font-size: 34px; }
-  .cr-role { font-size: 10px; }
+  .cr-role { font-size: 12px; }
   .cr-name { font-size: 17px; }
-  .cr-small { font-size: 11px; }
+  .cr-small { font-size: 12px; }
   .cr-end { font-size: 22px; }
 }

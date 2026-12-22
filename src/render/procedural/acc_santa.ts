@@ -33,11 +33,21 @@ function softTube(name: string, pts: [number, number, number][], radii: number[]
 function santaHat(): THREE.Object3D {
   const red = mat(PAL.santaRed);
   const fur = mat(PAL.beard);
-  const band = mesh(new THREE.TorusGeometry(0.215, 0.05, 6, 14).rotateX(Math.PI / 2), fur, 0, 0, 0);
+  // Thin, fluffy trim: a slim core ring + a row of small puffs (alternating up/down) instead of one fat torus.
+  const band = group('hat_band');
+  band.add(mesh(new THREE.TorusGeometry(0.212, 0.022, 5, 16).rotateX(Math.PI / 2), fur, 0, 0, 0));
+  const PUFFS = 16;
+  for (let i = 0; i < PUFFS; i++) {
+    const a = (i / PUFFS) * Math.PI * 2;
+    const r = 0.218 + (i % 2 ? 0.006 : 0);
+    const puff = ball(i % 2 ? 0.03 : 0.036, fur, Math.sin(a) * r, (i % 2 ? 0.012 : -0.008), Math.cos(a) * r, 0);
+    puff.scale.set(1, 0.85, 1);
+    band.add(puff);
+  }
   band.rotation.x = 0.2; // back of the brim dips, front rides up
   band.scale.set(1, 1, 1.05);
   const cone = softTube('hat_cone', [[0, 0.03, -0.01], [0, 0.14, -0.04], [0.08, 0.22, -0.08], [0.19, 0.23, -0.13]], [0.2, 0.16, 0.11, 0.06], red);
-  const pom = ball(0.075, fur, 0.27, 0.16, -0.16, 1);
+  const pom = group('hat_pom', ball(0.07, fur, 0.27, 0.16, -0.16, 1), ball(0.04, fur, 0.3, 0.19, -0.14, 0), ball(0.04, fur, 0.24, 0.13, -0.19, 0));
   const inner = group('hat_inner', band, cone, pom);
   inner.position.set(0, 0, 0);
   return group('acc_santa_hat', inner);

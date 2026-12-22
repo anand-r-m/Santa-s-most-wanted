@@ -56,9 +56,9 @@
 @media (max-width: 900px), (max-height: 520px) {
   .dlg-box { left: max(44px, var(--safe-left)); right: max(44px, var(--safe-right)); bottom: 10px; gap: 10px; padding: 10px; }
   .dlg-portrait { width: 96px; height: 96px; }
-  .dlg-name { font-size: 11px; }
+  .dlg-name { font-size: 12px; }
   .dlg-card { padding: 8px 12px; min-height: 0; }
-  .dlg-label { font-size: 11px; }
+  .dlg-label { font-size: 12px; }
   .dlg-line { font-size: 17px; min-height: 2.5em; }
   .dlg-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .dlg-choice { min-height: 48px; padding: 8px 10px; font-size: 15px; }
@@ -109,12 +109,12 @@
   .rid-panel { right: max(44px, var(--safe-right)); width: min(440px, 62vw); padding: 10px; }
   .rid-ribbon { top: 12px; }
   .rid-inner { padding: 26px 14px 10px; gap: 7px; }
-  .rid-head { font-size: 11px; }
+  .rid-head { font-size: 12px; }
   .rid-clock { font-size: 16px; }
   .rid-q { font-size: 19px; }
   .rid-answers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .rid-answer { height: 48px; font-size: 14px; padding: 0 8px; }
-  .rid-foot { font-size: 11px; }
+  .rid-foot { font-size: 13px; }
   .rid-flash { font-size: 36px; }
   .rid-back { left: max(44px, var(--safe-left)); top: 14px; }
 }
@@ -164,7 +164,7 @@
   .gp-panel { width: min(640px, 88vw); padding: 8px; }
   .gp-inner { padding: 16px 12px 8px; gap: 7px; }
   .gp-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
-  .gp-gift { min-height: 76px; font-size: 12px; }
+  .gp-gift { min-height: 76px; font-size: 13px; }
   .gp-icon { font-size: 30px; }
   .gp-keys { display: none; }
   .gp-letter, .gp-later, .gp-place { min-height: 44px; font-size: 14px; padding: 0 12px; }

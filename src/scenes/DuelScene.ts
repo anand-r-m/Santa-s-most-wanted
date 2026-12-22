@@ -113,7 +113,7 @@ export class DuelScene implements Scene {
     const presets = parseLighting(lightingJson);
     const preset = presets[p.lighting ?? ''] ?? presets.r1_night ?? Object.values(presets)[0]!;
     this.rig = new CameraRig({ ...ctx.config.camera, zoom: 1 }, ctx.mobile);
-    this.cleanups.push(ctx.view.onResize((w, h) => this.rig.setViewHeight(ctx.mobile ? A.viewHeightMobile : A.viewHeight, w, h)));
+    this.cleanups.push(ctx.view.onResize((w, h) => this.rig.setViewHeight((ctx.mobile ? A.viewHeightMobile : A.viewHeight) * (isBoss ? A.bossViewMul : 1), w, h)));
     const lights = applyLighting(this.three, preset, { camDistance: this.rig.distance, shadows: !ctx.mobile, shadowMapSize: ctx.config.render.shadowMapSize, shadowExtent: 12 });
     const c = A.gridSize / 2;
     this.rig.snap(c, c);

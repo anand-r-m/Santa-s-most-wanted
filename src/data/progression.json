@@ -74,6 +74,7 @@
       "title1": "SANTA'S",
       "title2": "MOST WANTED",
       "subtitle": "Deliver every gift. Evade every auditor.",
+      "loading": "Loading the sleigh",
       "play": "PLAY",
       "next": "Next: {name}",
       "replay": "Replay: {name}",

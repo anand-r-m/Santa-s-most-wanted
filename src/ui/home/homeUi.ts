@@ -1,5 +1,6 @@
 /** The home screen DOM: title, menu stack (PLAY / LEVELS / LOADOUT / SETTINGS), footer, ornamental frame and the panels they open. */
 import { h } from '../root';
+import { buildLogo } from '../logo';
 import { mountFrame } from './frame';
 import { bindNav, hoverFocus } from './nav';
 import { mountLevelsPanel } from './levelsPanel';
@@ -51,8 +52,7 @@ export function mountHomeUi(ctx: GameContext, hooks: HomeHooks): HomeUi {
   const menu = h('div', { class: 'home-menu' }, play, levels, loadout, howto, settings);
   for (const b of [play, levels, loadout, howto, settings]) hoverFocus(b);
 
-  const titleEl = h('div', { class: 'home-title' }, h('span', { class: 'ht-1' }, T.title1), h('span', { class: 'ht-2' }, T.title2),
-    h('span', { class: 'ht-line' }, h('i', {}), '✦', h('i', {})), h('span', { class: 'ht-sub' }, T.subtitle));
+  const titleEl = buildLogo(T.title1, T.title2, T.subtitle);
 
   const icons = h('span', { class: 'home-icons' });
   const own = P.upgrades.map((id) => upgradeById(id)).filter((u): u is NonNullable<typeof u> => !!u);

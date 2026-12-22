@@ -44,23 +44,23 @@
   .howto-panel { padding: 8px 10px; gap: 3px; }
   .howto-icon { font-size: 22px; }
   .howto-title { font-size: 18px; }
-  .howto-lines { font-size: 11.5px; gap: 3px; padding-left: 14px; }
+  .howto-lines { font-size: 13px; gap: 3px; padding-left: 14px; }
   .howto-controls { padding: 4px 8px; }
   .howto-controls .ctl-list { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-  .howto-controls .ctl-row { font-size: 11px; min-height: 20px; }
+  .howto-controls .ctl-row { font-size: 12px; min-height: 22px; }
   .howto-ctl-title { font-size: 14px; margin-bottom: 0; }
 }
 @media (max-width: 640px) { .howto-cols { grid-template-columns: 1fr; } }
 @media (max-height: 500px) {
   .pause-panel { padding: 46px 14px 10px; gap: 7px; }
   .pause-btn { min-height: 40px; font-size: 18px; }
-  .pause-note { font-size: 11px; }
+  .pause-note { font-size: 13px; }
   .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }
   .set-sub { display: none; }
-  .set-ios { font-size: 12px; padding: 6px 10px; }
+  .set-ios { font-size: 13px; padding: 6px 10px; }
   .set-ios-title { font-size: 14px; }
   .ctl-list { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 12px; }
-  .ctl-row { min-height: 22px; font-size: 12px; }
+  .ctl-row { min-height: 22px; font-size: 13px; }
 }
 
 /* Everything animated inside the game layers stands still while the pause menu is open. */

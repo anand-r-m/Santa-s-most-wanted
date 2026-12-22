@@ -59,6 +59,7 @@ import { FACTORIES } from './render/procedural';
 import { setGlowCap } from './render/procedural/kit';
 import { DebugOverlay } from './debug/overlay';
 import { UIRoot } from './ui/root';
+import { LoadingScreen } from './ui/loadingScreen';
 import { SceneManager } from './scenes/SceneManager';
 import { ExteriorScene } from './scenes/ExteriorScene';
 import { InteriorScene } from './scenes/InteriorScene';
@@ -78,6 +79,8 @@ const BASE = import.meta.env.BASE_URL; // "/Santa-s-most-wanted/"
 
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
+  const home = PROGRESSION.text.home;
+  const loading = new LoadingScreen(home.title1, home.title2, home.loading);
   const config: GameConfig = { ...parseSettings(settingsJson), player: parsePlayer(playerJson), text: parseUiText(uiJson) };
   const assetsData = parseAssets(assetsJson);
   const save = loadSave(config.defaults, undefined, PROGRESSION.starterAbilities);
@@ -105,8 +108,9 @@ async function boot(): Promise<void> {
   const ui = new UIRoot(document.getElementById('ui')!);
   const debug = params.has('debug') ? new DebugOverlay(document.body) : null;
   const loader = new GLTFLoader();
-  const assets = new AssetRegistry(assetsData, FACTORIES, (url) => loader.loadAsync(url), `${BASE}assets/`);
+  const assets = new AssetRegistry(assetsData, FACTORIES, loading.track((url: string) => loader.loadAsync(url)), `${BASE}assets/`);
   assets.characterScale = config.world.characterScale;
+  assets.outline = settings.outline && params.get('outline') !== '0'; // ?outline=0 for A/B frame timing
   const audio = new AudioManager(assetsData.audio, `${BASE}assets/`, bus);
   audio.applySettings(settings);
 
@@ -133,11 +137,6 @@ async function boot(): Promise<void> {
   });
 
 
-  const loading = document.createElement('div');
-  loading.className = 'loading';
-  loading.textContent = 'Loading the sleigh…';
-  document.body.appendChild(loading);
-
   const scenes = new SceneManager(ctx);
   scenes.register('exterior', () => new ExteriorScene());
   scenes.register('interior', () => new InteriorScene());
@@ -158,6 +157,7 @@ async function boot(): Promise<void> {
   });
   bus.on('scene:change', () => pause.set('menu', false));
   if (debug) {
+    (window as unknown as { __game: unknown }).__game = { bus, scenes, ctx }; // headless screenshots / frame timing
     mountFlowDebug(debug, flow, progress, scenes);
     const mem = view.renderer.info.memory;
     debug.info('leaks', () => `listeners ${bus.total()} · geo ${mem.geometries} · tex ${mem.textures} · dom ${document.getElementsByTagName('*').length}`);
@@ -170,7 +170,7 @@ async function boot(): Promise<void> {
     flow.state = { name: 'region', regionId, attempt: 1 };
     await scenes.go('exterior', { level, regionId, attempt: 1 });
   } else await scenes.go('home');
-  loading.remove();
+  await loading.finish();
 
   const loop = new Loop((dt, elapsed) => {
     if (input.pressed('fullscreen')) fullscreen.toggle();

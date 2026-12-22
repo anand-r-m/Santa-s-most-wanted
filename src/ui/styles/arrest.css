@@ -41,18 +41,18 @@
 /* Phones in landscape (board 23 mobile: 844×390). */
 @media (max-height: 500px) {
   .arrest-sheet { left: calc(var(--safe-left) + 28px); right: calc(var(--safe-right) + 28px); top: 14px; bottom: 18px; }
-  .arrest-paper { padding: 12px 16px; gap: 14px; font-size: 12px; }
+  .arrest-paper { padding: 13px 16px; gap: 14px; font-size: 12px; }
   .arrest-tape { top: 14px; width: 160px; height: 18px; }
   .arrest-mug { width: 150px; }
   .arrest-fields { gap: 4px; }
-  .arrest-form { font-size: 11px; }
+  .arrest-form { font-size: 12px; }
   .arrest-title { font-size: 24px; }
   .arrest-row { padding: 2px 0; }
   .arrest-key { width: 90px; }
   .arrest-charge { padding: 6px 8px; margin-top: 2px; }
-  .arrest-charge-lbl { font-size: 10px; }
+  .arrest-charge-lbl { font-size: 12px; }
   .arrest-charge-text { font-size: 13px; }
-  .arrest-extra { font-size: 11px; }
+  .arrest-extra { font-size: 12px; }
   .arrest-buttons .btn { height: 46px; padding: 0 18px; font-size: 17px; }
   .arrest-stamp { left: 20px; top: 50%; border-width: 4px; font-size: 30px; padding: 0 8px; }
 }

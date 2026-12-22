@@ -78,7 +78,6 @@ export class InteriorScene implements Scene {
   private hiddenIn: string | null = null;
   private cam!: InteriorCamera;
   private arrow!: ObjectiveArrow;
-  private prevTone: THREE.ToneMapping = THREE.NoToneMapping;
   private debugView: ReturnType<typeof mountInteriorDebug> | null = null;
   private spawn = { x: 0, z: 0 };
   private pose!: SantaPose;
@@ -111,8 +110,6 @@ export class InteriorScene implements Scene {
     this.rig = new CameraRig({ ...ctx.config.camera, zoom: C.camera.zoom }, ctx.mobile);
     this.cam = new InteriorCamera(ctx, this.rig, this.plan.template);
     this.cleanups.push(ctx.view.onResize((w, h) => this.cam.resize(w, h)), () => this.cam.dispose());
-    this.prevTone = ctx.view.renderer.toneMapping;
-    if (preset.toneMapping === 'neutral') ctx.view.renderer.toneMapping = THREE.NeutralToneMapping;
     ctx.post.setBloomStrength(C.render.bloomStrength);
     applyLighting(this.three, preset, { camDistance: this.rig.distance, shadows: false, shadowMapSize: ctx.config.render.shadowMapSize });
     this.built = buildInterior(this.plan, C, ctx.assets, preset.exposure, preset.moon.dir, ctx.config.camera);
@@ -338,7 +335,6 @@ export class InteriorScene implements Scene {
     this.objectives.dispose();
     this.arrow.dispose();
     this.modals.dispose();
-    this.ctx.view.renderer.toneMapping = this.prevTone;
     this.ctx.post.setBloomStrength(this.ctx.post.baseBloomStrength);
     this.puffs.dispose();
     this.built.dispose();

@@ -19,6 +19,7 @@
     "enemyStartDist": 3.2,
     "viewHeight": 12,
     "viewHeightMobile": 11,
+    "bossViewMul": 1.5,
     "hitShake": 0.18,
     "bigHitShake": 0.3,
     "damageNumberSeconds": 0.7

@@ -10,17 +10,10 @@ export interface LightingPreset {
   fill: { color: string; intensity: number };
   window: { color: string; intensity: number };
   snow: boolean;
-  /** 'neutral' = Khronos neutral tone mapping (soft cap on highlights, colours below ~0.8 untouched). Default none. */
-  toneMapping: 'none' | 'neutral';
 }
 
 export function parseLighting(raw: Json, file = 'lighting.json'): Record<string, LightingPreset> {
   const v = new V(file);
-  const tone = (x: Json, p: string): LightingPreset['toneMapping'] => {
-    const s = v.optStr(x, p) ?? 'none';
-    if (s !== 'none' && s !== 'neutral') v.fail(p, 'must be "none" or "neutral"');
-    return s as LightingPreset['toneMapping'];
-  };
   const out: Record<string, LightingPreset> = {};
   for (const [id, r] of Object.entries(v.obj(raw, '$'))) {
     if (id.startsWith('_')) continue;
@@ -49,7 +42,6 @@ export function parseLighting(raw: Json, file = 'lighting.json'): Record<string,
       fill: { color: v.color(f.color, `${id}.fill.color`), intensity: v.num(f.intensity, `${id}.fill.intensity`, 0) },
       window: { color: v.color(w.color, `${id}.window.color`), intensity: v.num(w.intensity, `${id}.window.intensity`, 0) },
       snow: v.optBool(o.snow, `${id}.snow`, false),
-      toneMapping: tone(o.toneMapping, `${id}.toneMapping`),
     };
   }
   return out;

@@ -1,5 +1,5 @@
 {
-  "_note": "Values from STYLE.md §3. 'exposure' multiplies every light intensity (three.js physical units need ~x3 vs the design's legacy values). Fog near/far are metres BEHIND the camera focus point (ortho iso camera), so negative = between focus and camera.",
+  "_note": "Values from STYLE.md §3. 'exposure' multiplies every light intensity (three.js physical units need ~x3 vs the design's legacy values). Tone mapping is global (Neutral, set in render/renderer.ts). Fog near/far are metres BEHIND the camera focus point (ortho iso camera), so negative = between focus and camera.",
   "r1_night": {
     "background": "#0F1630",
     "exposure": 3.0,
@@ -31,10 +31,10 @@
     "snow": false
   },
   "r4_pole": {
-    "background": "#0F1630",
+    "background": "#0B1B36",
     "exposure": 3.0,
-    "fog": { "color": "#1E2A55", "near": 4, "far": 34 },
-    "hemi": { "sky": "#8FA8D8", "ground": "#0F1630", "intensity": 0.5 },
+    "fog": { "color": "#1B3558", "near": 4, "far": 34 },
+    "hemi": { "sky": "#86E0C8", "ground": "#0F1630", "intensity": 0.52 },
     "moon": { "color": "#8FA8D8", "intensity": 0.6, "dir": [-1, 2, 0.7], "shadow": true },
     "fill": { "color": "#F08AA8", "intensity": 0.1 },
     "window": { "color": "#FFB547", "intensity": 1.6 },
@@ -53,7 +53,6 @@
   "interior": {
     "background": "#10142A",
     "exposure": 3.0,
-    "toneMapping": "neutral",
     "hemi": { "sky": "#9DB5FF", "ground": "#3A3048", "intensity": 0.5 },
     "moon": { "color": "#8FB2FF", "intensity": 1.0, "dir": [-1, 1.2, -1.2], "shadow": false },
     "fill": { "color": "#FFD2A0", "intensity": 0.08 },

@@ -14,7 +14,8 @@ export class View {
   constructor(container: HTMLElement, readonly cfg: RenderConfig) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.NoToneMapping;
+    // One tone-mapping approach for every scene: Khronos Neutral (colours below ~0.8 untouched, soft cap on highlights, so snow / lamps never clip to flat white or orange).
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.canvas = this.renderer.domElement;
     this.canvas.id = 'game-canvas';
     container.appendChild(this.canvas);

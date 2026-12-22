@@ -66,7 +66,7 @@ export interface DuelsConfig {
     glareFlash: number;
   };
   arena: {
-    radius: number; gridSize: number; santaStartDist: number; enemyStartDist: number; viewHeight: number; viewHeightMobile: number;
+    radius: number; gridSize: number; santaStartDist: number; enemyStartDist: number; viewHeight: number; viewHeightMobile: number; bossViewMul: number;
     hitShake: number; bigHitShake: number; damageNumberSeconds: number;
   };
   arenas: Record<string, ArenaTheme>;
@@ -85,7 +85,7 @@ export function parseDuels(raw: Json, file = 'duels.json'): DuelsConfig {
   };
   const timing = nums(o.timing, 'timing', ['wipeSeconds', 'vsSeconds', 'victorySeconds', 'defeatSeconds', 'escapeAfterSeconds', 'escapeCost', 'escapeGraceSeconds', 'escapeStunSeconds', 'winGraceSeconds', 'winWanted', 'netMashSeconds', 'glareFlash'] as const);
   if (timing.glareFlash > 1) v.fail('timing.glareFlash', 'must be 0–1');
-  const arena = nums(o.arena, 'arena', ['radius', 'gridSize', 'santaStartDist', 'enemyStartDist', 'viewHeight', 'viewHeightMobile', 'hitShake', 'bigHitShake', 'damageNumberSeconds'] as const);
+  const arena = nums(o.arena, 'arena', ['radius', 'gridSize', 'santaStartDist', 'enemyStartDist', 'viewHeight', 'viewHeightMobile', 'bossViewMul', 'hitShake', 'bigHitShake', 'damageNumberSeconds'] as const);
   if (arena.gridSize < arena.radius * 2 + 2) v.fail('arena.gridSize', 'must be at least 2 × radius + 2');
   const arenas: Record<string, ArenaTheme> = {};
   for (const [id, a] of Object.entries(v.obj(o.arenas, 'arenas'))) {

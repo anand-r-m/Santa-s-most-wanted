@@ -1,6 +1,7 @@
 /** Level-wide instanced decor for cottages: every glowing window pane is one InstancedMesh, every string-light bulb another (twinkling). */
 import * as THREE from 'three';
 import type { BuiltCottage } from './cottage';
+import { windowGlowMaterial } from './windowGlow';
 
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3();
 
@@ -8,7 +9,7 @@ export function buildCottageDecor(cottages: { built: BuiltCottage; world: THREE.
   const out: THREE.Object3D[] = [];
   const nPanes = cottages.reduce((a, c) => a + c.built.panes.length, 0);
   if (nPanes > 0) {
-    const mat = new THREE.MeshLambertMaterial({ color: windowColor, emissive: windowColor, emissiveIntensity: windowIntensity });
+    const mat = windowGlowMaterial(windowColor, windowIntensity);
     const im = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 0.06), mat, nPanes);
     im.name = 'cottage-panes';
     let i = 0;

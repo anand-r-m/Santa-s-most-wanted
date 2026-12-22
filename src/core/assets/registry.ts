@@ -3,6 +3,7 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { makePlaceholder } from './placeholder';
 import { applyMaterialStyle } from './tint';
+import { addOutline } from '../../render/outline';
 import type { AnimName, AssetsData, AttachDef, ModelDef, Resolution } from './types';
 
 export type Factory = (params: Record<string, unknown>) => THREE.Object3D;
@@ -120,6 +121,9 @@ export class AssetRegistry {
     );
   }
 
+  /** Dark inverted-hull outline on character models (render/outline.ts). Set before scenes spawn characters. */
+  outline = false;
+
   create(id: string): ModelInstance {
     const d = this.data.models[id];
     if (!d) {
@@ -161,6 +165,7 @@ export class AssetRegistry {
         o.receiveShadow = true;
       }
     });
+    if (gltf && this.outline && d.tags.includes('character')) addOutline(inner);
     for (const a of d.attach) this.attach(inner, a);
     const sc = d.scale * (d.tags.includes('character') ? this.characterScale : 1);
     inner.scale.set(sc * d.girth, sc, sc * d.girth);

@@ -12,6 +12,9 @@ import type { LightingPreset } from './lighting';
 export class HomeWorld {
   readonly root = new THREE.Group();
   readonly santa: ModelInstance;
+  private hovered = false;
+  private gestureLeft = 0;
+  private gestureIn = 3;
   readonly cabin: HomeCabin;
   readonly snow: Snow;
   private puffs = new Puffs(24);
@@ -115,7 +118,23 @@ export class HomeWorld {
   /** Small wave while the Play button is hovered / pressed. */
   wave(on: boolean): void {
     if (this.riding) return;
+    this.hovered = on;
+    this.gestureLeft = 0;
+    this.gestureIn = 4 + Math.random() * 4;
     this.santa.play(on ? 'celebrate' : 'idle');
+  }
+
+  /** Idle with an occasional little gesture (a short wave every 6–10 s) so the hero never looks frozen. */
+  private gesture(dt: number): void {
+    if (this.hovered || this.riding || this.takeT >= 0) return;
+    if (this.gestureLeft > 0) {
+      this.gestureLeft -= dt;
+      if (this.gestureLeft <= 0) this.santa.play('idle');
+    } else if ((this.gestureIn -= dt) <= 0) {
+      this.gestureLeft = 1.3;
+      this.gestureIn = 6 + Math.random() * 4;
+      this.santa.play('celebrate');
+    }
   }
 
   /** Santa hops on the sleigh and it flies off. `onTakeoffDone` fires at the end. */
@@ -128,6 +147,7 @@ export class HomeWorld {
   }
 
   update(dt: number, t: number, focus: THREE.Vector3): void {
+    this.gesture(dt);
     this.santa.update(dt);
     this.cabin.update(t);
     this.snow.update(dt, t, focus);

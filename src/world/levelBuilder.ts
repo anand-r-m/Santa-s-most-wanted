@@ -4,6 +4,7 @@ import type { Level } from './levelLoader';
 import { COTTAGES } from './cottages';
 import { buildCottage, type BuiltCottage } from '../render/cottage';
 import { buildCottageDecor } from '../render/cottageDecor';
+import { windowGlowMaterial } from '../render/windowGlow';
 
 export interface BuiltLevel {
   root: THREE.Group;
@@ -61,7 +62,7 @@ const windowGeo = new THREE.BoxGeometry(0.5, 0.55, 0.06);
 
 /** Two warm emissive panes on the house's camera-facing side (pack atlases can't glow by material). */
 function addWindowGlow(house: THREE.Object3D, box: THREE.Box3, color: string, intensity: number): void {
-  const m = new THREE.MeshLambertMaterial({ color, emissive: color, emissiveIntensity: intensity });
+  const m = windowGlowMaterial(color, intensity);
   const size = box.getSize(new THREE.Vector3());
   const c = box.getCenter(new THREE.Vector3());
   const facesPlusZ = Math.cos(house.rotation.y) > 0;

@@ -84,7 +84,7 @@
 .lo-slots { display: flex; gap: 10px; }
 .lo-slot { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 10px; border: 3px dashed var(--kraft-shade); background: var(--kraft-light); color: inherit; cursor: pointer; font-family: var(--font-ui); }
 .lo-slot.active { border: 3px solid var(--santa-red); background: var(--beard-white); }
-.lo-slot-n { font-size: 11px; font-weight: 900; letter-spacing: 2px; color: var(--kraft-shade); }
+.lo-slot-n { font-size: 12px; font-weight: 900; letter-spacing: 2px; color: var(--kraft-shade); }
 .lo-icon { font-size: 28px; }
 .lo-name { font-family: var(--font-display); font-size: 16px; }
 .lo-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -92,8 +92,8 @@
 .lo-item.equipped { box-shadow: inset 0 0 0 3px var(--holly-green); }
 .lo-item.locked { opacity: 0.55; cursor: default; }
 .lo-text { display: flex; flex-direction: column; gap: 1px; }
-.lo-desc { font-weight: 700; font-size: 12px; line-height: 1.25; }
-.lo-cd { font-size: 11px; font-weight: 900; color: var(--kraft-shade); }
+.lo-desc { font-weight: 700; font-size: 13px; line-height: 1.25; }
+.lo-cd { font-size: 12px; font-weight: 900; color: var(--kraft-shade); }
 .lo-close { align-self: flex-end; }
 
 @media (max-height: 500px) {
@@ -101,14 +101,14 @@
   .wrap-inner { padding: 8px 12px; gap: 2px; max-height: calc(100vh - 36px); }
   .wrap-title { font-size: 22px; }
   .sum-row { padding: 1px 0; }
-  .row-key { font-size: 12px; }
+  .row-key { font-size: 13px; }
   .row-val { font-size: 16px; }
-  .kid-line { font-size: 11px; }
-  .rating-chip { font-size: 10px; padding: 3px 6px; }
+  .kid-line { font-size: 13px; }
+  .rating-chip { font-size: 12px; padding: 3px 6px; }
   .rating-stamp { left: auto; right: calc(var(--safe-right) + 10px); top: 24px; border-width: 4px; padding: 5px 10px; }
   .sum-next { height: 46px; font-size: 18px; bottom: 12px; }
   .draft-row { margin: 4px 0; }
-  .up-desc { font-size: 11px; }
+  .up-desc { font-size: 13px; }
   .up-card { padding-bottom: 8px; gap: 4px; }
   .lo-list { grid-template-columns: 1fr; }
 }

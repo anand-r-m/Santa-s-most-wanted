@@ -70,3 +70,6 @@
   font-family: var(--font-display); font-size: 17px; box-shadow: 0 4px 0 var(--gold-shade); cursor: pointer;
 }
 .sys-overlay { padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left)); }
+
+/* The duel ability bar already carries the key caps: on a short (phone-landscape) window the hint strip would sit on top of it. */
+@media (max-height: 520px) { #ui.in-duel .key-hints { display: none; } }
