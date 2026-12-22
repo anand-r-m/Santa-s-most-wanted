@@ -29,6 +29,10 @@ export class Progress {
   /** Repair the loadout / abilities after loading or changing them, and rebuild the modifiers. */
   private normalise(): void {
     const d = this.data;
+    // Ids that don't exist (an old or edited save) would break the duel UI.
+    const known = (a: string[]) => a.filter((id) => this.o.allAbilities.includes(id));
+    d.abilities = known(d.abilities);
+    d.loadout = known(d.loadout);
     for (const s of this.o.starters) if (!d.abilities.includes(s)) d.abilities.push(s);
     d.loadout = validateLoadout(d.loadout, d.abilities, this.o.starters);
     this.mods.rebuild(effectsOf(d.upgrades, this.o.upgrades));

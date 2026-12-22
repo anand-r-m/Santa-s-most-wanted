@@ -3,6 +3,8 @@ import type { Settings } from './settings';
 import { RATING_ORDER, type RatingId } from '../systems/rating';
 
 export const SAVE_KEY = 'smw.save';
+/** An unreadable save is kept here before a fresh one replaces it. */
+export const BACKUP_KEY = 'smw.save.bak';
 export const SAVE_VERSION = 4;
 
 export interface SaveData {
@@ -87,6 +89,17 @@ function parseTutorial(x: unknown): TutorialSave {
   return { seen: uniq(strings(o.seen)), skipped: o.skipped === true, done: o.done === true };
 }
 
+/** Each setting on its own: a wrong type or a NaN volume falls back to the default. */
+function parseSavedSettings(x: unknown, d: Settings): Settings {
+  const o = typeof x === 'object' && x !== null ? (x as Record<string, unknown>) : {};
+  const vol = (v: unknown, def: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : def);
+  const flag = (v: unknown, def: boolean) => (typeof v === 'boolean' ? v : def);
+  return {
+    musicVolume: vol(o.musicVolume, d.musicVolume), sfxVolume: vol(o.sfxVolume, d.sfxVolume),
+    outline: flag(o.outline, d.outline), reduceShake: flag(o.reduceShake, d.reduceShake), showHints: flag(o.showHints, d.showHints),
+  };
+}
+
 /**
  * Bring any older save to the current schema. v1 (M0) held settings + upgrades + abilities and no completed regions.
  * Returns null when the data is not a save at all.
@@ -96,7 +109,7 @@ export function migrateSave(raw: unknown, defaults: Settings, starters: readonly
   const p = raw as Record<string, unknown>;
   const version = typeof p.version === 'number' ? p.version : 0;
   if (version < 1 || version > SAVE_VERSION) return null;
-  const settings = { ...defaults, ...(typeof p.settings === 'object' && p.settings !== null ? (p.settings as Partial<Settings>) : {}) };
+  const settings = parseSavedSettings(p.settings, defaults);
   const abilities = uniq([...starters, ...strings(p.abilities)]);
   const loadout = strings(p.loadout).filter((id) => abilities.includes(id));
   return {
@@ -121,7 +134,10 @@ export function loadSave(defaults: Settings, storage: StorageLike | null = defau
   try {
     const raw = storage.getItem(SAVE_KEY);
     if (!raw) return fresh;
-    return migrateSave(JSON.parse(raw), defaults, starters) ?? fresh;
+    const save = migrateSave(JSON.parse(raw), defaults, starters);
+    if (save) return save;
+    storage.setItem(BACKUP_KEY, raw); // from a newer version: keep it, the next write replaces it
+    return fresh;
   } catch {
     return fresh;
   }
