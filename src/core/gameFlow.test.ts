@@ -53,6 +53,11 @@ describe('flowStep (pure transitions)', () => {
     expect(flowStep(s('draft'), { type: 'draftDone' }, guards({ routeDone: () => true })).name).toBe('ending');
     expect(flowStep(s('ending'), { type: 'endingDone' }, guards()).name).toBe('home');
   });
+  it('after the finale, replaying an earlier region drafts back home (BUGS.md B26)', () => {
+    const g = guards({ routeDone: (id) => id === 'r4' });
+    expect(flowStep({ name: 'draft', regionId: 'r1' }, { type: 'draftDone' }, g).name).toBe('home');
+    expect(flowStep({ name: 'draft', regionId: 'r4' }, { type: 'draftDone' }, g).name).toBe('ending');
+  });
   it('refuses regions that cannot be entered', () => {
     const w = s('home');
     expect(flowStep(w, { type: 'fly', regionId: 'r2' }, guards({ canEnter: () => false }))).toBe(w);

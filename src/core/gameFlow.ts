@@ -45,8 +45,8 @@ export type FlowEvent =
 
 export interface FlowGuards {
   canEnter(regionId: string): boolean;
-  /** The whole route is done (after the draft: go to the ending). */
-  routeDone(): boolean;
+  /** The whole route is done and `regionId` is its final region (after that draft: go to the ending). */
+  routeDone(regionId: string): boolean;
   /** Summary payload for a finished region. */
   summarise(result: RegionResult): SummaryInfo;
 }
@@ -63,7 +63,7 @@ export function flowStep(s: FlowState, e: FlowEvent, g: FlowGuards): FlowState {
     case 'summaryContinue':
       return s.name === 'summary' ? { name: 'draft', regionId: s.regionId } : s;
     case 'draftDone':
-      return s.name === 'draft' ? (g.routeDone() ? { name: 'ending' } : { name: 'home' }) : s;
+      return s.name === 'draft' ? (g.routeDone(s.regionId) ? { name: 'ending' } : { name: 'home' }) : s;
     case 'endingDone':
       return s.name === 'ending' ? { name: 'home' } : s;
     case 'toHome':
@@ -92,7 +92,8 @@ export class GameFlow {
         const r = regionById(id, this.regions);
         return !!r && isEnterable(r, done(), this.regions);
       },
-      routeDone: () => allCompleted(done(), this.regions),
+      // Replaying an earlier region after the finale goes home, not to the ending again (BUGS.md B26).
+      routeDone: (id) => allCompleted(done(), this.regions) && (id === 'debug' || id === this.regions.filter((r) => r.available).at(-1)?.id),
       summarise: (result) => {
         const rating = rate(this.rating, {
           delivered: result.delivered, right: result.right, spotted: result.spotted, woken: result.woken, duelsWon: result.duelsWon,
