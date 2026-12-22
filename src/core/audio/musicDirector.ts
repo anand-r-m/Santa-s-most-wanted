@@ -70,6 +70,9 @@ export interface MusicBackend {
 
 interface Layer { handle: number; trackId: string; key: string; gain: number; target: number; rate: number; peak: number; fadeSec: number }
 
+/** `baseKey` when the backend had no free slot for the chosen track. */
+const PENDING = 'pending';
+
 const approach = (cur: number, target: number, step: number): number => (cur < target ? Math.min(target, cur + step) : Math.max(target, cur - step));
 
 export class MusicDirector {
@@ -110,7 +113,8 @@ export class MusicDirector {
       else {
         const fade = !choice.assign ? this.cfg.silenceFadeSec : choice.fastFade ? this.cfg.chaseFadeSec : this.cfg.fadeSec;
         for (const l of this.layers) if (l.key === 'base') { l.target = 0; l.fadeSec = fade; }
-        if (choice.assign && trackId) this.spawn('base', trackId, choice.assign.rate, choice.assign.gain, fade);
+        // No free slot: leave the choice uncommitted so update() tries again.
+        if (choice.assign && trackId && !this.spawn('base', trackId, choice.assign.rate, choice.assign.gain, fade) && !(this.evictFading() && this.spawn('base', trackId, choice.assign.rate, choice.assign.gain, fade))) this.baseKey = PENDING;
       }
     }
     // Tension layer.
@@ -120,19 +124,32 @@ export class MusicDirector {
       if (!this.tensionLayer || this.tensionLayer.target === 0 && this.tensionLayer.gain === 0) {
         this.tensionLayer = this.spawn('tension', this.cfg.tension.track, 1, 0, this.cfg.tensionFadeSec);
       }
-      this.tensionLayer.target = 1;
-      this.tensionLayer.peak = this.cfg.tension.gain * t;
+      if (this.tensionLayer) {
+        this.tensionLayer.target = 1;
+        this.tensionLayer.peak = this.cfg.tension.gain * t;
+      }
     } else if (this.tensionLayer) {
       this.tensionLayer.target = 0;
       this.tensionLayer.fadeSec = this.cfg.tensionFadeSec;
     }
   }
 
-  private spawn(key: string, trackId: string, rate: number, peak: number, fadeSec: number): Layer {
+  private spawn(key: string, trackId: string, rate: number, peak: number, fadeSec: number): Layer | null {
     const handle = this.backend.start(trackId, rate);
-    const l: Layer = { handle: handle ?? -1, trackId, key, gain: 0, target: 1, rate, peak, fadeSec };
-    if (handle !== null) this.layers.push(l);
+    if (handle === null) return null;
+    const l: Layer = { handle, trackId, key, gain: 0, target: 1, rate, peak, fadeSec };
+    this.layers.push(l);
     return l;
+  }
+
+  /** Cut the quietest layer that is already fading out, to free its slot. */
+  private evictFading(): boolean {
+    const [l] = this.layers.filter((x) => x.target === 0).sort((a, b) => a.gain * a.peak - b.gain * b.peak);
+    if (!l) return false;
+    this.backend.stop(l.handle);
+    this.layers.splice(this.layers.indexOf(l), 1);
+    if (l === this.tensionLayer) this.tensionLayer = null;
+    return true;
   }
 
   /** Advance the cross-fades. Call every frame with the real (unpaused) dt. */
@@ -153,6 +170,7 @@ export class MusicDirector {
       }
       return true;
     });
+    if (this.baseKey === PENDING) this.plan();
   }
   /** Scene teardown: stop everything immediately. */
   dispose(): void {

@@ -3,7 +3,10 @@ import type { AudioConfig, Category } from './types';
 
 export interface VolumeSettings { musicVolume: number; sfxVolume: number }
 
-const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
+/** WebAudio throws on NaN / Infinity. */
+export const finite = (n: number, fallback = 0): number => (Number.isFinite(n) ? n : fallback);
+
+const clamp01 = (n: number): number => Math.min(1, Math.max(0, finite(n)));
 
 /** Slider volume for a category: music -> Music slider; sfx, ui and ambience -> SFX slider. */
 export function sliderFor(cat: Category, s: VolumeSettings): number {
@@ -27,7 +30,7 @@ export interface Spatial { gain: number; pan: number; dist: number }
 export function spatialize(lx: number, lz: number, sx: number, sz: number, cfg: AudioConfig['spatial']): Spatial {
   const dx = sx - lx, dz = sz - lz;
   const dist = Math.hypot(dx, dz);
-  if (dist >= cfg.maxDist) return { gain: 0, pan: 0, dist };
+  if (!(dist < cfg.maxDist)) return { gain: 0, pan: 0, dist };
   const near = Math.max(dist, cfg.refDist);
   const inv = Math.pow(cfg.refDist / near, cfg.rolloff);
   const fade = Math.min(1, (cfg.maxDist - dist) / (cfg.maxDist * 0.3)); // ease to silence over the last 30%

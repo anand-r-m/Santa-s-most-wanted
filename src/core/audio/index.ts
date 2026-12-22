@@ -10,7 +10,8 @@ import type { EventBus } from '../events';
 import type { Settings } from '../settings';
 import { Ambience } from './ambience';
 import { EmitterSystem, type EmitterInfo } from './emitters';
-import { categoryGain, heartbeatPeriod } from './mix';
+import { bindLifecycle } from './lifecycle';
+import { categoryGain, finite, heartbeatPeriod, sliderFor } from './mix';
 import { ElementMusicBackend } from './musicBackend';
 import { IDLE_INPUTS, MusicDirector, type MusicInputs, type SceneKind } from './musicDirector';
 import { SfxPlayer, type PlayOpts } from './sfx';
@@ -34,6 +35,9 @@ export class AudioManager {
   listener: { x: number; z: number } | null = null;
   unlocked = false;
   private muted = false;
+  private hidden = false;
+  /** Arrest screen / "Dawn broke": no emitters or heartbeat until the next scene change. */
+  private halted = false;
   private settings = { musicVolume: 0.6, sfxVolume: 0.8 };
   private howlSprite: Howl;
   private jingles = new Map<string, Howl>();
@@ -48,12 +52,13 @@ export class AudioManager {
   private beatT = 0;
   private audition: number | null = null;
   private offWire: () => void;
-  private offUnlock: () => void;
+  private offLifecycle: () => void;
   region: string | null = null;
   /** Top scene kind (footstep surface, ambience). */
   top: SceneKind = 'none';
 
   constructor(private defs: Record<string, AudioDef>, baseUrl: string, bus: EventBus, readonly cfg: AudioConfig) {
+    Howler.autoSuspend = false; // music, ambience and synth share Howler's context; it only knows about its own sounds
     const both = (src: string) => [baseUrl + src, baseUrl + src.replace(/\.ogg$/, '.mp3')];
     this.howlSprite = new Howl({ src: both('audio/sfx/sprite.ogg'), sprite: sfxSprite as unknown as Record<string, [number, number]>, preload: true });
     for (const [id, d] of Object.entries(defs)) if (!d.loop && id.startsWith('jingle_')) this.jingles.set(id, new Howl({ src: both(d.src), preload: true }));
@@ -70,40 +75,62 @@ export class AudioManager {
     this.sfx = new SfxPlayer({
       cfg, voices: this.voices, sprite: this.howlSprite, spriteIds: SPRITE_IDS, jingles: this.jingles,
       synth: () => this.synth, ctx: () => this.ctx, bus: (c) => this.buses.get(c) ?? null,
-      catGain: (c) => categoryGain(c, this.settings, cfg), listener: () => this.listener, enabled: () => this.unlocked && !this.muted,
+      catGain: (c) => categoryGain(c, this.settings, cfg), listener: () => this.listener, enabled: () => this.unlocked && !this.silent,
     });
     this.backend = new ElementMusicBackend((id) => both(this.defs[id]?.src ?? ''), (id, g) => this.playJingle(id, g));
     this.director = new MusicDirector(cfg.music, cfg.duck, this.backend);
     this.ambience = new Ambience(cfg, () => this.synth, () => this.ctx, () => this.buses.get('ambience') ?? null, this.sfx);
     this.emitters = new EmitterSystem(cfg, this.sfx, () => this.ctx, () => this.buses.get('sfx') ?? null, () => this.listener);
     this.offWire = wireAudio(bus, this);
-    this.offUnlock = this.bindUnlock();
+    this.offLifecycle = bindLifecycle(this.ctx, { gesture: () => this.unlock(), hidden: (h) => this.setHidden(h), recover: () => this.recover() });
     this.applyBuses();
   }
 
-  /** First tap / key: browsers (iOS especially) only allow sound after a gesture. */
-  private bindUnlock(): () => void {
-    const evs = ['pointerdown', 'touchend', 'keydown', 'click'] as const;
-    const go = () => this.unlock();
-    for (const e of evs) window.addEventListener(e, go, { capture: true });
-    return () => { for (const e of evs) window.removeEventListener(e, go, { capture: true }); };
-  }
-
+  /**
+   * Called on every tap / key. Browsers (iOS especially) only allow sound after a gesture and may refuse an attempt, so
+   * resume() and the music elements' play() run synchronously here and are retried until they succeed.
+   */
   unlock(): void {
-    if (this.unlocked) return;
-    const ctx = this.ctx ?? Howler.ctx ?? null;
+    const ctx = this.ctx;
     if (!ctx) return;
-    this.unlocked = true;
-    this.offUnlock();
-    void ctx.resume().catch(() => undefined);
+    this.resumeContext(ctx);
     const musicBus = this.buses.get('music');
     if (musicBus) this.backend.unlock(ctx, musicBus);
+    if (this.unlocked) return;
+    this.unlocked = true;
     this.refreshMusic();
     this.ambience.set(this.ambienceId());
   }
 
+  private resumeContext(ctx: AudioContext): void {
+    if (ctx.state === 'running' || ctx.state === 'closed') return;
+    void ctx.resume().then(() => this.backend.resume(), () => undefined);
+  }
+
+  /** After an interruption / app switch. A game pause stays in force (the backend keeps paused streams paused). */
+  private recover(): void {
+    if (!this.ctx || !this.unlocked || this.hidden) return;
+    this.resumeContext(this.ctx);
+    this.backend.resume();
+  }
+
+  private get silent(): boolean {
+    return this.muted || this.hidden;
+  }
+
+  private setHidden(h: boolean): void {
+    if (h === this.hidden) return;
+    this.hidden = h;
+    this.applySilence();
+  }
+
+  private applySilence(): void {
+    Howler.mute(this.silent);
+    this.backend.setPaused(this.silent);
+  }
+
   applySettings(s: Settings): void {
-    this.settings = { musicVolume: s.musicVolume, sfxVolume: s.sfxVolume };
+    this.settings = { musicVolume: sliderFor('music', s), sfxVolume: sliderFor('sfx', s) };
     this.applyBuses();
   }
 
@@ -114,8 +141,7 @@ export class AudioManager {
 
   mute(m: boolean): void {
     this.muted = m;
-    Howler.mute(m);
-    this.backend.setPaused(m);
+    this.applySilence();
   }
 
   // ---- music ----
@@ -129,6 +155,8 @@ export class AudioManager {
       this.chaseHold = 0;
       this.wake = 0;
     }
+    if (replaced) this.halted = false;
+    if (top !== this.top) this.emitters.dispose(); // a pushed scene: the street's drone hum must not follow indoors
     if (!stack.includes('duel') && !stack.includes('exterior')) this.inputs.boss = { active: false, phase: 1 };
     if (regionId) this.region = regionId;
     this.top = top;
@@ -144,6 +172,25 @@ export class AudioManager {
     this.wake = 0;
   }
 
+  /** The stack is about to be replaced (scene:change): drop state owned by the old scenes. The next setScenes applies it. */
+  sceneReset(): void {
+    this.halted = false;
+    this.wake = 0;
+    this.ducks.clear();
+    this.inputs = { ...this.inputs, ducked: false, boss: { active: false, phase: 1 } };
+  }
+
+  /** The run is over (arrest screen, "Dawn broke"): nothing may drone on behind the card. */
+  halt(): void {
+    this.halted = true;
+    this.emitters.dispose();
+    this.wake = 0;
+    this.beatT = 0;
+    this.chaseHold = 0;
+    this.inputs = { ...this.inputs, awareness: 0, chasing: false };
+    this.refreshMusic();
+  }
+
   setRegion(id: string): void {
     this.region = id;
     this.inputs = { ...this.inputs, regionId: id };
@@ -152,16 +199,18 @@ export class AudioManager {
   }
 
   setThreat(awareness: number, chasing: boolean): void {
+    if (this.halted) return;
     if (chasing) this.chaseHold = CHASE_HOLD;
-    const a = Math.min(1, Math.max(0, awareness));
+    const a = Math.min(1, Math.max(0, finite(awareness)));
     if (Math.abs(a - this.inputs.awareness) < 0.02 && (chasing || this.chaseHold > 0) === this.inputs.chasing) return;
     this.inputs = { ...this.inputs, awareness: a, chasing: chasing || this.chaseHold > 0 };
     this.refreshMusic();
   }
 
   setWake(f: number): void {
-    this.wake = f;
-    const a = Math.min(1, Math.max(0, f));
+    if (this.halted) return;
+    this.wake = finite(f);
+    const a = Math.min(1, Math.max(0, this.wake));
     if (Math.abs(a - this.inputs.awareness) >= 0.02) {
       this.inputs = { ...this.inputs, awareness: a };
       this.refreshMusic();
@@ -201,7 +250,7 @@ export class AudioManager {
 
   private playJingle(id: string, gain: number): void {
     const h = this.jingles.get(id);
-    if (!h || !this.unlocked || this.muted) return;
+    if (!h || !this.unlocked || this.silent) return;
     const sid = h.play();
     h.volume(Math.min(1, gain * categoryGain('music', this.settings, this.cfg) * (this.defs[id]?.volume ?? 1) * 1.6), sid);
   }
@@ -231,14 +280,14 @@ export class AudioManager {
     if (id.startsWith('stinger.')) return this.stinger(id.slice(8));
     if (this.sfx.play(id, o)) return;
     if (this.cfg.sfx[id]) return;
-    if (SPRITE_IDS.has(id) && this.unlocked && !this.muted) {
+    if (SPRITE_IDS.has(id) && this.unlocked && !this.silent) {
       const sid = this.howlSprite.play(id);
       this.howlSprite.volume(this.settings.sfxVolume, sid);
     } else if (this.jingles.has(id)) this.playJingle(id, 1);
   }
 
   updateEmitters(dt: number, list: readonly EmitterInfo[]): void {
-    if (this.unlocked && !this.muted) this.emitters.update(dt, list);
+    if (this.unlocked && !this.silent && !this.halted) this.emitters.update(dt, list);
   }
 
   /** Every real frame (also while paused: music cross-fades stay smooth). */
@@ -258,12 +307,12 @@ export class AudioManager {
   /** Debug overlay line. */
   describe(): string {
     const s = this.director.state;
-    return `${this.unlocked ? 'on' : 'locked'} · music ${s.base ?? '-'}${s.tension > 0 ? ' +tension' : ''} · amb ${this.ambience.current ?? '-'} · voices ${this.voices.count}/${this.cfg.voices.max}`;
+    return `${this.unlocked && this.ctx?.state === 'running' ? 'on' : 'locked'} · music ${s.base ?? '-'}${s.tension > 0 ? ' +tension' : ''} · amb ${this.ambience.current ?? '-'} · voices ${this.voices.count}/${this.cfg.voices.max}`;
   }
 
   dispose(): void {
     this.offWire();
-    this.offUnlock();
+    this.offLifecycle();
     this.sfx.stopAll();
     this.emitters.dispose();
     this.ambience.dispose();

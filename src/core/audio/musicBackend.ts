@@ -4,12 +4,13 @@
  * it, but a GainNode works everywhere, so cross-fades behave on iPhone too. Elements are "unlocked" inside the first user
  * gesture (silent play) so later src swaps may play without another tap.
  */
+import { finite } from './mix';
 import type { MusicBackend } from './musicDirector';
 
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
 const POOL = 4;
 
-interface Slot { el: HTMLAudioElement; node: MediaElementAudioSourceNode; gain: GainNode; handle: number | null }
+interface Slot { el: HTMLAudioElement; node: MediaElementAudioSourceNode; gain: GainNode; handle: number | null; primed: boolean }
 interface Want { trackId: string; rate: number; gain: number; slot: Slot | null }
 
 export class ElementMusicBackend implements MusicBackend {
@@ -17,26 +18,45 @@ export class ElementMusicBackend implements MusicBackend {
   private wants = new Map<number, Want>();
   private next = 1;
   private ctx: AudioContext | null = null;
+  private paused = false;
 
   constructor(private urls: (trackId: string) => string[], private stingerPlay: (id: string, gain: number) => void) {}
 
-  /** Call inside the first user gesture with the shared context and the music bus node. */
+  /**
+   * Call inside every user gesture with the shared context and the music bus node. The first call builds the slots (one
+   * MediaElementSource per element, ever); later calls only retry elements that have not been allowed to play yet.
+   */
   unlock(ctx: AudioContext, bus: AudioNode): void {
-    if (this.ctx) return;
-    this.ctx = ctx;
-    for (let i = 0; i < POOL; i++) {
-      const el = new Audio();
-      el.crossOrigin = 'anonymous';
-      el.preload = 'auto';
-      el.src = SILENT;
-      void el.play().catch(() => undefined);
-      const node = ctx.createMediaElementSource(el);
-      const gain = ctx.createGain();
-      gain.gain.value = 0;
-      node.connect(gain).connect(bus);
-      this.slots.push({ el, node, gain, handle: null });
+    if (!this.ctx) {
+      this.ctx = ctx;
+      for (let i = 0; i < POOL; i++) {
+        const el = new Audio();
+        el.crossOrigin = 'anonymous';
+        el.preload = 'auto';
+        el.src = SILENT;
+        const node = ctx.createMediaElementSource(el);
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        node.connect(gain).connect(bus);
+        this.slots.push({ el, node, gain, handle: null, primed: false });
+      }
+      for (const [h, w] of this.wants) this.attach(h, w);
     }
-    for (const [h, w] of this.wants) this.attach(h, w);
+    for (const s of this.slots) if (!s.primed && (s.handle === null || s.el.paused)) this.play(s);
+    this.resume();
+  }
+
+  private play(s: Slot): void {
+    void s.el.play().then(() => {
+      s.primed = true;
+      if (this.paused && s.handle !== null) s.el.pause(); // unlocked while the game was paused
+    }, () => undefined);
+  }
+
+  /** Restart active streams the system (or a refused play) left stopped. Does nothing while paused. */
+  resume(): void {
+    if (this.paused) return;
+    for (const s of this.slots) if (s.handle !== null && s.el.paused) this.play(s);
   }
 
   private pick(urls: string[]): string {
@@ -57,14 +77,14 @@ export class ElementMusicBackend implements MusicBackend {
     slot.gain.gain.value = 0;
     slot.el.loop = true;
     slot.el.src = this.pick(this.urls(w.trackId));
-    slot.el.playbackRate = w.rate;
+    slot.el.playbackRate = finite(w.rate, 1);
     slot.el.currentTime = 0;
-    void slot.el.play().catch(() => undefined);
+    if (!this.paused) this.play(slot);
     this.apply(w);
   }
 
   private apply(w: Want): void {
-    if (w.slot && this.ctx) w.slot.gain.gain.setTargetAtTime(w.gain, this.ctx.currentTime, 0.04);
+    if (w.slot && this.ctx) w.slot.gain.gain.setTargetAtTime(finite(w.gain), this.ctx.currentTime, 0.04);
   }
 
   start(trackId: string, rate: number): number | null {
@@ -102,11 +122,9 @@ export class ElementMusicBackend implements MusicBackend {
 
   /** Tab hidden / paused: freeze the streams. */
   setPaused(p: boolean): void {
-    for (const s of this.slots) {
-      if (s.handle === null) continue;
-      if (p) s.el.pause();
-      else void s.el.play().catch(() => undefined);
-    }
+    this.paused = p;
+    if (!p) return this.resume();
+    for (const s of this.slots) if (s.handle !== null) s.el.pause();
   }
 
   dispose(): void {

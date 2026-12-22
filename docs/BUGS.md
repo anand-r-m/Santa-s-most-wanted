@@ -12,14 +12,14 @@ in the code by the lead before being listed. Fix order = list order. Bot failure
   herring: it always showed the last post-processing quad (now it counts the whole frame).
 - **S02 Quit / Restart while a house or duel is loading is dropped → stuck** · fixed 8ca4328 (`SceneManager.go` is queued, the half-loaded scene is thrown away)
 - **S03 One exception kills the game loop for good** · fixed 8ca4328 (guarded loop + scene enter/exit, fatal screen with "Back to home")
-- **S04 iPhone: sound unlock may fail silently and never retry** · open · `core/audio/index.ts` unlocks on `pointerdown` and forgets the listeners before it worked. Needs a real iPhone.
+- **S04 iPhone: sound unlock may fail silently and never retry** · fixed · `core/audio/index.ts` unlocks on `pointerdown` and forgets the listeners before it worked. Needs a real iPhone. Now every gesture retries until sound really runs.
 
 ## HIGH
 - **S05 E in a duel / house also drives the suspended exterior** · fixed · caught next to a chimney, then E in the duel → a delivery or riddle starts underneath.
 - **S06 WebGL context loss = black screen while the clock runs** · fixed 8ca4328 (pause + message + restore in place, Reload after 6 s)
-- **S07 Sound never comes back after a phone call / lock / app switch** · open · no resume of the context or the music elements.
-- **S08 Howler auto-suspends the shared audio context after 30 s** · open · music and ambience use the same context.
-- **S09 Hidden tab keeps playing music** · open
+- **S07 Sound never comes back after a phone call / lock / app switch** · fixed · no resume of the context or the music elements.
+- **S08 Howler auto-suspends the shared audio context after 30 s** · fixed · music and ambience use the same context.
+- **S09 Hidden tab keeps playing music** · fixed
 - **S10 Arrest jingle, stamp and typing are muted** · fixed · the arrest pause mutes all audio.
 
 ## MEDIUM
@@ -29,7 +29,7 @@ in the code by the lead before being listed. Fix order = list order. Bot failure
 - **S14 Krampus trigger used up while an agent's duel is starting → R4 can't be finished** · fixed
 - **S15 Aunty dialogue can open during a duel wipe, and a duel over her dialogue on the ferry** · fixed
 - **S16 One E press starts a delivery and boards the ferry / jumps** · fixed
-- **S17 Boss music sticks after Restart; footsteps stay silent after quitting mid-ferry / mid-jump** · open
+- **S17 Boss music sticks after Restart; footsteps stay silent after quitting mid-ferry / mid-jump** · fixed
 - **S18 Outline disappears after the first hit flash / grace blink** · fixed · `render/hitFlash.ts` clones the outline material without its shader patch.
 - **S19 ~40 MB of unused MSAA canvas memory on iPhone** · fixed · everything renders through non-MSAA composer targets.
 
@@ -38,7 +38,7 @@ in the code by the lead before being listed. Fix order = list order. Bot failure
 - **S21 Wrong-typed settings in a save (volume "loud") → NaN gain; a save from a newer version is overwritten** · fixed
 - **S22 Portraits leak a few bone textures per dialogue** · fixed
 - **S23 Tutorial chip sits on top of the arrest report** · fixed
-- **S24 Drone hum can follow Santa indoors; base music can be dropped when all 4 slots are busy** · open
+- **S24 Drone hum can follow Santa indoors; base music can be dropped when all 4 slots are busy** · fixed
 - **S25 Per-frame allocations in the vision cones / emitter list** · deferred (no measured hitch)
 
 # M9–M12 sweep (2026-12-22)

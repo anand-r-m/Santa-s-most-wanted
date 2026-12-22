@@ -1,6 +1,6 @@
 /** Plays audio.json "sfx" entries: samples through the Howler sprite, recipes through the synth, with voice cap + spatial pan/attenuation. */
 import type { Howl } from 'howler';
-import { spatialize } from './mix';
+import { finite, spatialize } from './mix';
 import type { Synth } from './synth';
 import type { AudioConfig, Category, SfxDef } from './types';
 import type { VoicePool } from './voices';
@@ -59,9 +59,9 @@ export class SfxPlayer {
     const voice = this.d.voices.acquire(id, def.pri, def.duration, now(), () => { for (const s of stops) s(); });
     if (!voice) return false;
     this.played++;
-    const vol = def.vol * (o.vol ?? 1) * sp.gain;
+    const vol = finite(def.vol * (o.vol ?? 1) * sp.gain);
     for (const part of def.parts) {
-      const rate = rnd(part.rate) * (o.rate ?? 1);
+      const rate = finite(rnd(part.rate) * (o.rate ?? 1), 1);
       const v = vol * part.vol;
       if (part.delay > 0) {
         const t = setTimeout(() => { this.timers.delete(t); this.part(def, part, v, rate, sp.pan, stops); }, part.delay * 1000);

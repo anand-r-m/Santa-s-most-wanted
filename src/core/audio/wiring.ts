@@ -38,6 +38,7 @@ export function wireAudio(bus: EventBus, a: AudioManager): () => void {
   });
 
   let noSteps = false;
+  on('scene:change', () => { noSteps = false; last = null; stride.reset(); a.sceneReset(); });
   on('player:jumped', ({ kind }) => { noSteps = true; a.play(kind === 'zipline' ? 'zip_whirr' : 'jump'); });
   on('player:landed', () => { noSteps = false; a.play('land'); });
   on('player:ferry', ({ riding }) => { noSteps = riding; });
@@ -62,14 +63,13 @@ export function wireAudio(bus: EventBus, a: AudioManager): () => void {
 
   // Stealth / flow.
   on('wanted:changed', ({ level, prev }) => { if (level > prev) a.play('wanted_up'); });
-  on('player:arrested', () => { a.setArrested(true); a.stinger('arrest'); });
+  on('player:arrested', () => { a.halt(); a.setArrested(true); a.stinger('arrest'); });
   on('region:complete', () => a.stinger('summary'));
-  on('region:failed', () => a.stinger('lose'));
+  on('region:failed', () => { a.halt(); a.stinger('lose'); });
   on('gift:chosen', ({ correct }) => a.play(correct ? 'heal' : 'denied'));
   on('flow:state', (s) => { if ('regionId' in s && s.regionId) a.setRegion(s.regionId); });
   on('lock:riddle', () => a.duck('riddle', true));
   on('lock:solved', () => a.duck('riddle', false));
   on('lock:cancel', () => a.duck('riddle', false));
-  on('scene:change', () => { a.duck('riddle', false); a.duck('dialogue', false); });
   return () => { for (const o of offs) o(); };
 }
