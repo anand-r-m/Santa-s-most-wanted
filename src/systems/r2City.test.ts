@@ -48,6 +48,9 @@ describe('M10 Region 2 — Big City Rooftops', () => {
     expect(end.noise!.source).toBe('jump_land');
     expect(sys.busy).toBe(false);
 
+    // Just landed: no instant bounce back off the pad; fine after the short cooldown.
+    expect(sys.tryStart(12.5, 5.5)).toBe(false);
+    sys.update(0.5);
     // Zipline works and emits zipline_land noise.
     expect(sys.tryStart(12.5, 5.5)).toBe(true);
     const zEnd = sys.update(1.2)!;
@@ -84,6 +87,20 @@ describe('M10 Region 2 — Big City Rooftops', () => {
     expect(reach(level.spawns.player[0], level.spawns.player[1])).toBe(true);
     const ends = level.jumps.flatMap((j) => [j.from, j.to]);
     expect(ends.some(([x, z]) => !reach(x, z))).toBe(true);
+  });
+
+  it('every jump / zipline pad sits on a walkable tile (BUGS.md B13)', () => {
+    const level = loadLevel(r2Json as unknown as Record<string, unknown>, 'r2_city.json');
+    for (const j of level.jumps) {
+      expect(level.grid.isSolid(j.from[0], j.from[1]), `${j.id}.from`).toBe(false);
+      expect(level.grid.isSolid(j.to[0], j.to[1]), `${j.id}.to`).toBe(false);
+    }
+  });
+
+  it('a following cat stops at walls (BUGS.md B14)', () => {
+    const cat = new CatHazard(5.5, 5.5, undefined, (x) => x === 7);
+    for (let i = 0; i < 200; i++) cat.update(1 / 30, cat.x + 1, 5.5, true); // Santa keeps a step ahead, east, behind the wall
+    expect(cat.x).toBeLessThan(7);
   });
 
   it('sweeps searchlights in a fixed pattern and respects freeze + cooldown', () => {

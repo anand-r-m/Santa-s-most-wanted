@@ -299,9 +299,11 @@ export class DuelScene implements Scene {
         this.pops.show(tx.blind, sim.ai.x, 2.8, sim.ai.z);
         break;
       case 'glare': {
-        this.pops.show('GLARE! SLOWED', pl.x, 2.6, pl.z);
+        this.pops.show(tx.glare, pl.x, 2.6, pl.z);
+        // Softer than a full white-out; Reduce Shake dims it further (photosensitivity, BUGS.md B16).
+        const alpha = DUELS.timing.glareFlash * (this.ctx.settings().reduceShake ? 0.25 : 1);
         const flash = document.createElement('div');
-        flash.style.cssText = 'position:fixed;inset:0;background:rgba(232,240,255,0.72);pointer-events:none;z-index:900;transition:opacity 0.45s ease-out;';
+        flash.style.cssText = `position:fixed;inset:0;background:rgba(232,240,255,${alpha});pointer-events:none;z-index:900;transition:opacity 0.45s ease-out;`;
         this.ctx.ui.el.appendChild(flash);
         requestAnimationFrame(() => (flash.style.opacity = '0'));
         setTimeout(() => flash.remove(), 480);

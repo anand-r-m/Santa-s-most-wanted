@@ -336,6 +336,11 @@ export class RooftopView {
       this.player.root.position.set(step.x, step.y, step.z);
       this.player.root.rotation.y = step.facing;
       if (step.noise) this.ctx.bus.emit('noise:emitted', step.noise);
+      if (this.showingPrompt) {
+        // No "[E] Jump" prompt / touch USE button while airborne (BUGS.md B12).
+        this.showingPrompt = false;
+        this.ctx.bus.emit('interact:prompt', null);
+      }
       return;
     }
 

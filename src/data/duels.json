@@ -10,7 +10,7 @@
     "escapeStunSeconds": 4,
     "winGraceSeconds": 4,
     "winWanted": 1,
-    "netMashSeconds": 0.3
+    "netMashSeconds": 0.3, "glareFlash": 0.4
   },
   "arena": {
     "radius": 6.5,
@@ -44,7 +44,7 @@
     "interrupted": "INTERRUPTED",
     "saved": "DIPLOMATIC IMMUNITY!",
     "netted": "NETTED! MASH!",
-    "miss": "miss!"
+    "miss": "miss!", "glare": "GLARE! SLOWED"
   },
   "enemies": {
     "tax_agent": {

@@ -41,7 +41,7 @@ export class DuelSim {
   /** Flashlight Glare: slows Santa's attacks for 1.5 s. */
   slowLeft = 0;
   /** Drone backup spotlight/net zone on the arena floor. */
-  backupZone: { x: number; z: number; r: number; left: number; armLeft: number; hit: boolean } | null = null;
+  backupZone: { x: number; z: number; r: number; left: number; armLeft: number; hit: boolean; damage: number } | null = null;
   private comboStep = 0;
   private comboTimer = 0;
   /** Seconds the scene should freeze everything for (melee hit-stop). */
@@ -111,7 +111,7 @@ export class DuelSim {
       bz.left -= dt;
       if (!bz.hit && bz.armLeft <= 0 && Math.hypot(s.x - bz.x, s.z - bz.z) <= bz.r + SANTA_R && !s.invulnerable) {
         bz.hit = true;
-        this.hurtSanta(1, bz.x, bz.z, 3, 'backup', ev);
+        this.hurtSanta(bz.damage, bz.x, bz.z, 3, 'backup', ev); // the move's own damage (BUGS.md B15)
         this.netLeft = Math.max(this.netLeft, 0.9);
         ev.push({ type: 'netted' });
       }
@@ -401,7 +401,7 @@ export class DuelSim {
     } else if (m.kind === 'backup') {
       ai.resolved = true;
       if (!blind) {
-        this.backupZone = { x: s.x, z: s.z, r: m.hitRadius, left: 3.4, armLeft: 0.75, hit: false };
+        this.backupZone = { x: s.x, z: s.z, r: m.hitRadius, left: 3.4, armLeft: 0.75, hit: false, damage: m.damage };
         ev.push({ type: 'backupZone', x: s.x, z: s.z, r: m.hitRadius, seconds: 3.4 });
       }
     } else if (m.kind === 'charge' && !blind && Math.hypot(s.x - ai.x, s.z - ai.z) <= m.hitRadius + SANTA_R) {

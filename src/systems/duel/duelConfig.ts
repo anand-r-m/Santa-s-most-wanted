@@ -62,13 +62,15 @@ export interface DuelsConfig {
   timing: {
     wipeSeconds: number; vsSeconds: number; victorySeconds: number; defeatSeconds: number; escapeAfterSeconds: number; escapeCost: number;
     escapeGraceSeconds: number; escapeStunSeconds: number; winGraceSeconds: number; winWanted: number; netMashSeconds: number;
+    /** Flashlight glare screen flash opacity (0–1); `reduceShake` uses a quarter of it. */
+    glareFlash: number;
   };
   arena: {
     radius: number; gridSize: number; santaStartDist: number; enemyStartDist: number; viewHeight: number; viewHeightMobile: number;
     hitShake: number; bigHitShake: number; damageNumberSeconds: number;
   };
   arenas: Record<string, ArenaTheme>;
-  text: Record<'vs' | 'santaName' | 'santaTitle' | 'skip' | 'victory' | 'defeat' | 'escape' | 'blind' | 'stunned' | 'netted' | 'miss' | 'decoy' | 'interrupted' | 'saved', string>;
+  text: Record<'vs' | 'santaName' | 'santaTitle' | 'skip' | 'victory' | 'defeat' | 'escape' | 'blind' | 'stunned' | 'netted' | 'miss' | 'decoy' | 'interrupted' | 'saved' | 'glare', string>;
   enemies: Record<string, DuelEnemyDef>;
 }
 
@@ -81,7 +83,8 @@ export function parseDuels(raw: Json, file = 'duels.json'): DuelsConfig {
     for (const k of keys) out[k] = v.num(so[k], `${p}.${k}`, min);
     return out;
   };
-  const timing = nums(o.timing, 'timing', ['wipeSeconds', 'vsSeconds', 'victorySeconds', 'defeatSeconds', 'escapeAfterSeconds', 'escapeCost', 'escapeGraceSeconds', 'escapeStunSeconds', 'winGraceSeconds', 'winWanted', 'netMashSeconds'] as const);
+  const timing = nums(o.timing, 'timing', ['wipeSeconds', 'vsSeconds', 'victorySeconds', 'defeatSeconds', 'escapeAfterSeconds', 'escapeCost', 'escapeGraceSeconds', 'escapeStunSeconds', 'winGraceSeconds', 'winWanted', 'netMashSeconds', 'glareFlash'] as const);
+  if (timing.glareFlash > 1) v.fail('timing.glareFlash', 'must be 0–1');
   const arena = nums(o.arena, 'arena', ['radius', 'gridSize', 'santaStartDist', 'enemyStartDist', 'viewHeight', 'viewHeightMobile', 'hitShake', 'bigHitShake', 'damageNumberSeconds'] as const);
   if (arena.gridSize < arena.radius * 2 + 2) v.fail('arena.gridSize', 'must be at least 2 × radius + 2');
   const arenas: Record<string, ArenaTheme> = {};
@@ -96,7 +99,7 @@ export function parseDuels(raw: Json, file = 'duels.json'): DuelsConfig {
   }
   if (!arenas.default) v.fail('arenas.default', 'is required (fallback arena)');
   const tx = v.obj(o.text, 'text');
-  const textKeys = ['vs', 'santaName', 'santaTitle', 'skip', 'victory', 'defeat', 'escape', 'blind', 'stunned', 'netted', 'miss', 'decoy', 'interrupted', 'saved'] as const;
+  const textKeys = ['vs', 'santaName', 'santaTitle', 'skip', 'victory', 'defeat', 'escape', 'blind', 'stunned', 'netted', 'miss', 'decoy', 'interrupted', 'saved', 'glare'] as const;
   const text = {} as DuelsConfig['text'];
   for (const k of textKeys) text[k] = v.str(tx[k], `text.${k}`);
   const enemies: Record<string, DuelEnemyDef> = {};

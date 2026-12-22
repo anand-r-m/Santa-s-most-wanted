@@ -54,6 +54,9 @@ const DEFAULT_RANGE = 1.45;
 
 export class RooftopJumpSystem {
   private active: ActiveJump | null = null;
+  /** After a landing, the pad under Santa can't fire straight back (BUGS.md B12). */
+  private cooldown = 0;
+  static readonly LANDING_COOLDOWN = 0.4;
 
   constructor(readonly jumps: readonly JumpDef[], readonly range = DEFAULT_RANGE) {}
 
@@ -111,7 +114,7 @@ export class RooftopJumpSystem {
 
   /** Attempt to start a jump/zipline from (x, z). Returns true only if within a jump point. */
   tryStart(x: number, z: number): boolean {
-    if (this.active) return false;
+    if (this.active || this.cooldown > 0) return false;
     const p = this.nearestPrompt(x, z);
     if (!p) return false;
     this.active = {
@@ -129,7 +132,10 @@ export class RooftopJumpSystem {
   /** Advance the active jump/zipline. Uninterruptible until it lands. */
   update(dt: number): JumpStepResult | null {
     const a = this.active;
-    if (!a) return null;
+    if (!a) {
+      this.cooldown = Math.max(0, this.cooldown - Math.max(0, dt));
+      return null;
+    }
     a.elapsed = Math.min(a.duration, a.elapsed + Math.max(0, dt));
     const t = a.duration > 0 ? a.elapsed / a.duration : 1;
     const x = a.startX + (a.endX - a.startX) * t;
@@ -143,7 +149,10 @@ export class RooftopJumpSystem {
     const noise = landed && a.def.noise > 0
       ? { x: a.endX, z: a.endZ, radius: a.def.noise, source: a.def.kind === 'zipline' ? 'zipline_land' : 'jump_land' }
       : null;
-    if (landed) this.active = null;
+    if (landed) {
+      this.active = null;
+      this.cooldown = RooftopJumpSystem.LANDING_COOLDOWN;
+    }
     return { x, z, y: Math.max(0, y), facing, landed, noise };
   }
 }

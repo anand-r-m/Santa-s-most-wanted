@@ -41,9 +41,20 @@ export class CatHazard {
   private wanderAngle = 0;
   private wanderTimer = 0;
 
-  constructor(readonly homeX: number, readonly homeZ: number, readonly cfg: CatConfig = DEFAULT_CAT_CONFIG) {
+  constructor(
+    readonly homeX: number,
+    readonly homeZ: number,
+    readonly cfg: CatConfig = DEFAULT_CAT_CONFIG,
+    private isSolid: (tx: number, tz: number) => boolean = () => false,
+  ) {
     this.x = homeX;
     this.z = homeZ;
+  }
+
+  /** Step with per-axis sliding: the cat never walks into walls or furniture (BUGS.md B14). */
+  private step(dx: number, dz: number): void {
+    if (!this.isSolid(Math.floor(this.x + dx), Math.floor(this.z))) this.x += dx;
+    if (!this.isSolid(Math.floor(this.x), Math.floor(this.z + dz))) this.z += dz;
   }
 
   /** Never alerts the parent directly — only returns noise bursts (meows) to emit on the bus. */
@@ -64,8 +75,7 @@ export class CatHazard {
       if (dist > 0.65) {
         const dx = (santaX - this.x) / dist;
         const dz = (santaZ - this.z) / dist;
-        this.x += dx * this.cfg.speed * dt;
-        this.z += dz * this.cfg.speed * dt;
+        this.step(dx * this.cfg.speed * dt, dz * this.cfg.speed * dt);
         this.facing = Math.atan2(dx, dz);
       }
       if (!noise && this.meowCooldown <= 0) {
@@ -89,8 +99,7 @@ export class CatHazard {
         const dx = (tx - this.x) / d;
         const dz = (tz - this.z) / d;
         const sp = this.cfg.speed * 0.35 * dt;
-        this.x += dx * Math.min(sp, d);
-        this.z += dz * Math.min(sp, d);
+        this.step(dx * Math.min(sp, d), dz * Math.min(sp, d));
         this.facing = Math.atan2(dx, dz);
       }
     }

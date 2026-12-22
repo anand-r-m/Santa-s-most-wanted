@@ -147,7 +147,7 @@ export class InteriorScene implements Scene {
     }
     this.pops = new WorldPops(ctx.ui);
     if (t.cats.length > 0 || t.speakers.length > 0) {
-      this.hazards = new ApartmentHazardsView(ctx.bus, t, ctx.assets, this.pops);
+      this.hazards = new ApartmentHazardsView(ctx.bus, t, ctx.assets, this.pops, (x, z) => this.plan.grid.isSolid(x, z));
       this.three.add(this.hazards.root);
     }
     this.hint = mountHintToast(ctx.ui);

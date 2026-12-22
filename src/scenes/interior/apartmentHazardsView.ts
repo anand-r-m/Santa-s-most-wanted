@@ -16,11 +16,11 @@ export class ApartmentHazardsView {
   private speakers: { logic: SmartSpeakerHazard; mesh: THREE.Object3D; ring: THREE.Mesh }[] = [];
   private cleanups: (() => void)[] = [];
 
-  constructor(private bus: EventBus, room: RoomTemplate, assets: AssetRegistry, private pops: WorldPops) {
+  constructor(private bus: EventBus, room: RoomTemplate, assets: AssetRegistry, private pops: WorldPops, isSolid: (tx: number, tz: number) => boolean = () => false) {
     this.root.name = 'apartment-hazards';
 
     for (const [tx, tz] of room.cats) {
-      const logic = new CatHazard(tx + 0.5, tz + 0.5);
+      const logic = new CatHazard(tx + 0.5, tz + 0.5, undefined, isSolid);
       const inst = assets.create('house_cat');
       inst.root.position.set(logic.x, 0, logic.z);
       this.root.add(inst.root);
