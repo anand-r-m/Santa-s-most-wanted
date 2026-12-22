@@ -176,6 +176,14 @@ describe('R3 Kerala level, reachability, content & route estimate', () => {
     }
   });
 
+  it('the tourist houseboat does not start within camera range of the spawn (BUGS.md B08)', () => {
+    const raw = JSON.parse(readFileSync(resolve(__dirname, '../data/regions/r3_kerala.json'), 'utf8')) as { houseboats: { route: number[][]; range: number }[] };
+    for (const b of raw.houseboats) {
+      const [bx, bz] = b.route[0]!;
+      expect(Math.hypot(bx! - sx, bz! - sz)).toBeGreaterThan(b.range * 2);
+    }
+  });
+
   it('has elite_agent arrest charges, 7+ r3 letters, and Kerala riddles', () => {
     const elite = (arrestJson as { types: Record<string, { charges: string[] }> }).types.elite_agent;
     expect(elite?.charges.length).toBeGreaterThanOrEqual(5);
