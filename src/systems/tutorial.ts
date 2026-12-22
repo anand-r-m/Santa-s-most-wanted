@@ -95,6 +95,7 @@ export class Tutorial {
 
   setScope(s: Scope): void {
     if (!this.region) return;
+    if (s !== this.scope) this.clear(); // a chip never carries over into a duel / interior (BUGS.md B03)
     this.scope = s;
     this.scopeTime = 0;
   }
@@ -130,15 +131,16 @@ export class Tutorial {
       // A hint that belongs to a scope we already left is dropped.
       if (h.scope !== this.scope) return;
       this.current = { hint: h, left: h.seconds };
+      // Marked seen only once it is really on screen (a dropped hint can come back; BUGS.md B04).
+      this.save.seen.push(h.id);
+      this.persist();
       this.onShow(this.touch() ? h.touch : h.text);
     }
   }
 
-  /** Mark seen as soon as it is queued, so it can never repeat. */
+  /** Queue a hint once; it is marked seen when it shows, so it can never repeat. */
   private enqueue(h: TutorialHint): void {
-    if (this.save.seen.includes(h.id)) return;
-    this.save.seen.push(h.id);
-    this.persist();
+    if (this.save.seen.includes(h.id) || this.current?.hint.id === h.id || this.queue.some((q) => q.id === h.id)) return;
     this.queue.push(h);
   }
 

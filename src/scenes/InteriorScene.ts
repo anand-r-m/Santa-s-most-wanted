@@ -164,7 +164,7 @@ export class InteriorScene implements Scene {
       bus.on('player:health', (h) => (this.hp = h)),
       bus.on('interior:giftPlaced', () => {
         this.props.giftLanded();
-        if (!ctx.tutorial.active) this.hint.show(C.text.exitReady, 3);
+        if (!ctx.tutorial.wants('exit')) this.hint.show(C.text.exitReady, 3);
       }),
       bus.on('interior:exit', ({ houseId }) => bus.emit('scene:pop', { result: { houseId } })),
     );
