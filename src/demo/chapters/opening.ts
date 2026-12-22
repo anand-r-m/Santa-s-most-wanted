@@ -5,6 +5,11 @@ import { cast, park, place } from './kit';
 
 export async function coldOpen(s: Stage): Promise<void> {
   const { d } = s;
+  if (s.skips('dash')) {
+    // The short cut opens on the home screen: a chase means nothing before you know the game.
+    await s.load(async () => { await J.goto(d, 'home'); await d.wait(900); });
+    return s.shot('home', () => d.wait(s.holdMs('title')));
+  }
   let agent!: ReturnType<typeof cast>;
   await s.load(async () => {
     await J.region(d, 'r1_village');

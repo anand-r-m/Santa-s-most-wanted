@@ -1,13 +1,14 @@
 {
-  "_note": "Every word and timing of the demo video (?demo=autoplay). Chapters and shots marked \"short\" are also in the short cut (&cut=short). Lines: caption = big text at the bottom, target = CSS selector or @world point (@name:pixels), label = text on the arrow, hold = seconds. music = a track id from assets.json, mixed in by tools/record-demo. Shots are played by src/demo/chapters/.",
+  "_note": "Every word and timing of the demo video (?demo=autoplay). Chapters and shots marked \"short\" are also in the short cut (&cut=short); the cold open's \"home\" shot is only in the short cut, in place of the chase. Lines: caption = big text at the bottom, target = CSS selector or @world point (@name:pixels), label = text on the arrow, hold = seconds. music = a track id from assets.json, mixed in by tools/record-demo. Shots are played by src/demo/chapters/.",
   "seed": 2026,
   "cardSeconds": 1.5,
   "shortHold": 0.72,
   "end": { "cta": "Play now on phone & laptop", "url": "anand-r-m.github.io/Santa-s-most-wanted", "credit": "Built solo in 72 hours with AI — Slop and Drop 2026" },
   "chapters": [
     { "id": "cold_open", "short": true, "music": "music_chase_snow_stage", "shots": {
-      "dash": { "short": true },
-      "logo": { "short": true } } },
+      "home": { "short": true, "music": "music_title_snow_globe", "lines": { "title": { "caption": " ", "hold": 4.5 } } },
+      "dash": { "short": false },
+      "logo": { "short": false } } },
     { "id": "story", "title": "THE STORY", "sub": "Christmas has a problem", "short": true, "music": "music_title_snow_globe", "shots": {
       "intro": { "short": true, "lines": {
         "bounty": { "caption": "The world has put a bounty on Santa.", "hold": 4 },

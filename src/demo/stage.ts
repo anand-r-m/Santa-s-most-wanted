@@ -89,6 +89,7 @@ export class Stage {
   /** Load behind a plain cover; the recorder cuts this stretch out. `then` puts up what the viewer sees first. */
   async load(setup: () => Promise<void>, then?: () => void): Promise<void> {
     this.clear();
+    this.d.stop(); // a walk still going from the last shot
     this.mark('cut');
     this.o.cover();
     this.timeScale = 1;

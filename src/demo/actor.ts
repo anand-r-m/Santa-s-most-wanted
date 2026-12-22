@@ -11,6 +11,8 @@ export interface GoOptions { radius?: number; push?: number; timeoutMs?: number;
 export class Actor extends Driver {
   private ax = 0;
   private ay = 0;
+  /** Which walk has the stick: a new walk, or stop(), ends the one before. */
+  private walk = 0;
 
   constructor(g: BotGame, private show: InputDisplay) {
     super(g);
@@ -28,6 +30,7 @@ export class Actor extends Driver {
   }
 
   override stop(): void {
+    this.walk++;
     this.move(0, 0);
     this.g.ctx.input.setVirtualAxis(0, 0);
   }
@@ -49,12 +52,12 @@ export class Actor extends Driver {
 
   /** Walk an A* path to a point. */
   async go(x: number, z: number, o: GoOptions = {}): Promise<void> {
-    const radius = o.radius ?? 0.3, t = this.stopwatch();
+    const mine = ++this.walk, radius = o.radius ?? 0.3, t = this.stopwatch();
     let path: [number, number][] = [], repathAt = 0, lastX = NaN, lastZ = NaN, stuck = false;
     try {
       for (;;) {
         const b = body(this.g);
-        if (!b || o.stopWhen?.() || Math.hypot(x - b.player.x, z - b.player.z) <= radius) return;
+        if (this.walk !== mine || !b || o.stopWhen?.() || Math.hypot(x - b.player.x, z - b.player.z) <= radius) return;
         const now = t(), p = b.player;
         if (now > (o.timeoutMs ?? 9000)) return console.warn(`[demo] go(${x}, ${z}) gave up at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
         if (now >= repathAt) {
@@ -71,7 +74,7 @@ export class Actor extends Driver {
         await this.frame();
       }
     } finally {
-      this.stop();
+      if (this.walk === mine) this.stop();
     }
   }
 
