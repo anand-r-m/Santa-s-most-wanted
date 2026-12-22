@@ -167,6 +167,10 @@ export class DuelScene implements Scene {
     p.wipe.uncover();
   }
 
+  controllable(): boolean {
+    return this.phase === 'fight';
+  }
+
   private startFight(): void {
     this.cancelVs = null;
     this.phase = 'fight';

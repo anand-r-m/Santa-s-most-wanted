@@ -14,6 +14,8 @@ export class Post {
   private bloom: UnrealBloomPass;
   private offResize: () => void;
   bloomEnabled = true;
+  /** Triangles the scene itself drew last frame (without the post-processing quads). */
+  sceneTriangles = 0;
   /** Strength from settings (restore with setBloomStrength(post.baseBloomStrength)). */
   readonly baseBloomStrength: number;
 
@@ -42,6 +44,12 @@ export class Post {
     this.renderPass.scene = scene;
     this.renderPass.camera = camera;
     this.bloom.enabled = this.bloomEnabled;
+    // Count the whole frame, not just the composer's last full-screen quad (which always reads "1 call, 0 tris").
+    const info = this.view.renderer.info;
+    info.autoReset = false;
+    info.reset();
+    this.sceneTriangles = 0;
+    scene.onAfterRender = () => { this.sceneTriangles = Math.max(this.sceneTriangles, info.render.triangles); };
     this.composer.render(dt);
   }
 

@@ -104,6 +104,8 @@ export type Handler<K extends EventKey> = (payload: GameEvents[K]) => void;
 
 export class EventBus {
   private handlers = new Map<EventKey, Set<Handler<never>>>();
+  /** Sees every event before its handlers (the crash recorder's event ring). */
+  tap: ((key: EventKey, payload: unknown) => void) | null = null;
 
   /** Subscribe; returns an unsubscribe function. */
   on<K extends EventKey>(key: K, fn: Handler<K>): () => void {
@@ -129,6 +131,7 @@ export class EventBus {
   }
 
   emit<K extends EventKey>(key: K, payload: GameEvents[K]): void {
+    this.tap?.(key, payload);
     const set = this.handlers.get(key);
     if (!set) return;
     for (const fn of [...set]) (fn as Handler<K>)(payload);

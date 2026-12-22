@@ -21,6 +21,7 @@ import './ui/styles/menus.css';
 import './ui/styles/cinematic.css';
 import './ui/styles/credits.css';
 import './ui/styles/juice.css';
+import './ui/styles/crash.css';
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -78,6 +79,7 @@ import { Tutorial, parseTutorial } from './systems/tutorial';
 import { linkTutorial } from './systems/tutorialLink';
 import { mountHintChip } from './ui/hintChip';
 import { mountUiSounds } from './ui/audioHooks';
+import { installCrashGuard, type CrashDeps } from './core/crash/install';
 import { setReduceMotion } from './render/cameraRig';
 
 const BASE = import.meta.env.BASE_URL; // "/Santa-s-most-wanted/"
@@ -110,6 +112,8 @@ async function boot(): Promise<void> {
   const r = config.render;
   setGlowCap(r.glowMax);
   const post = new Post(view, r.bloom);
+  const crashDeps: CrashDeps = { bus, pause, view, post };
+  const crash = installCrashGuard(crashDeps);
   const ui = new UIRoot(document.getElementById('ui')!);
   const debug = params.has('debug') ? new DebugOverlay(document.body) : null;
   const loader = new GLTFLoader();
@@ -146,6 +150,7 @@ async function boot(): Promise<void> {
   mountUiSounds(bus);
   setReduceMotion(() => settings.reduceShake);
   const scenes = new SceneManager(ctx);
+  scenes.onError = (code, e) => crash.fail('error', code, e);
   scenes.register('exterior', () => new ExteriorScene());
   scenes.register('interior', () => new InteriorScene());
   scenes.register('duel', () => new DuelScene());
@@ -157,13 +162,18 @@ async function boot(): Promise<void> {
   scenes.register('intro', () => new IntroScene());
   scenes.register('credits', () => new CreditsScene());
   const flow = new GameFlow(bus, progress, REGIONS, PROGRESSION.rating);
+  crashDeps.scenes = scenes;
+  crashDeps.flow = flow;
+  const bot = (import.meta.env.DEV || import.meta.env.MODE === 'bot') && params.has('bot');
+  if (debug || bot) (window as unknown as { __crash: unknown }).__crash = { failures: crash.recorder.failures, clear: () => crash.recorder.clear(), log: () => crash.recorder.log() };
+  if (bot) (window as unknown as { __game: unknown }).__game = { bus, scenes, ctx, flow, progress };
   // Pause menu + a frozen game: no scene updates, no CSS animations, no sound while paused. Any scene change closes the menu.
   mountPauseMenu(ctx);
   pause.onChange((p) => audio.mute(p));
   pause.onReasons(() => document.body.classList.toggle('is-paused', freezesUi(pause)));
   bus.on('scene:change', () => pause.set('menu', false));
   if (debug) {
-    (window as unknown as { __game: unknown }).__game = { bus, scenes, ctx }; // headless screenshots / frame timing
+    (window as unknown as { __game: unknown }).__game = { bus, scenes, ctx, flow, progress }; // headless screenshots / frame timing
     mountFlowDebug(debug, flow, progress, scenes);
     debug.info('audio', () => audio.describe());
     const mem = view.renderer.info.memory;
@@ -180,6 +190,7 @@ async function boot(): Promise<void> {
   await loading.finish();
 
   const loop = new Loop((dt, elapsed) => {
+    if (crash.dead) return;
     if (input.pressed('fullscreen')) fullscreen.toggle();
     if (input.pressed('pause')) togglePauseMenu(scenes.current?.id, pause);
     if (!pause.paused) tutorial.update(dt);
@@ -187,8 +198,10 @@ async function boot(): Promise<void> {
     audio.update(dt);
     debug?.frame(dt);
     input.endFrame();
-  });
+    crash.frame(performance.now());
+  }, (e) => crash.fail('error', 'frame', e));
   loop.start();
+  if (bot) (await import('./debug/bot')).startBot({ bus, scenes, ctx, flow, progress });
 }
 
 boot().catch((e: unknown) => {

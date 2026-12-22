@@ -1,0 +1,24 @@
+{
+  "ring": { "events": 30, "logs": 5 },
+  "watchdog": {
+    "sampleSeconds": 1,
+    "blankSeconds": 1.5,
+    "coverSeconds": 5,
+    "mismatchSeconds": 2,
+    "arrestSeconds": 6,
+    "duelOverSeconds": 10,
+    "softLockSeconds": 20,
+    "loadSeconds": 60
+  },
+  "context": { "restoreSeconds": 6 },
+  "text": {
+    "title": "Santa slipped on the ice",
+    "body": "Something went wrong up here. Your saved progress is safe.",
+    "home": "Back to home",
+    "copy": "Copy crash log",
+    "copied": "Copied!",
+    "contextTitle": "Catching our breath…",
+    "contextBody": "The phone ran low on graphics memory. Hold on, the snow is coming back.",
+    "contextReload": "Reload the game"
+  }
+}

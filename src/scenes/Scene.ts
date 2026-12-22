@@ -53,6 +53,8 @@ export interface Scene {
   resume?(result?: Record<string, unknown>): void;
   /** Runs every unpaused frame while suspended (e.g. the dawn timer keeps ticking). */
   background?(dt: number): void;
+  /** False while the player can do nothing (a jump, the busted beat…). The soft-lock watchdog reports when that lasts. Omit in menus / cutscenes. */
+  controllable?(): boolean;
   /** Must dispose GPU resources, DOM nodes and bus listeners it created. */
   exit(): void;
 }

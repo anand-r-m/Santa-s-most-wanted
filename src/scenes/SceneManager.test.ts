@@ -102,3 +102,50 @@ describe('duel on top of the exterior', () => {
     expect(sm.depth).toBe(1);
   });
 });
+
+describe('transitions are never lost or half done', () => {
+  /** An interior whose enter() waits until `open()` is called. */
+  function slow() {
+    const s = setup();
+    let open = () => {};
+    const errors: string[] = [];
+    s.sm.onError = (code) => errors.push(code);
+    s.sm.register('interior', () => ({ ...fake('interior', s.log), enter: () => new Promise<void>((r) => (open = r)) }));
+    s.sm.register('home', () => fake('home', s.log));
+    return { ...s, errors, open: () => open() };
+  }
+
+  it('quit while an interior loads: the interior is thrown away and home opens', async () => {
+    const { sm, open, log } = slow();
+    await sm.go('exterior');
+    const p = sm.push('interior');
+    void sm.go('home');
+    open();
+    await p;
+    expect(sm.ids).toEqual(['home']);
+    expect(log.filter((l) => l.endsWith(':exit'))).toEqual(['interior:exit', 'exterior:exit']);
+  });
+
+  it('a throwing enter or exit is reported and does not block the next switch', async () => {
+    const { sm, errors, log } = slow();
+    sm.register('duel', () => ({ ...fake('duel', log), enter: () => { throw new Error('x'); }, exit: () => { throw new Error('y'); } }));
+    await sm.go('exterior');
+    await sm.push('duel');
+    expect(errors).toEqual(['duel.enter']);
+    expect(sm.ids).toEqual(['exterior']);
+    await sm.go('home');
+    expect(sm.ids).toEqual(['home']);
+  });
+
+  it('a closed scene reports any later update, and is not drawn after replacing itself', async () => {
+    const { sm, errors, log, bus } = slow();
+    let ext!: Scene;
+    sm.register('exterior', () => (ext = { ...fake('exterior', log), update: () => bus.emit('scene:change', { to: 'home' }) }));
+    await sm.go('exterior');
+    sm.frame(0.016, 0);
+    await Promise.resolve();
+    expect(errors).toEqual([]);
+    ext.update(0.016, 0);
+    expect(errors).toEqual(['disposed-scene']);
+  });
+});

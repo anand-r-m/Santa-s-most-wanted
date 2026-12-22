@@ -171,6 +171,10 @@ export class InteriorScene implements Scene {
     }
   }
 
+  controllable(): boolean {
+    return this.modals.active || (this.flow.controllable && !this.stealth.locked);
+  }
+
   /** The closest usable thing in range, if Santa can use it now. */
   private nearest(): Spot | null {
     const { x, z } = this.player, r = INTERIOR.interact.range;

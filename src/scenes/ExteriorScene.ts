@@ -339,6 +339,11 @@ export class ExteriorScene implements Scene {
     for (const u of this.built.updaters) (u.userData.update as (dt: number, t: number) => void)(dt, t);
   }
 
+  controllable(): boolean {
+    if (this.riddle.active || (this.kerala.busy && !this.kerala.ridingFerry)) return true; // a riddle / dialogue is open
+    return !this.region.locked && !this.stealth.locked && !this.rooftops.busy && !this.kerala.busy && !this.northPole.busy;
+  }
+
   private startKrampusBoss(): void {
     this.region.setSuspended(true);
     this.stealth.setSuspended(true);

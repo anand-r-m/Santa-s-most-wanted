@@ -8,7 +8,7 @@ export class Loop {
   private raf = 0;
   private running = false;
 
-  constructor(private frame: FrameFn) {}
+  constructor(private frame: FrameFn, private onError: (e: unknown) => void = (e) => console.error(e)) {}
 
   start(): void {
     if (this.running) return;
@@ -17,8 +17,13 @@ export class Loop {
     const step = (t: number) => {
       if (!this.running) return;
       const dt = this.clock.tick(t);
-      this.frame(dt, this.clock.elapsed);
+      // Ask for the next frame first: one bad frame must not stop the loop (and freeze the screen) for good.
       this.raf = requestAnimationFrame(step);
+      try {
+        this.frame(dt, this.clock.elapsed);
+      } catch (e) {
+        this.onError(e);
+      }
     };
     this.raf = requestAnimationFrame(step);
   }
