@@ -12,7 +12,8 @@ export class View {
   private listeners = new Set<ResizeFn>();
 
   constructor(container: HTMLElement, readonly cfg: RenderConfig) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    // No canvas MSAA: every scene renders into the composer's own targets, only a full-screen quad reaches the canvas (~40 MB saved on an iPhone).
+    this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     // One tone-mapping approach for every scene: Khronos Neutral (colours below ~0.8 untouched, soft cap on highlights, so snow / lamps never clip to flat white or orange).
     this.renderer.toneMapping = THREE.NeutralToneMapping;

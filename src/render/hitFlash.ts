@@ -14,7 +14,7 @@ export class HitFlash {
     const out: NonNullable<HitFlash['mats']> = [];
     this.root.traverse((o) => {
       const m = o as THREE.Mesh;
-      if (!m.isMesh) return;
+      if (!m.isMesh || m.userData.outline) return; // cloning the outline material loses its shader patch
       const clone = (mat: THREE.Material) => {
         const c = mat.clone() as THREE.MeshStandardMaterial;
         if (c.emissive) out.push({ mat: c, color: c.emissive.clone(), intensity: c.emissiveIntensity });
