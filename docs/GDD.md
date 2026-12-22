@@ -11,7 +11,7 @@ while the world hunts him.
 ## 2. Core loop (one region = one night)
 1. **Exterior: stealth + chase.** Santa moves around an isometric town. A dawn timer counts down and target houses are marked.
    Being seen raises the **Naughty (Wanted) meter, levels 0–5**. Higher levels spawn more and tougher chasers.
-   If a parent or camera dad catches him, the **arrest screen** shows a funny charge and he retries the region; if a tax / elite agent does, a **duel** starts (section 3).
+   If a house parent catches him indoors, the **arrest screen** shows a funny charge and he retries the region. Outside, G.A.S.T. agents and guards always start a **duel** (section 3), civilians only shout for an agent, and only a lost duel or the dawn ends the night.
 2. **Chimney.** Each target house has a **riddle lock** (multiple choice) or a trap. A wrong answer makes noise and raises Wanted by 1.
 3. **Interior: stealth.** He drops down the chimney into a **dollhouse cut-away** (roof and front walls hidden) of a 1–2 room house.
    - The sleeping kid has a **wake meter**. A patrolling parent or pet has **vision cones**. Toys are noisy. **Milk & cookies** heal.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EventBus } from '../core/events';
-import { pickSpawnPoint, rowsReached, WantedMeter, WantedSystem } from './wanted';
+import { rowsReached, WantedMeter, WantedSystem } from './wanted';
 
 const cfg = { max: 5, decayDelaySeconds: 10, decayPerSecond: 0.1 };
 
@@ -69,14 +69,5 @@ describe('spawn table', () => {
     expect(rowsReached(table, 1, 3).map((r) => r.level)).toEqual([2, 3]);
     expect(rowsReached(table, 3, 2)).toEqual([]);
     expect(rowsReached(table, 3, 5).map((r) => r.level)).toEqual([5]);
-  });
-
-  it('spawns at the nearest edge point that is not on top of Santa', () => {
-    const pts: [number, number][] = [[0, 10], [39, 10], [20, 0]];
-    expect(pickSpawnPoint(pts, 3, 10, 10)).toEqual([20, 0]);
-    expect(pickSpawnPoint(pts, 36, 10, 10)).toEqual([20, 0]);
-    expect(pickSpawnPoint(pts, 20, 25, 10)).toEqual([0, 10]);
-    expect(pickSpawnPoint([[0, 0]], 0, 0, 10)).toEqual([0, 0]); // nothing far enough → farthest
-    expect(pickSpawnPoint([], 0, 0, 10)).toBeNull();
   });
 });

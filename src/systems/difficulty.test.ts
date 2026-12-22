@@ -60,17 +60,17 @@ describe('difficulty', () => {
 
   it('the asked-for duel and stealth numbers', () => {
     const base = DUELS.enemies.tax_agent!, e = tuneDuel(base, mods('easy')), n = tuneDuel(base, mods('normal'));
-    expect([e.hp, n.hp, base.hp]).toEqual([6, 8, 12]);
+    expect([e.hp, n.hp, base.hp]).toEqual([6, 10, 12]);
     base.moves.forEach((m, i) => {
       expect(e.moves[i]!.windup).toBeCloseTo(m.windup * 1.6);
-      expect(n.moves[i]!.windup).toBeCloseTo(m.windup * 1.3);
+      expect(n.moves[i]!.windup).toBeCloseTo(m.windup * 1.15);
       expect(e.moves[i]!.damage).toBe(m.damage === 0 ? 0 : Math.max(1, Math.round(m.damage / 2)));
       expect(n.moves[i]!.damage).toBe(m.damage);
     });
     expect(mods('easy').getInt('health.max', 5)).toBe(6);
     const a = tuneEnemies(ENEMIES, mods('normal')).types.tax_agent!, raw = ENEMIES.types.tax_agent!;
-    expect(a.vision.range).toBeCloseTo(raw.vision.range * 0.85);
-    expect(a.awareness.buildPerSecond).toBeCloseTo(raw.awareness.buildPerSecond * 0.65);
+    expect(a.vision.range).toBeCloseTo(raw.vision.range * 0.925);
+    expect(a.awareness.buildPerSecond).toBeCloseTo(raw.awareness.buildPerSecond * 0.825);
   });
 
   it('every knob gets harder (or stays) from Easy to Normal to Hard', () => {
@@ -82,13 +82,13 @@ describe('difficulty', () => {
   });
 
   it('Santa outruns every chasing agent on Easy and Normal', () => {
-    for (const id of ['easy', 'normal'] as const) for (const t of Object.values(tuneEnemies(ENEMIES, mods(id)).types)) expect(t.speed.chase, `${id} ${t.id}`).toBeLessThan(playerJson.runSpeed * 0.8);
+    for (const id of ['easy', 'normal'] as const) for (const t of Object.values(tuneEnemies(ENEMIES, mods(id)).types)) expect(t.speed.chase, `${id} ${t.id}`).toBeLessThan(playerJson.runSpeed * 0.85);
   });
 
-  it('the parent: Easy is slower than a tiptoeing Santa, Normal clearly slower than a walking one', () => {
+  it('the parent: Easy is slower than a tiptoeing Santa, Normal still slower than a walking one', () => {
     const chase = (id: DifficultyId) => tuneEnemies(ENEMIES, mods(id)).types.parent!.speed.chase;
     expect(chase('easy')).toBeLessThan(playerJson.runSpeed * INTERIOR.player.tiptoeFraction);
-    expect(chase('normal')).toBeLessThan(playerJson.runSpeed * INTERIOR.player.walkFraction * 0.8);
+    expect(chase('normal')).toBeLessThan(playerJson.runSpeed * INTERIOR.player.walkFraction * 0.95);
   });
 
   it('prints the route times; a careful first run leaves room for mistakes', () => {

@@ -10,7 +10,7 @@
     "decayDelaySeconds": 15,
     "decayPerSecond": 0.05,
     "spotCooldownSeconds": 8,
-    "spawnMinDistance": 10
+    "spawnMinDistance": 12
   },
   "cone": {
     "segments": 22,
@@ -245,7 +245,7 @@
       }
     },
     "camera_dad": {
-      "kind": "chaser",
+      "kind": "shouter",
       "moves": "responder",
       "model": "camera_dad",
       "radius": 0.3,
@@ -289,8 +289,8 @@
         "scanHz": 0.35
       },
       "repathSeconds": 0.5,
-      "wantedOnSpot": 0,
-      "arrests": true
+      "wantedOnSpot": 1,
+      "arrests": false
     },
     "elite_agent": {
       "kind": "chaser",

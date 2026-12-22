@@ -103,24 +103,3 @@ export class WantedSystem {
 export function rowsReached(table: WantedSpawnRow[], prevMax: number, level: number): WantedSpawnRow[] {
   return table.filter((r) => r.level > prevMax && r.level <= level);
 }
-
-/** The spawn point nearest Santa that is still at least `minDist` away (else the farthest one). */
-export function pickSpawnPoint(points: [number, number][], px: number, pz: number, minDist: number): [number, number] | null {
-  if (points.length === 0) return null;
-  let best: [number, number] | null = null;
-  let bd = Infinity;
-  let far: [number, number] = points[0]!;
-  let fd = -1;
-  for (const p of points) {
-    const d = Math.hypot(p[0] + 0.5 - px, p[1] + 0.5 - pz);
-    if (d >= minDist && d < bd) {
-      bd = d;
-      best = p;
-    }
-    if (d > fd) {
-      fd = d;
-      far = p;
-    }
-  }
-  return best ?? far;
-}

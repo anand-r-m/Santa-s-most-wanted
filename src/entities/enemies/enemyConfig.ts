@@ -3,7 +3,7 @@ import type { IndoorConfig } from './indoorSearch';
 import type { AwarenessConfig, HearingConfig, SenseMods, VisionConfig } from '../../world/detection';
 
 /** What happens when this enemy spots Santa. */
-export type EnemyKind = 'chaser' | 'streamer' | 'trap' | 'drone' | 'aunty';
+export type EnemyKind = 'chaser' | 'streamer' | 'trap' | 'drone' | 'aunty' | 'shouter';
 /** How it moves when calm. `responder` = hidden until a trap dispatches it. */
 export type EnemyMoves = 'patrol' | 'wander' | 'static' | 'responder';
 
@@ -43,7 +43,7 @@ export interface EnemyType {
   timing: BrainTiming;
   repathSeconds: number;
   wantedOnSpot: number;
-  /** Touching Santa while chasing arrests him (parents, camera dad). */
+  /** Touching Santa while chasing arrests him (house parents only; outside, catching is always a duel). */
   arrests: boolean;
   /** Touching Santa while chasing starts this duel (an id in data/duels.json) instead of an arrest. */
   duel?: string;
@@ -71,7 +71,7 @@ export interface EnemiesConfig {
   types: Record<string, EnemyType>;
 }
 
-const KINDS: EnemyKind[] = ['chaser', 'streamer', 'trap', 'drone', 'aunty'];
+const KINDS: EnemyKind[] = ['chaser', 'streamer', 'trap', 'drone', 'aunty', 'shouter'];
 const MOVES: EnemyMoves[] = ['patrol', 'wander', 'static', 'responder'];
 
 export function parseEnemies(raw: Json, file = 'enemies.json'): EnemiesConfig {

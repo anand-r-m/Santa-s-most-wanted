@@ -166,6 +166,7 @@
   },
   "emitters": {
     "chaser": { "step": "enemy_step", "stride": 1.3, "chatter": "radio_chatter", "chatterEvery": [5, 11] },
+    "shouter": { "step": "enemy_step", "stride": 1.3 },
     "streamer": { "step": "enemy_step", "stride": 1.2, "beep": "cam_beep", "beepEvery": 0.9 },
     "trap": {},
     "drone": { "hum": { "f": [92, 97], "g": 0.16 } },

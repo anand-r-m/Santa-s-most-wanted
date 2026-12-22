@@ -1,4 +1,4 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import type { GameContext } from '../Scene';
 import type { Level } from '../../world/levelLoader';
 import type { Player } from '../../entities/player';
@@ -12,8 +12,12 @@ import { createSearchlight, stepSearchlight, type SearchlightState } from '../..
 import { VisionConeMesh } from '../../render/visionCone';
 import { SearchlightMount } from '../../render/searchlightMount';
 import { enemyModels, enemyType, spawnLevelEnemies, type TrapLink } from '../../entities/enemies/spawn';
-import { pickSpawnPoint, rowsReached, WantedSystem } from '../../systems/wanted';
+import { rowsReached, WantedSystem } from '../../systems/wanted';
 import { reachFrom } from '../../world/pathfinding';
+import { reinforcementSpot } from '../../systems/reinforcements';
+import { EXTERIOR } from '../../systems/exteriorConfig';
+import { addSilhouette } from '../../render/silhouette';
+import { ThreatArrows } from '../../ui/threatArrows';
 import { catchAction } from '../../systems/duel/duelRules';
 import { Flashes } from '../../render/particles/flash';
 import { EnemyMarks, mountSpottedToast, showBusted, type MarkKind } from '../../ui/enemyMarks';
@@ -26,6 +30,7 @@ import arrestJson from '../../data/arrestCharges.json';
 
 export const ENEMIES = parseEnemies(enemiesJson);
 const ARREST = parseArrest(arrestJson);
+const view = new THREE.Vector3();
 
 export function stealthModels(level: Level): string[] {
   return [...enemyModels(ENEMIES, level), ENEMIES.wrap.model];
@@ -42,11 +47,16 @@ export class StealthLoop {
   private traps: TrapLink[];
   private flashes: Flashes;
   private marks: EnemyMarks;
+  private threats: ThreatArrows;
   private toast: ReturnType<typeof mountSpottedToast>;
   private lastSpot = new Map<string, number>();
   private lastSpotterType: string | null = null;
   private maxLevel = 0;
   private extras = 0;
+  /** Reinforcements still to come (nowhere far enough and off screen yet). */
+  private waiting: string[] = [];
+  private retryIn = 0;
+  private camera: THREE.Camera | null = null;
   private px = 0;
   private pz = 0;
   private clock = 0;
@@ -99,6 +109,7 @@ export class StealthLoop {
     this.flashes = new Flashes(cfg.flash.seconds, cfg.flash.size, cfg.flash.color);
     scene.add(this.flashes.root);
     this.marks = new EnemyMarks(ctx.ui, cfg.text);
+    this.threats = new ThreatArrows(ctx.ui, EXTERIOR.threats);
     this.toast = mountSpottedToast(ctx.ui, cfg.text.spotted);
     const bus = ctx.bus;
     this.cleanups.push(
@@ -121,6 +132,7 @@ export class StealthLoop {
   }
 
   private addEnemy(e: Enemy): void {
+    addSilhouette(e.root, EXTERIOR.silhouette.enemy);
     this.scene.add(e.root, e.cone.root);
     this.detection.add(e.watcher);
   }
@@ -128,6 +140,7 @@ export class StealthLoop {
   setSuspended(on: boolean): void {
     this.suspended = on;
     this.marks.setHidden(on);
+    this.threats.setHidden(on);
   }
 
   /** Santa is frozen (busted beat / arrest screen / the wipe into a duel). */
@@ -155,6 +168,7 @@ export class StealthLoop {
     this.px = player.x;
     this.pz = player.z;
     this.clock += dt;
+    this.camera = camera;
     this.flashes.update(dt);
     this.graceLeft = Math.max(0, this.graceLeft - dt);
     if (this.busted) return this.updateBusted(dt, t, camera);
@@ -179,17 +193,13 @@ export class StealthLoop {
         }
       }
       const act = e.active ? catchAction(
-        { arrests: e.type.arrests, duel: e.type.duel, state: e.state, stunned: e.stunLeft > 0, wrapped: !!e.wrapped },
+        { duel: e.type.duel, state: e.state, stunned: e.stunLeft > 0, wrapped: !!e.wrapped },
         { dist: Math.hypot(e.x - player.x, e.z - player.z), radius: this.cfg.catchRadius, santaInvulnerable: player.invulnerable, santaHidden: !visible, duelRunning: this.duelPending },
       ) : null;
-      // Tax / elite agents start a duel; parents and the camera dad still arrest on touch.
-      if (act === 'duel' && this.onCatch) {
+      // Touching Santa outside is a duel or nothing: only a lost duel (arrestResisting) or the dawn arrests him.
+      if (act && this.onCatch) {
         this.duelPending = true;
         this.onCatch(e);
-        break;
-      }
-      if (act) {
-        this.arrest(e);
         break;
       }
     }
@@ -208,8 +218,10 @@ export class StealthLoop {
       }
     }
     this.wanted.update(dt, seen);
+    if (this.waiting.length > 0 && (this.retryIn -= dt) <= 0) this.sendWaiting();
     this.reportAudio(dt);
     this.draw(t, camera);
+    this.threats.update(dt, camera, this.enemies, player.x, player.z);
   }
 
   /** Feed the adaptive music (highest awareness, anyone chasing) and the spatial enemy sounds. */
@@ -283,8 +295,8 @@ export class StealthLoop {
       bus.emit('wanted:add', { amount: e.type.wantedOnSpot, source: e.type.id });
       this.toast.show();
     }
-    if (e.type.kind === 'drone' && ev === 'spotted') {
-      bus.emit('audio:play', { id: 'siren_chirp' });
+    if ((e.type.kind === 'drone' || e.type.kind === 'shouter') && ev === 'spotted') {
+      if (e.type.kind === 'drone') bus.emit('audio:play', { id: 'siren_chirp' });
       this.alertNearestAgent(this.px, this.pz);
     }
     if (ev === 'trigger') {
@@ -301,23 +313,39 @@ export class StealthLoop {
     const w = this.level.wanted;
     const rows = rowsReached(w.table, this.maxLevel, level);
     this.maxLevel = Math.max(this.maxLevel, level);
-    // Reinforcements come from spawn points that can walk to Santa (on rooftops: his roof).
-    const reach = reachFrom(this.level.grid, [Math.floor(this.px), Math.floor(this.pz)]);
-    const near = w.points.filter((p) => reach(p[0], p[1]));
-    const points = near.length > 0 ? near : w.points;
     for (const r of rows) {
-      const count = Math.round(r.count * this.reinforceMul);
-      for (let i = 0; i < count && this.extras < Math.round(w.maxExtra * this.reinforceMul); i++) {
-        const pt = pickSpawnPoint(points, this.px, this.pz, this.cfg.wanted.spawnMinDistance);
-        if (!pt) return;
-        const type = enemyType(this.cfg, r.type, `${this.level.id} wanted.table`);
-        this.extras++;
-        const x = pt[0] + 0.5, z = pt[1] + 0.5;
-        const santa = { x: Math.floor(this.px) + 0.5, z: Math.floor(this.pz) + 0.5 };
-        const e = this.spawn(type.id, x, z, `${r.type}+${this.extras}`, [{ x, z }, santa]);
-        e.brain.dispatch(this.px, this.pz);
-      }
+      enemyType(this.cfg, r.type, `${this.level.id} wanted.table`);
+      for (let i = 0; i < Math.round(r.count * this.reinforceMul); i++) this.waiting.push(r.type);
     }
+    this.sendWaiting();
+  }
+
+  /** Bring in the reinforcements that have somewhere to appear: far from Santa and off screen. The rest wait. */
+  private sendWaiting(): void {
+    this.retryIn = EXTERIOR.reinforce.retrySeconds;
+    const w = this.level.wanted;
+    while (this.waiting.length > 0) {
+      if (this.extras >= Math.round(w.maxExtra * this.reinforceMul)) return void (this.waiting = []);
+      const spot = reinforcementSpot({ grid: this.level.grid, points: w.points, px: this.px, pz: this.pz, minDist: this.cfg.wanted.spawnMinDistance, inView: (x, z) => this.inView(x, z) });
+      if (!spot) return;
+      const type = this.waiting.shift()!;
+      this.extras++;
+      const at = { x: spot.tile[0] + 0.5, z: spot.tile[1] + 0.5 };
+      const to = spot.patrol ? { x: spot.patrol[0] + 0.5, z: spot.patrol[1] + 0.5 } : { x: Math.floor(this.px) + 0.5, z: Math.floor(this.pz) + 0.5 };
+      const e = this.spawn(type, at.x, at.z, `${type}+${this.extras}`, [at, to]);
+      if (!spot.patrol) e.brain.dispatch(this.px, this.pz);
+    }
+  }
+
+  /** Is a standing person at (x, z) on screen, or just outside it? */
+  private inView(x: number, z: number): boolean {
+    if (!this.camera) return false;
+    const m = 1 + EXTERIOR.reinforce.viewMargin;
+    this.camera.updateMatrixWorld();
+    return [0, 2].some((y) => {
+      view.set(x, y, z).project(this.camera!);
+      return Math.abs(view.x) < m && Math.abs(view.y) < m;
+    });
   }
 
   /** Add an enemy to the running level (reinforcements, debug spawns). */
@@ -381,6 +409,7 @@ export class StealthLoop {
     this.searchlights.length = 0;
     this.flashes.dispose();
     this.marks.dispose();
+    this.threats.dispose();
     this.toast.dispose();
     this.wanted.dispose();
   }

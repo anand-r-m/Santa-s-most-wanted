@@ -940,7 +940,7 @@
   "spawns": {
     "player": [
       5,
-      28
+      26
     ],
     "enemies": [
       {

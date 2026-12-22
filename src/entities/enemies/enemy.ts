@@ -13,6 +13,7 @@ import { EnemyBrain, type BrainEvent, type BrainOptions, type Pt } from './brain
 import { ChaserBrain } from './taxAgent';
 import { StreamerBrain } from './youtuberKid';
 import { TrapBrain } from './cameraTrap';
+import { ShouterBrain } from './cameraDad';
 import { DroneBrain } from './drone';
 import { AuntyBrain } from './aunty';
 import { Mover } from './mover';
@@ -24,6 +25,7 @@ export function createBrain(type: EnemyType, o: BrainOptions): EnemyBrain {
     case 'trap': return new TrapBrain(o, type.rearmSeconds);
     case 'drone': return new DroneBrain(o);
     case 'aunty': return new AuntyBrain(o);
+    case 'shouter': return new ShouterBrain(o);
   }
 }
 

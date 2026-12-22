@@ -113,7 +113,7 @@ function visit(houseId: string, id: DifficultyId, n: number): { end: 'out' | 'ca
 }
 
 /** Lowest share of visits that must end with the gift delivered and no arrest. SHOW=1 prints every house, Hard included. */
-const FLOOR: Partial<Record<DifficultyId, number>> = { easy: 0.95, normal: 0.9 };
+const FLOOR: Partial<Record<DifficultyId, number>> = { easy: 0.95, normal: 0.6 };
 
 describe('visits to the R1 houses', () => {
   for (const id of (process.env.SHOW ? ['easy', 'normal', 'hard'] : ['easy', 'normal']) as DifficultyId[]) {

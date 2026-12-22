@@ -54,6 +54,10 @@
 .ind-arrow::after { content: ''; width: 0; height: 0; margin-right: -9px; border-left: 11px solid var(--gold); border-top: 8px solid transparent; border-bottom: 8px solid transparent; filter: drop-shadow(0 0 0 var(--outline)); }
 .ind-dist { position: absolute; left: 50%; top: calc(var(--ind-size) / 2 + 2px); transform: translateX(-50%); font-size: 12px; font-weight: 900; color: var(--snow); text-shadow: 0 1px 2px var(--night-navy); white-space: nowrap; }
 .ind[hidden] { display: none; }
+/* Red: someone hunting Santa off screen (gold = deliveries) */
+.ind-threat .ind-arrow { background: var(--santa-red, #D6342E); box-shadow: 0 0 14px 3px rgba(214, 52, 46, 0.75); }
+.ind-threat .ind-arrow::after { border-left-color: var(--santa-red, #D6342E); }
+.ind-bang { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); font-size: 22px; font-weight: 900; line-height: 1; color: var(--snow); }
 
 /* Keyboard "E — Deliver" chip, above the key hint bar */
 .interact-prompt { display: flex; align-items: flex-end; justify-content: center; padding-bottom: calc(var(--safe-bottom) + 128px); }

@@ -35,6 +35,7 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - [x] **M15 Audio + juice**: music per region, SFX, particles, transitions. Done when: every region has music and every core action has an SFX.
 - [x] **Stability sweep**: crash recorder + watchdogs, playtest bot (`?bot=1`, `tools/bot`), fixes S01-S24, S26, S27 (`docs/BUGS.md`). Done when: every scenario passes 3/3 on both profiles and 20 min of chaos has no errors.
 - [x] **Gameplay fix batch**: Easy / Normal / Hard (`data/difficulty.json`), Christmas Spirit super, mouse + tiptoe rework, first-house card, parent vs hiding spots, searchlight lamps, R4 patrols. Done when: a first-timer on Normal is expected to deliver 4-5/5 in R1 (owner playtest pending).
+- [x] **Playtest fixes**: spawn visibility, no outside arrest without a duel, off-screen threat markers, Normal halfway to Hard (owner playtest pending).
 - [ ] **M16 Mobile QA + perf + final deploy + a 60-second demo checklist**. Done when: 30+ fps on a mid-range phone, the deploy is green and `docs/DEMO.md` exists.
 
 ## Decisions / simplifications
@@ -74,18 +75,18 @@ Source: `data/difficulty.json`, effects on the raw data. Hard = the raw data. Tu
 
 | | Easy | Normal | Hard |
 |---|---|---|---|
-| Agent sight: range / cone | 4.9 m / 56° | 6.0 m / 63° | 7 m / 70° |
-| Awareness build / drain per s | 0.64 / 0.81 | 1.04 / 0.61 | 1.6 / 0.45 |
-| Spotted in the middle of the cone at 2 m / 4 m | 2.2 s / 3.4 s | 1.3 s / 1.8 s | 0.8 s / 1.0 s |
-| Agent patrol / chase speed (Santa runs 5.6 m/s) | 1.3 / 3.5 | 1.4 / 4.0 | 1.5 / 4.6 |
+| Agent sight: range / cone | 4.9 m / 56° | 6.5 m / 67° | 7 m / 70° |
+| Awareness build / drain per s | 0.64 / 0.81 | 1.32 / 0.53 | 1.6 / 0.45 |
+| Spotted in the middle of the cone at 2 m / 4 m | 2.2 s / 3.4 s | 1.0 s / 1.3 s | 0.8 s / 1.0 s |
+| Agent patrol / chase speed (Santa runs 5.6 m/s) | 1.3 / 3.5 | 1.4 / 4.3 | 1.5 / 4.6 |
 | Wanted gain / decay | x0.5 / x2.5 | x0.75 / x1.6 | x1 / x1 |
 | Reinforcements | x0.4 | x0.5 | x1 |
 | Kid wake rate / hearing | x0.5 / x0.7 | x0.7 / x0.85 | x1 / x1 |
-| Parent sight / chase (Santa tiptoes 2.35, walks 3.5 m/s) | 2.3 m / 2.3 m/s | 2.6 m / 2.7 m/s | 3 m / 3.5 m/s |
-| Parent noticing speed | x0.28 | x0.42 | x1 |
+| Parent sight / chase (Santa tiptoes 2.35, walks 3.5 m/s) | 2.3 m / 2.3 m/s | 2.8 m / 3.1 m/s | 3 m / 3.5 m/s |
+| Parent noticing speed | x0.28 | x0.71 | x1 |
 | Riddle timer | 40 s | 28 s | 20 s |
 | Cookies | 6 | 5 | 5 |
-| Tax agent HP / attack windups | 6 / +60% | 8 / +30% | 12 / +0% |
+| Tax agent HP / attack windups | 6 / +60% | 10 / +15% | 12 / +0% |
 | Enemy duel damage | half (min 1) | x1 | x1 |
 | Spirit gain / start | x1.4 / 50% | x1.15 / 0 | x1 / 0 |
 
@@ -101,6 +102,8 @@ Route estimate for a careful first-timer vs the night length (spare time in brac
 Christmas Spirit (`data/duels.json` `spirit`): hit +15%, perfect dodge +35%, hurt +15% (x0.45 against Krampus, then x the difficulty gain). Stampede: 40% of max HP (Krampus 20%), 2 s stun, 1.5 s cinematic, Santa untouchable.
 
 ## Session log
+- 2026-12-22: Playtest fixes. Santa lands at every night start (drop, snow puff, gold ring), camera snaps to him, spawns moved to open ground (R1, R2, R4). Silhouettes through scenery (`render/silhouette.ts`). Outside only a lost duel or the dawn arrests: the camera dad now shouts (Wanted +1, calls an agent). Red edge markers for off-screen hunters. Reinforcements appear 12 m+ away and off screen, else wait (`systems/reinforcements.ts`; in R2 they often guard another roof). Normal moved halfway to Hard. Tunables: `data/exterior.json`. Bot scenarios `civilians`, `visibility`.
+- 2026-12-22: Gameplay fix batch: difficulty levels, Christmas Spirit, mouse + tiptoe, first-house card, parents respect hiding spots, searchlight lamps, R4 patrols. House odds are simulated in `systems/houseVisits.test.ts` (`SHOW=1` prints them).
 - 2026-12-22: Stability sweep. White screen after an arrest fixed (the flash froze when the game paused), 25 more fixes, S25 deferred. Bot: 102/102 scenario runs, 23.9 min chaos, 0 errors, flat resources. Run `node tools/bot/run.mjs scenarios --profile both --repeat 3` and `node tools/bot/chaos.mjs --minutes 12 --pages 2 --profile both` with sleep blocked. iPhone sound (S04, S07) still needs a real phone.
 - 2026-12-22: M15 audio + juice. `src/core/audio/` (music director state machine with cross-fades + tension layer, voice-capped SFX player on a Howler sprite, WebAudio recipe synth, ambience beds, spatial enemy emitters), all tuned in `data/audio.json` (+ `data/juice.json`). mp3 twins + `sfx/sprite.*` built by `scripts/build-audio.sh`. Fixes B11 (boss music) and B19 (carol drum). Juice: scene veil fade, spotted zoom pulse, landing nudge, duel-win slow-mo, button squash, HUD slide-in; all camera effects obey Reduce Shake. Simplification: music streams through pooled `<audio>` elements routed into WebAudio (a 4.7 min loop decoded would be ~100 MB). Intro/ending/credits music now assigned in audio.json (removed from their JSON).
 - 2026-12-22: M14 art pass: thinner fluffier hat band, window glow fix, global neutral tone mapping, character outline, new logo (bow + snow cap), candy-cane loading screen with tips, home Santa bigger + idle wave, favicon + OG/Twitter meta + `public/og-image.png`, palette-snapped particles, R4 aurora tint, boss camera zoom-out, phone text-size bumps. Before/after shots in `docs/screens/m14/`. `?debug=1` exposes `window.__game` for headless timing.

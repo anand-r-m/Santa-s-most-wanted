@@ -7,6 +7,9 @@ import { Snow } from '../render/particles/snow';
 import { loadLevel, type Level } from '../world/levelLoader';
 import { cottageAssetIds } from '../world/cottages';
 import { buildLevel, type BuiltLevel } from '../world/levelBuilder';
+import { addSilhouette } from '../render/silhouette';
+import { EXTERIOR } from '../systems/exteriorConfig';
+import { Arrival } from './exterior/arrival';
 import { Puffs } from '../render/particles/puffs';
 import { Player } from '../entities/player';
 import { modPlayerConfig } from '../entities/playerConfig';
@@ -66,6 +69,10 @@ export class ExteriorScene implements Scene {
   private northPole!: NorthPoleView;
   private hints: ReturnType<typeof mountKeyHints> | null = null;
   private controlsOff: (() => void) | null = null;
+  private arrival!: Arrival;
+  private silhouette: THREE.Mesh[] = [];
+  /** The first frame jumps straight to Santa (no glide from the level origin). */
+  private snapNext = true;
   private lookX = 0;
   private lookZ = 0;
   private freeCam = false;
@@ -121,7 +128,9 @@ export class ExteriorScene implements Scene {
     this.puffs = new Puffs();
     this.three.add(this.puffs.mesh);
     this.player = new Player(modPlayerConfig(ctx.config.player, ctx.progress.mods), this.level.grid, ctx.assets, ctx.bus, this.puffs, px + 0.5, pz + 0.5);
+    this.silhouette = addSilhouette(this.player.root, EXTERIOR.silhouette.santa);
     this.three.add(this.player.root);
+    this.arrival = new Arrival(this.three, this.player, this.puffs, EXTERIOR.arrival, () => this.rig.nudge(JUICE.landNudge));
     this.rig.snap(px + 0.5, pz + 0.5);
     this.region = new RegionLoop(ctx, this.three, this.level, this.built, this.player, this.lights, (params?.regionId as string | undefined) ?? id);
     const dawn = this.region.system.dawn;
@@ -306,7 +315,9 @@ export class ExteriorScene implements Scene {
     const pc = config.player;
     if (input.pressed('debugGrid') && this.ctx.debug) this.toggleGrid();
     const g = this.level.grid;
-    this.player.update(dt, input, this.rig, !this.freeCam && !this.region.locked && !this.stealth.locked && !this.rooftops.busy && !this.kerala.busy && !this.northPole.busy && !this.riddle.active);
+    this.player.update(dt, input, this.rig, !this.freeCam && !this.arrival.falling && !this.region.locked && !this.stealth.locked && !this.rooftops.busy && !this.kerala.busy && !this.northPole.busy && !this.riddle.active);
+    this.arrival.update(dt);
+    for (const m of this.silhouette) m.visible = !this.player.pose; // not while he is inside a chimney
     this.rooftops.update(dt, t, this.region.locked || this.riddle.active || this.region.system.target !== null);
     this.kerala.update(dt, t, this.rig.camera, this.region.locked || this.riddle.active || this.region.system.target !== null);
     if (!this.riddle.active) this.northPole.update(dt, t);
@@ -331,7 +342,10 @@ export class ExteriorScene implements Scene {
       this.lookX += ((this.player.vx / sp) * f * pc.camera.lookAhead - this.lookX) * k;
       this.lookZ += ((this.player.vz / sp) * f * pc.camera.lookAhead - this.lookZ) * k;
       const m = pc.camera.boundsMargin;
-      this.rig.follow(clampAxis(this.player.x + this.lookX, g.w, m), clampAxis(this.player.z + this.lookZ, g.h, m));
+      const fx = clampAxis(this.player.x + this.lookX, g.w, m), fz = clampAxis(this.player.z + this.lookZ, g.h, m);
+      if (this.snapNext) this.rig.snap(fx, fz);
+      else this.rig.follow(fx, fz);
+      this.snapNext = false;
     }
     this.rig.update(dt);
     this.region.update(this.stealth.locked ? 0 : dt, t, this.player, this.rig.camera);
@@ -339,7 +353,7 @@ export class ExteriorScene implements Scene {
     this.riddle.update(dt);
     // A riddle lock holds the world still (enemies, duels); the dawn clock above keeps running.
     if (!this.riddle.active && !this.kerala.busy) {
-      this.stealth.update(dt, t, this.player, this.rig.camera, !this.region.locked && !this.rooftops.busy);
+      this.stealth.update(dt, t, this.player, this.rig.camera, !this.arrival.falling && !this.region.locked && !this.rooftops.busy);
       this.duels.update(dt, t, this.rig.camera);
     } else if (this.kerala.ridingFerry && !this.kerala.talking) {
       // During the ferry ride, Santa stays exposed on the water so watchers can spot him.
@@ -353,7 +367,7 @@ export class ExteriorScene implements Scene {
 
   controllable(): boolean {
     if (this.riddle.active || (this.kerala.busy && !this.kerala.ridingFerry)) return true; // a riddle / dialogue is open
-    return !this.region.locked && !this.stealth.locked && !this.rooftops.busy && !this.kerala.busy && !this.northPole.busy;
+    return !this.arrival.falling && !this.region.locked && !this.stealth.locked && !this.rooftops.busy && !this.kerala.busy && !this.northPole.busy;
   }
 
   private startKrampusBoss(): boolean {

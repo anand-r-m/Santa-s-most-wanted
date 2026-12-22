@@ -88,7 +88,7 @@
     { "model": "elf_pen", "tile": [20, 16], "size": [1, 1], "rotY": 0, "solid": false, "opaque": false }
   ],
   "spawns": {
-    "player": [20, 27],
+    "player": [20, 26],
     "enemies": [
       {
         "type": "tax_agent",

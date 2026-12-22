@@ -315,12 +315,12 @@ describe('outcomes', () => {
 });
 
 describe('duel start trigger and single-duel lock', () => {
-  const base = { arrests: false, duel: 'tax_agent', state: 'chase', stunned: false, wrapped: false };
+  const base = { duel: 'tax_agent', state: 'chase', stunned: false, wrapped: false };
   const near = { dist: 0.5, radius: 0.7, santaInvulnerable: false, santaHidden: false, duelRunning: false };
-  it('a tax or elite agent catching Santa starts a duel, a parent still arrests', () => {
+  it('a tax or elite agent catching Santa starts a duel, a civilian does nothing', () => {
     expect(catchAction(base, near)).toBe('duel');
     expect(catchAction({ ...base, duel: 'elite_agent' }, near)).toBe('duel');
-    expect(catchAction({ arrests: true, state: 'chase', stunned: false, wrapped: false }, near)).toBe('arrest');
+    expect(catchAction({ state: 'chase', stunned: false, wrapped: false }, near)).toBeNull();
   });
   it('nothing happens when not chasing, too far, stunned, wrapped, dashing or invisible', () => {
     for (const [e, o] of [
