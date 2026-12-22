@@ -42,6 +42,8 @@ export interface Resources {
 export interface Scenario {
   id: string;
   name: string;
+  /** A raw save the runner puts in localStorage before loading the page (the fresh-game reset is then skipped). */
+  save?: string;
   /** Named steps go through `d.step(name)`; the last one must call `d.assertClean(…)`. */
   run(d: Driver): Promise<void>;
 }
@@ -58,6 +60,8 @@ export interface RunResult {
   step: string;
   error?: string;
   ms: number;
+  /** Average frames per second over the run (parallel pages must not starve each other). */
+  fps: number;
   failures: CrashFailure[];
   errors: string[];
   state: Record<string, unknown>;

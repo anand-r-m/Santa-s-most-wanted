@@ -19,11 +19,20 @@ export class Setup {
     this.g.progress.data.introSeen = !intro;
     this.g.progress.persist();
     this.g.ctx.pause.set('menu', false);
-    this.g.bus.emit('flow:event', { type: 'toHome' });
+    // Already home: rebuild it, or its menu keeps the old progress.
+    if (this.g.flow.state.name === 'home') this.g.bus.emit('scene:change', { to: 'home' });
+    else this.g.bus.emit('flow:event', { type: 'toHome' });
   }
 
   jumpToRegion(regionId: string): void {
     this.g.bus.emit('flow:event', { type: 'enterRegion', regionId });
+  }
+
+  placeSanta(x: number, z: number): void {
+    const m = this.ext.player.motion;
+    m.x = x;
+    m.z = z;
+    m.vx = m.vz = 0;
   }
 
   /** Santa can't be seen, heard or caught. */

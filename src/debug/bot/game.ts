@@ -8,6 +8,12 @@ import type { RegionLoop } from '../../scenes/exterior/regionLoop';
 import type { DuelSim } from '../../systems/duel/duelSim';
 import type { Level } from '../../world/levelLoader';
 import type { BotGame } from './types';
+import type { RiddleLink } from '../../scenes/exterior/riddleLink';
+import type { RooftopView } from '../../scenes/exterior/rooftopView';
+import type { KeralaView } from '../../scenes/exterior/keralaView';
+import type { NorthPoleView } from '../../scenes/exterior/northPoleView';
+import type { InteriorFlow } from '../../systems/interiorFlow';
+import type { InteriorStealth } from '../../scenes/interior/interiorStealth';
 
 export interface ExteriorView {
   id: 'exterior';
@@ -17,12 +23,21 @@ export interface ExteriorView {
   stealth: StealthLoop;
   duels: DuelLink;
   region: RegionLoop;
+  riddle: RiddleLink;
+  rooftops: RooftopView;
+  kerala: KeralaView;
+  northPole: NorthPoleView;
 }
 export interface InteriorView {
   id: 'interior';
   player: Player;
   rig: CameraRig;
-  plan: { grid: Grid };
+  plan: { grid: Grid; letter: { x: number; z: number }; hides: unknown[] };
+  flow: InteriorFlow;
+  stealth: InteriorStealth;
+  built: { drop: { x: number; z: number }; bed: { x: number; z: number } };
+  spawn: { x: number; z: number };
+  spot: string | null;
 }
 export interface DuelView {
   id: 'duel';

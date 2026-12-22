@@ -16,6 +16,7 @@ export const duelLoss: Scenario = {
     d.step('arrest screen');
     await d.until(() => d.find('.arrest-screen'), 10000, 'the arrest screen');
     d.expect(d.scenes().join() === 'exterior', 'the duel to be closed under the arrest screen');
+    await d.expectArrestVisible();
     const attempt = (d.state().attempt as number) ?? 0;
     d.step('retry');
     await d.click('.arrest-retry');

@@ -43,6 +43,21 @@ export class Driver {
   }
 
   // --- waits ---
+  /**
+   * A stopwatch in game time: a slow frame counts for at most 50 ms, like the game's clamped dt, so timeouts and holds
+   * mean the same on a loaded machine. Call it once per frame.
+   */
+  stopwatch(): () => number {
+    let last = performance.now(), total = 0;
+    return () => {
+      const now = performance.now();
+      total += Math.min(50, now - last);
+      last = now;
+      return total;
+    };
+  }
+
+
   /** One game frame (falls back to a timer if rAF stalls, so timeouts still fire). */
   frame(): Promise<void> {
     return new Promise((resolve) => {
@@ -59,16 +74,16 @@ export class Driver {
   }
 
   async wait(ms: number): Promise<void> {
-    const end = performance.now() + ms;
-    while (performance.now() < end) await this.frame();
+    const t = this.stopwatch();
+    while (t() < ms) await this.frame();
   }
 
   async until<T>(cond: () => T, timeoutMs: number, label: string): Promise<NonNullable<T>> {
-    const end = performance.now() + timeoutMs;
+    const t = this.stopwatch();
     for (;;) {
       const v = cond();
       if (v) return v as NonNullable<T>;
-      if (performance.now() > end) throw new Error(`timeout after ${timeoutMs} ms waiting for ${label} · ${JSON.stringify(this.state())}`);
+      if (t() > timeoutMs) throw new Error(`timeout after ${timeoutMs} ms waiting for ${label} · ${JSON.stringify(this.state())}`);
       await this.frame();
     }
   }
@@ -108,14 +123,14 @@ export class Driver {
 
   async clickable(selector: string, timeoutMs = 8000): Promise<HTMLElement> {
     let why = 'not in the DOM';
-    const end = performance.now() + timeoutMs;
+    const t = this.stopwatch();
     for (;;) {
       for (const el of document.querySelectorAll<HTMLElement>(selector)) {
         const b = blocked(el);
         if (!b) return el;
         why = b;
       }
-      if (performance.now() > end) throw new Error(`cannot click "${selector}": ${why} · ${JSON.stringify(this.state())}`);
+      if (t() > timeoutMs) throw new Error(`cannot click "${selector}": ${why} · ${JSON.stringify(this.state())}`);
       await this.frame();
     }
   }
@@ -131,6 +146,44 @@ export class Driver {
       el.click();
     }
     await this.frame();
+  }
+
+  /** Click a button by its visible label. */
+  async clickText(selector: string, text: string, timeoutMs = 8000, times = 1): Promise<void> {
+    const el = await this.until(() => [...document.querySelectorAll<HTMLElement>(selector)].find((e) => e.textContent?.includes(text)), timeoutMs, `"${text}"`);
+    el.dataset.botPick = '1';
+    try {
+      await this.click(`${selector}[data-bot-pick]`, timeoutMs, times);
+    } finally {
+      delete el.dataset.botPick;
+    }
+  }
+
+  /** The arrest paper is really on screen: in view, and nothing opaque is painted over it (even click-through covers). */
+  async expectArrestVisible(): Promise<void> {
+    await this.until(() => this.find('.arrest-screen.stamped'), 8000, 'the arrest paper to be stamped');
+    await this.wait(700);
+    const paper = this.find('.arrest-paper')!;
+    const r = paper.getBoundingClientRect();
+    this.expect(r.width > innerWidth * 0.4 && r.height > innerHeight * 0.4 && r.top >= -10 && r.bottom <= innerHeight + 10, `the arrest paper in view (${Math.round(r.top)}..${Math.round(r.bottom)} of ${innerHeight})`);
+    const all = document.createElement('style');
+    all.textContent = '*{pointer-events:auto!important}';
+    document.head.append(all);
+    try {
+      for (const [fx, fy] of [[0.5, 0.5], [0.2, 0.2], [0.8, 0.8]] as const) {
+        const stack = document.elementsFromPoint(r.x + r.width * fx, r.y + r.height * fy);
+        this.expect(stack.some((e) => paper.contains(e)), 'the arrest paper under the probe point');
+        for (const e of stack) {
+          if (paper.contains(e) || e.contains(paper)) break;
+          const bg = /rgba?\(([^)]+)\)/.exec(getComputedStyle(e).backgroundColor)?.[1]?.split(',') ?? [];
+          let alpha = bg.length === 4 ? Number(bg[3]) : bg.length === 3 ? 1 : 0;
+          for (let n: Element | null = e; n; n = n.parentElement) alpha *= Number(getComputedStyle(n).opacity);
+          this.expect(alpha < 0.5, `nothing covering the arrest paper (found .${[...e.classList].join('.')} alpha ${alpha.toFixed(2)})`);
+        }
+      }
+    } finally {
+      all.remove();
+    }
   }
 
   // --- movement ---
@@ -155,7 +208,7 @@ export class Driver {
   /** Walk Santa to a world position along an A* path, through the normal Input. */
   async walkTo(x: number, z: number, o: WalkOptions = {}): Promise<void> {
     const radius = o.radius ?? 0.35;
-    const end = performance.now() + (o.timeoutMs ?? 30000);
+    const t = this.stopwatch();
     let path: [number, number][] = [];
     let repathAt = 0;
     try {
@@ -164,8 +217,8 @@ export class Driver {
         if (!b) throw new Error('walkTo: no walkable scene on top');
         const p = b.player;
         if (o.stopWhen?.() || Math.hypot(x - p.x, z - p.z) <= radius) return;
-        const now = performance.now();
-        if (now > end) throw new Error(`walkTo(${x.toFixed(1)}, ${z.toFixed(1)}) timed out at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
+        const now = t();
+        if (now > (o.timeoutMs ?? 30000)) throw new Error(`walkTo(${x.toFixed(1)}, ${z.toFixed(1)}) timed out at ${p.x.toFixed(1)}, ${p.z.toFixed(1)}`);
         if (now >= repathAt) {
           repathAt = now + 1000;
           path = [];

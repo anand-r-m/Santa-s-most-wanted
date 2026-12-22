@@ -23,8 +23,8 @@ export async function expectControl(d: Driver): Promise<void> {
   const p = d.exterior!.player;
   for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
     const x = p.x, z = p.z;
-    const end = performance.now() + 700;
-    while (performance.now() < end) {
+    const t = d.stopwatch();
+    while (t() < 700) {
       d.move(ax, ay);
       await d.frame();
     }
@@ -45,15 +45,16 @@ export async function startDuel(d: Driver, type = 'tax_agent') {
 
 /** Walk up to the enemy and swing until the duel is decided. */
 export async function fightUntilOver(d: Driver, timeoutMs = 30000): Promise<void> {
-  const end = performance.now() + timeoutMs;
+  const t = d.stopwatch();
   let next = 0;
   while (d.duel && d.duel.phase === 'fight') {
-    d.expect(performance.now() < end, 'the duel to be won in time');
+    const now = t();
+    d.expect(now < timeoutMs, 'the duel to be won in time');
     const s = d.duel.state, p = d.duel.player;
-    if (Math.hypot(s.ai.x - p.x, s.ai.z - p.z) > 1.2) d.steer(s.ai.x, s.ai.z);
+    if (Math.hypot(s.ai.x - p.x, s.ai.z - p.z) > s.o.def.radius + 0.8) d.steer(s.ai.x, s.ai.z);
     else d.stop();
-    if (performance.now() >= next) {
-      next = performance.now() + 260;
+    if (now >= next) {
+      next = now + 260;
       await d.tap('attack', 30);
     } else await d.frame();
   }

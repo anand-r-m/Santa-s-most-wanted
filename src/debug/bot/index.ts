@@ -2,13 +2,14 @@
  * The playtest bot (?bot=1, dev / `--mode bot` builds only). Exposes `window.__bot` for tools/bot/run.mjs;
  * by hand: ?bot=1&scenario=duel-loss,duel-win (or `all`), or `await __bot.run('duel-loss')` in the console.
  */
+import { startChaos } from './chaos';
 import { crashApi, Driver } from './driver';
 import { shimPointerCapture } from './input';
 import { SCENARIOS } from './scenarios';
 import type { BotGame, Resources, RunResult } from './types';
 
 export interface BotApi {
-  scenarios: { id: string; name: string }[];
+  scenarios: { id: string; name: string; save?: string }[];
   /** Resolves when the loading screen is gone. */
   ready(): Promise<boolean>;
   run(id: string): Promise<RunResult>;
@@ -34,6 +35,11 @@ export function startBot(g: BotGame): void {
     crashApi()?.clear();
     d.current = 'boot';
     let error: string | undefined;
+    let frames = 0;
+    let raf = requestAnimationFrame(function count() {
+      frames++;
+      raf = requestAnimationFrame(count);
+    });
     try {
       await ready();
       await s.run(d);
@@ -41,8 +47,9 @@ export function startBot(g: BotGame): void {
       error = e instanceof Error ? (e.stack ?? e.message) : String(e);
     } finally {
       d.releaseAll();
+      cancelAnimationFrame(raf);
     }
-    return { id, ok: !error, step: d.current, error, ms: Math.round(performance.now() - t0), failures: [...d.failures()], errors: [...d.errors], state: d.state(), crashLog: crashApi()?.log() ?? '' };
+    return { id, ok: !error, step: d.current, error, ms: Math.round(performance.now() - t0), fps: Math.round((frames * 1000) / Math.max(1, performance.now() - t0)), failures: [...d.failures()], errors: [...d.errors], state: d.state(), crashLog: crashApi()?.log() ?? '' };
   };
 
   const rest = async () => {
@@ -52,8 +59,11 @@ export function startBot(g: BotGame): void {
     return d.sample();
   };
 
-  const bot: BotApi = { scenarios: SCENARIOS.map(({ id, name }) => ({ id, name })), ready, run, rest };
+  const bot: BotApi = { scenarios: SCENARIOS.map(({ id, name, save }) => ({ id, name, save })), ready, run, rest };
   (window as unknown as { __bot: BotApi }).__bot = bot;
+
+  const seed = new URLSearchParams(location.search).get('chaos');
+  if (seed !== null) void startChaos(d, { seed: Number(seed) || 1, ready });
 
   const wanted = new URLSearchParams(location.search).get('scenario');
   if (wanted) void (async () => {
