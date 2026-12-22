@@ -142,6 +142,7 @@ async function boot(): Promise<void> {
     settings = applySettingsPatch(settings, patch);
     if (hintsBack) tutorial.reenable();
     save.settings = settings;
+    progress.refreshMods();
     writeSave(save);
     audio.applySettings(settings);
   });

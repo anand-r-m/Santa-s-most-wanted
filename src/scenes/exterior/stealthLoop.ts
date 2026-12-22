@@ -4,7 +4,8 @@ import type { Level } from '../../world/levelLoader';
 import type { Player } from '../../entities/player';
 import { DetectionSystem } from '../../world/detection';
 import { Enemy } from '../../entities/enemies/enemy';
-import { parseEnemies } from '../../entities/enemies/enemyConfig';
+import { tuneEnemies } from '../../systems/difficulty';
+import { parseEnemies, type EnemiesConfig } from '../../entities/enemies/enemyConfig';
 import { StreamerBrain } from '../../entities/enemies/youtuberKid';
 import { DroneBrain, findNearestAgent } from '../../entities/enemies/drone';
 import { createSearchlight, stepSearchlight, type SearchlightState } from '../../systems/searchlight';
@@ -50,6 +51,9 @@ export class StealthLoop {
   private clock = 0;
   private busted: { enemy: Enemy; t: number; screen: boolean; charge?: string } | null = null;
   private cleanups: (() => void)[] = [];
+  /** enemies.json with the difficulty applied. */
+  private readonly cfg: EnemiesConfig;
+  private readonly reinforceMul: number;
   private debugDraw: (() => void) | null = null;
   /** Debug: Santa can't be seen, heard or caught. */
   undetectable = false;
@@ -74,15 +78,17 @@ export class StealthLoop {
     private nightProgress: () => number,
     private rng: () => number = Math.random,
   ) {
-    const cfg = ENEMIES;
+    const mods = ctx.progress.mods;
+    const cfg = (this.cfg = tuneEnemies(ENEMIES, mods));
+    this.reinforceMul = mods.get('reinforce.count', 1);
     this.detection = new DetectionSystem(level.grid, cfg.detectionHz);
-    this.wanted = new WantedSystem(ctx.bus, { ...cfg.wanted, decayPerSecond: ctx.progress.mods.get('wanted.decay', cfg.wanted.decayPerSecond) });
+    this.wanted = new WantedSystem(ctx.bus, { ...cfg.wanted, gain: mods.get('wanted.gain', 1) });
     const { enemies, traps } = spawnLevelEnemies(cfg, level, ctx.assets, rng);
     this.enemies = enemies;
     this.traps = traps;
     for (const e of enemies) this.addEnemy(e);
     for (const def of level.searchlights) {
-      const state = createSearchlight(def);
+      const state = createSearchlight(def, mods);
       const cone = new VisionConeMesh(level.grid, cfg.cone);
       this.scene.add(cone.root);
       this.detection.add(state.watcher);
@@ -162,7 +168,7 @@ export class StealthLoop {
       if (e.brain instanceof StreamerBrain && e.brain.filming && visible) this.wanted.add(e.type.filmWantedPerSecond * dt);
       // Neighbourhood Aunty walks up and forces a dialogue instead of arresting Santa.
       if (e.active && e.type.kind === 'aunty' && !this.duelPending && e.state === 'chase' && visible && e.stunLeft <= 0) {
-        if (Math.hypot(e.x - player.x, e.z - player.z) <= Math.max(ENEMIES.catchRadius + 0.5, 1.15) && this.onAuntyCatch) {
+        if (Math.hypot(e.x - player.x, e.z - player.z) <= Math.max(this.cfg.catchRadius + 0.5, 1.15) && this.onAuntyCatch) {
           e.brain.standDown();
           e.watcher.awareness.reset();
           e.stunLeft = 6;
@@ -172,7 +178,7 @@ export class StealthLoop {
       }
       const act = e.active ? catchAction(
         { arrests: e.type.arrests, duel: e.type.duel, state: e.state, stunned: e.stunLeft > 0, wrapped: !!e.wrapped },
-        { dist: Math.hypot(e.x - player.x, e.z - player.z), radius: ENEMIES.catchRadius, santaInvulnerable: player.invulnerable, santaHidden: !visible, duelRunning: this.duelPending },
+        { dist: Math.hypot(e.x - player.x, e.z - player.z), radius: this.cfg.catchRadius, santaInvulnerable: player.invulnerable, santaHidden: !visible, duelRunning: this.duelPending },
       ) : null;
       // Tax / elite agents start a duel; parents and the camera dad still arrest on touch.
       if (act === 'duel' && this.onCatch) {
@@ -186,7 +192,7 @@ export class StealthLoop {
       }
     }
     for (const sl of this.searchlights) {
-      const edge = stepSearchlight(sl.state, dt, this.clock, this.freezeSearchlights, ENEMIES.wanted.spotCooldownSeconds);
+      const edge = stepSearchlight(sl.state, dt, this.clock, this.freezeSearchlights, this.cfg.wanted.spotCooldownSeconds);
       if (sl.state.watcher.perception.sees && sl.state.watcher.perception.spotted) seen = true;
       if (edge && visible) {
         const bus = this.ctx.bus;
@@ -268,7 +274,7 @@ export class StealthLoop {
     if (ev !== 'spotted' && ev !== 'trigger') return;
     bus.emit('player:spotted', { enemyId: e.id, enemyType: e.type.id });
     const last = this.lastSpot.get(e.id) ?? -Infinity;
-    if (e.type.wantedOnSpot > 0 && this.clock - last >= ENEMIES.wanted.spotCooldownSeconds) {
+    if (e.type.wantedOnSpot > 0 && this.clock - last >= this.cfg.wanted.spotCooldownSeconds) {
       this.lastSpot.set(e.id, this.clock);
       this.lastSpotterType = e.type.responder ?? e.type.id;
       bus.emit('wanted:add', { amount: e.type.wantedOnSpot, source: e.type.id });
@@ -297,10 +303,11 @@ export class StealthLoop {
     const near = w.points.filter((p) => reach(p[0], p[1]));
     const points = near.length > 0 ? near : w.points;
     for (const r of rows) {
-      for (let i = 0; i < r.count && this.extras < w.maxExtra; i++) {
-        const pt = pickSpawnPoint(points, this.px, this.pz, ENEMIES.wanted.spawnMinDistance);
+      const count = Math.round(r.count * this.reinforceMul);
+      for (let i = 0; i < count && this.extras < Math.round(w.maxExtra * this.reinforceMul); i++) {
+        const pt = pickSpawnPoint(points, this.px, this.pz, this.cfg.wanted.spawnMinDistance);
         if (!pt) return;
-        const type = enemyType(ENEMIES, r.type, `${this.level.id} wanted.table`);
+        const type = enemyType(this.cfg, r.type, `${this.level.id} wanted.table`);
         this.extras++;
         const x = pt[0] + 0.5, z = pt[1] + 0.5;
         const santa = { x: Math.floor(this.px) + 0.5, z: Math.floor(this.pz) + 0.5 };
@@ -312,9 +319,9 @@ export class StealthLoop {
 
   /** Add an enemy to the running level (reinforcements, debug spawns). */
   spawn(typeId: string, x: number, z: number, id?: string, waypoints: { x: number; z: number }[] = []): Enemy {
-    const type = enemyType(ENEMIES, typeId, 'spawn');
+    const type = enemyType(this.cfg, typeId, 'spawn');
     this.extras += id ? 0 : 1;
-    const e = new Enemy({ id: id ?? `${typeId}*${this.extras}`, type, x, z, facing: 0, waypoints, rng: this.rng }, this.level.grid, this.ctx.assets, ENEMIES);
+    const e = new Enemy({ id: id ?? `${typeId}*${this.extras}`, type, x, z, facing: 0, waypoints, rng: this.rng }, this.level.grid, this.ctx.assets, this.cfg);
     this.enemies.push(e);
     this.addEnemy(e);
     return e;
@@ -329,7 +336,7 @@ export class StealthLoop {
   private arrest(e: Enemy, charge?: string): void {
     this.busted = { enemy: e, t: 0, screen: false, charge };
     this.ctx.bus.emit('player:arrested', { enemyType: e.type.id, enemyId: e.id });
-    this.cleanups.push(showBusted(this.ctx.ui, ENEMIES.text.busted));
+    this.cleanups.push(showBusted(this.ctx.ui, this.cfg.text.busted));
   }
 
   private updateBusted(dt: number, t: number, camera: THREE.Camera): void {
@@ -337,7 +344,7 @@ export class StealthLoop {
     b.t += dt;
     for (const e of this.enemies) e.model.update(dt);
     this.draw(t, camera);
-    if (b.screen || b.t < ENEMIES.bustSeconds) return;
+    if (b.screen || b.t < this.cfg.bustSeconds) return;
     b.screen = true;
     const type = b.charge ?? b.enemy.type.id;
     const { officer, charge } = chargeFor(ARREST, type, this.rng);

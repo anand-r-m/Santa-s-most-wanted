@@ -66,6 +66,7 @@ export class Player {
     if (controlled) {
       if (this.combatEnabled) {
         if (input.pressed('attack')) this.bus.emit('input:attack', {});
+        if (input.pressed('super')) this.bus.emit('input:super', {});
         if (input.pressed('ability1')) this.bus.emit('input:ability', { slot: 1 });
         if (input.pressed('ability2')) this.bus.emit('input:ability', { slot: 2 });
         if (input.pressed('ability3')) this.bus.emit('input:ability', { slot: 3 });

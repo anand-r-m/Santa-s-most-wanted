@@ -267,7 +267,7 @@ export class KeralaView {
 
   private buildHouseboats(): void {
     for (const def of this.level.houseboats) {
-      const state = createHouseboat(def);
+      const state = createHouseboat(def, this.ctx.progress.mods);
       const inst = this.ctx.assets.create('houseboat');
       inst.root.position.set(state.x, -0.22, state.z);
       inst.root.scale.setScalar(0.82);

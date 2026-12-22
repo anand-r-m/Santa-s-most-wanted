@@ -2,6 +2,8 @@
  * Drifting Kerala houseboat with a tourist on deck filming the lights.
  * Moving vision cone with YouTuber-kid behaviour: Wanted +1 on spot, no chase. Pure logic.
  */
+import { tuneWatcher } from './difficulty';
+import { Modifiers } from './modifiers';
 import { makeWatcher, type Watcher, type WatcherConfig } from '../world/detection';
 
 export interface HouseboatDef {
@@ -41,11 +43,13 @@ function touristWatcherCfg(def: HouseboatDef): WatcherConfig {
   };
 }
 
-export function createHouseboat(def: HouseboatDef): HouseboatState {
+export function createHouseboat(raw: HouseboatDef, mods = new Modifiers()): HouseboatState {
+  const tuned = tuneWatcher(touristWatcherCfg(raw), mods);
+  const def = { ...raw, range: tuned.vision.range, angleDeg: tuned.vision.angleDeg };
   const start = def.route[0] ?? [0, 0];
   const x = start[0] + 0.5;
   const z = start[1] + 0.5;
-  const watcher = makeWatcher(touristWatcherCfg(def), { x, z, facing: 0 });
+  const watcher = makeWatcher(tuned, { x, z, facing: 0 });
   return { def, watcher, x, z, heading: 0, segment: 0, cooldown: 0 };
 }
 

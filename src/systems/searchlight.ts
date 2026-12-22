@@ -3,6 +3,7 @@
  * Rotates along a fixed sinusoidal sweep pattern from level JSON and reuses DetectionSystem watchers.
  */
 import type { SearchlightDef } from '../world/levelLoader';
+import { Modifiers } from './modifiers';
 import { makeWatcher, type Watcher } from '../world/detection';
 
 export interface SearchlightState {
@@ -20,14 +21,16 @@ export function searchlightAngleRad(def: SearchlightDef, elapsed: number): numbe
   return (deg * Math.PI) / 180;
 }
 
-export function createSearchlight(def: SearchlightDef): SearchlightState {
+/** `mods`: difficulty (range, angle, awareness speed). `def` on the state is the tuned one, so the drawn cone matches the sensing. */
+export function createSearchlight(raw: SearchlightDef, mods = new Modifiers()): SearchlightState {
+  const def = { ...raw, range: mods.get('vision.range', raw.range), angleDeg: mods.get('vision.angle', raw.angleDeg) };
   const facing = searchlightAngleRad(def, 0);
   const watcher = makeWatcher(
     {
       vision: { range: def.range, angleDeg: def.angleDeg, nearRadius: 0 },
       awareness: {
-        buildPerSecond: 2.8,
-        decayPerSecond: 0.9,
+        buildPerSecond: mods.get('awareness.build', 2.8),
+        decayPerSecond: mods.get('awareness.decay', 0.9),
         edgeFactor: 0.65,
         farFactor: 0.6,
         nearFactor: 0,

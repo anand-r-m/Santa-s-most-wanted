@@ -1,4 +1,5 @@
 import { V, type Json } from '../data/validate';
+import { DIFFICULTY, isDifficulty, type DifficultyId } from '../systems/difficulty';
 import type { SettingsPatch } from './events';
 import type { PlayerConfig } from '../entities/playerConfig';
 import type { UiText } from '../ui/uiText';
@@ -11,6 +12,7 @@ export interface Settings {
   reduceShake: boolean;
   /** Region-1 tutorial chips on/off (settings toggle "Show tutorial hints"). */
   showHints: boolean;
+  difficulty: DifficultyId;
 }
 
 export interface CameraConfig {
@@ -71,6 +73,7 @@ export function parseSettings(raw: Json, file = 'settings.json'): SettingsConfig
       outline: v.bool(d.outline, 'defaults.outline'),
       reduceShake: v.optBool(d.reduceShake, 'defaults.reduceShake', false),
       showHints: v.optBool(d.showHints, 'defaults.showHints', true),
+      difficulty: DIFFICULTY.default,
     },
     camera: {
       pitchDeg: v.num(c.pitchDeg, 'camera.pitchDeg', 10, 89),
@@ -107,6 +110,7 @@ export function applySettingsPatch(s: Settings, p: SettingsPatch): Settings {
     outline: p.outline ?? s.outline,
     reduceShake: p.reduceShake ?? s.reduceShake,
     showHints: p.showHints ?? s.showHints,
+    difficulty: isDifficulty(p.difficulty) ? p.difficulty : s.difficulty,
   };
 }
 

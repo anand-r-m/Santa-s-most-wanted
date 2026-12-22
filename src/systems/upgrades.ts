@@ -1,6 +1,6 @@
 /** data/upgrades.json: the passive upgrade pool, rarity weights, and the 3-card draft (pure). */
 import { V, type Json } from '../data/validate';
-import { STAT_IDS, type Effect, type StatId } from './modifiers';
+import { parseEffects, type Effect } from './modifiers';
 import upgradesJson from '../data/upgrades.json';
 
 export type Rarity = 'common' | 'rare' | 'legendary';
@@ -35,14 +35,7 @@ export function parseUpgrades(raw: Json, file = 'upgrades.json'): UpgradesFile {
     const uo = v.obj(u, p);
     const rarity = v.str(uo.rarity, `${p}.rarity`);
     if (!RARITIES.includes(rarity as Rarity)) v.fail(`${p}.rarity`, `must be one of ${RARITIES.join(', ')}`);
-    const effects = v.arr(uo.effects, `${p}.effects`).map((e, j): Effect => {
-      const eo = v.obj(e, `${p}.effects[${j}]`);
-      const stat = v.str(eo.stat, `${p}.effects[${j}].stat`);
-      if (!(STAT_IDS as readonly string[]).includes(stat)) v.fail(`${p}.effects[${j}].stat`, `unknown stat "${stat}"`);
-      const op = v.str(eo.op, `${p}.effects[${j}].op`);
-      if (op !== 'add' && op !== 'mul') v.fail(`${p}.effects[${j}].op`, 'must be "add" or "mul"');
-      return { stat: stat as StatId, op: op as 'add' | 'mul', value: v.num(eo.value, `${p}.effects[${j}].value`) };
-    });
+    const effects = parseEffects(v, uo.effects, `${p}.effects`);
     if (effects.length === 0) v.fail(`${p}.effects`, 'needs at least one effect');
     return { id: v.str(uo.id, `${p}.id`), name: v.str(uo.name, `${p}.name`), icon: v.str(uo.icon, `${p}.icon`), rarity: rarity as Rarity, desc: v.str(uo.desc, `${p}.desc`), effects };
   });

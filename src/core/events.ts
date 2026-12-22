@@ -1,6 +1,7 @@
 /** Typed event bus. Entities and systems talk through this, never by importing each other. */
 
 import type { FlowEvent, FlowState } from './gameFlow';
+import type { DifficultyId } from '../systems/difficulty';
 
 export type SceneId =
   | 'title' | 'intro' | 'credits' | 'home' | 'exterior' | 'interior' | 'duel' | 'boss' | 'summary' | 'draft' | 'ending' | 'gallery';
@@ -11,6 +12,7 @@ export interface SettingsPatch {
   outline?: boolean;
   reduceShake?: boolean;
   showHints?: boolean;
+  difficulty?: DifficultyId;
 }
 
 export interface GameEvents {
@@ -87,6 +89,8 @@ export interface GameEvents {
   'dawn:reached': Record<string, never>;
   'region:complete': { secondsLeft: number; delivered: number; total: number };
   'region:failed': { reason: 'dawn' };
+  /** Duels: the Christmas Spirit super was pressed (Q / right-click / the big touch button). */
+  'input:super': Record<string, never>;
   'input:attack': Record<string, never>;
   'input:ability': { slot: 1 | 2 | 3 };
   'input:interact': Record<string, never>;

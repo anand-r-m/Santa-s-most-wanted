@@ -4,6 +4,7 @@
  */
 import type { RegionStats, SaveData } from './save';
 import { Modifiers } from '../systems/modifiers';
+import { difficultyEffects } from '../systems/difficulty';
 import { effectsOf, type UpgradesFile } from '../systems/upgrades';
 import { validateLoadout } from '../systems/loadout';
 import { bestRating, RATING_ORDER, type RatingId } from '../systems/rating';
@@ -35,7 +36,12 @@ export class Progress {
     d.loadout = known(d.loadout);
     for (const s of this.o.starters) if (!d.abilities.includes(s)) d.abilities.push(s);
     d.loadout = validateLoadout(d.loadout, d.abilities, this.o.starters);
-    this.mods.rebuild(effectsOf(d.upgrades, this.o.upgrades));
+    this.refreshMods();
+  }
+
+  /** Upgrades + difficulty → `mods`. Call after either changes. */
+  refreshMods(): void {
+    this.mods.rebuild([...difficultyEffects(this.data.settings.difficulty), ...effectsOf(this.data.upgrades, this.o.upgrades)]);
   }
 
   get completed(): Set<string> {

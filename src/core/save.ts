@@ -1,4 +1,5 @@
 /** localStorage persistence: settings + progression. Versioned; older versions are migrated, corrupt data falls back to a fresh save. */
+import { isDifficulty } from '../systems/difficulty';
 import type { Settings } from './settings';
 import { RATING_ORDER, type RatingId } from '../systems/rating';
 
@@ -97,6 +98,7 @@ function parseSavedSettings(x: unknown, d: Settings): Settings {
   return {
     musicVolume: vol(o.musicVolume, d.musicVolume), sfxVolume: vol(o.sfxVolume, d.sfxVolume),
     outline: flag(o.outline, d.outline), reduceShake: flag(o.reduceShake, d.reduceShake), showHints: flag(o.showHints, d.showHints),
+    difficulty: isDifficulty(o.difficulty) ? o.difficulty : d.difficulty,
   };
 }
 

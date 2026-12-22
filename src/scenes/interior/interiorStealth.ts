@@ -9,6 +9,7 @@ import type { GameContext } from '../Scene';
 import type { Player } from '../../entities/player';
 import type { RoomPlan } from '../../world/roomPlan';
 import type { InteriorConfig } from '../../systems/interiorConfig';
+import { tuneEnemies } from '../../systems/difficulty';
 import { DetectionSystem, type Noise } from '../../world/detection';
 import { Enemy } from '../../entities/enemies/enemy';
 import { enemyType } from '../../entities/enemies/spawn';
@@ -60,17 +61,17 @@ export class InteriorStealth {
 
   constructor(private ctx: GameContext, scene: THREE.Scene, private plan: RoomPlan, private cfg: InteriorConfig, private s: StealthSetup, rng: () => number) {
     this.detection = new DetectionSystem(plan.grid, ENEMIES.detectionHz);
-    const type = enemyType(ENEMIES, 'parent', 'interior parent');
+    const mods = ctx.progress.mods;
+    const type = enemyType(tuneEnemies(ENEMIES, mods), 'parent', 'interior parent');
     const start = plan.patrol[0]!;
     this.parent = new Enemy({ id: 'parent#1', type, x: start.x, z: start.z, facing: 0, waypoints: plan.patrol, rng }, plan.grid, ctx.assets, ENEMIES);
     scene.add(this.parent.root, this.parent.cone.root);
     this.detection.add(this.parent.watcher);
     this.kid = new SleepingKid(ctx.assets, s.bed.x, s.bed.y, s.bed.z, s.bed.rotY);
     scene.add(this.kid.root);
-    const mods = ctx.progress.mods;
-    // Upgrades: Deep Sleeper Dust slows the fill, Soft Boots quiets the footsteps.
+    // Difficulty and upgrades: Deep Sleeper Dust slows the fill, Soft Boots quiets the footsteps.
     const amounts = Object.fromEntries(Object.entries(cfg.wake.amounts).map(([k, a]) => [k, mods.get('wake.fill', a) * (s.wakeMul ?? 1)]));
-    this.wake = new WakeMeter({ ...cfg.wake, amounts }, s.bed.x, s.bed.z);
+    this.wake = new WakeMeter({ ...cfg.wake, amounts, hearing: mods.get('wake.hearing', cfg.wake.hearing) }, s.bed.x, s.bed.z);
     this.steps = new FootstepNoise({ ...cfg.noise, walk: { ...cfg.noise.walk, radius: mods.get('noise.footstep', cfg.noise.walk.radius) }, run: { ...cfg.noise.run, radius: mods.get('noise.footstep', cfg.noise.run.radius) } });
     this.toys = new ToyField(plan.toys.map((t) => ({ id: t.id, x: t.x, z: t.z })), cfg.noise.toy);
     this.marks = new EnemyMarks(ctx.ui, ENEMIES.text);

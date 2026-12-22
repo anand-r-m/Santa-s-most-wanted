@@ -11,6 +11,8 @@ export interface WantedConfig {
   max: number;
   decayDelaySeconds: number;
   decayPerSecond: number;
+  /** Multiplies every rise (difficulty). Default 1. */
+  gain?: number;
 }
 
 export class WantedMeter {
@@ -30,7 +32,7 @@ export class WantedMeter {
   }
 
   add(amount: number): void {
-    this.heat = Math.max(0, Math.min(this.cfg.max, this.heat + amount));
+    this.heat = Math.max(0, Math.min(this.cfg.max, this.heat + (amount > 0 ? amount * (this.cfg.gain ?? 1) : amount)));
     if (amount > 0) this.unseen = 0;
   }
 

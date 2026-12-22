@@ -12,7 +12,7 @@ import { ABILITY_IDS } from '../systems/combat/combatConfig';
 import { bindModalKeys } from '../ui/modalKeys';
 import { HitFlash } from '../render/hitFlash';
 
-const defaults = { musicVolume: 0.6, sfxVolume: 0.8, outline: true, reduceShake: false, showHints: true };
+const defaults = { musicVolume: 0.6, sfxVolume: 0.8, outline: true, reduceShake: false, showHints: true, difficulty: 'hard' as const };
 const starters = ['snowball', 'coal_bomb', 'ho_ho_ho'];
 
 describe('S05: E under another scene', () => {

@@ -10,7 +10,7 @@ import { ABILITY_IDS } from '../systems/combat/combatConfig';
 import type { RegionResult } from '../systems/runStats';
 import type { Settings } from './settings';
 
-const defaults: Settings = { musicVolume: 0.5, sfxVolume: 0.5, outline: true, reduceShake: false, showHints: true };
+const defaults: Settings = { musicVolume: 0.5, sfxVolume: 0.5, outline: true, reduceShake: false, showHints: true, difficulty: 'hard' };
 const starters = PROGRESSION.starterAbilities;
 
 const result = (regionId: string, over: Partial<RegionResult> = {}): RegionResult => ({

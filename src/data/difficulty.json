@@ -1,0 +1,61 @@
+{
+  "_note": "Easy / Normal / Hard. Hard = the raw numbers in enemies.json, duels.json, regions/*.json. Each level is a list of effects for systems/modifiers.ts: result = (base + add) x mul. They stack with upgrades. Changing the difficulty applies from the next night, house or duel. duel.enemyDamage never drops a hit below 1 cookie. spirit.* = the duel super meter (0..1).",
+  "default": "normal",
+  "text": {
+    "title": "Choose your night",
+    "hint": "You can change this any time in Settings.",
+    "start": "Start",
+    "setting": "Difficulty",
+    "settingHint": "Applies from the next night, house or duel."
+  },
+  "levels": [
+    {
+      "id": "easy", "name": "Easy", "icon": "🍪", "desc": "Cosy. Sleepy agents, soft punches, plenty of night.",
+      "effects": [
+        { "stat": "vision.range", "op": "mul", "value": 0.7 },
+        { "stat": "vision.angle", "op": "mul", "value": 0.8 },
+        { "stat": "awareness.build", "op": "mul", "value": 0.4 },
+        { "stat": "awareness.decay", "op": "mul", "value": 1.8 },
+        { "stat": "enemy.patrol", "op": "mul", "value": 0.85 },
+        { "stat": "enemy.chase", "op": "mul", "value": 0.75 },
+        { "stat": "wanted.gain", "op": "mul", "value": 0.5 },
+        { "stat": "wanted.decay", "op": "mul", "value": 2.5 },
+        { "stat": "reinforce.count", "op": "mul", "value": 0.4 },
+        { "stat": "dawn.seconds", "op": "mul", "value": 1.4 },
+        { "stat": "wake.fill", "op": "mul", "value": 0.5 },
+        { "stat": "wake.hearing", "op": "mul", "value": 0.7 },
+        { "stat": "parent.vision", "op": "mul", "value": 0.75 },
+        { "stat": "riddle.seconds", "op": "add", "value": 20 },
+        { "stat": "health.max", "op": "add", "value": 1 },
+        { "stat": "duel.enemyHp", "op": "mul", "value": 0.5 },
+        { "stat": "duel.enemyDamage", "op": "mul", "value": 0.5 },
+        { "stat": "duel.windup", "op": "mul", "value": 1.6 },
+        { "stat": "spirit.gain", "op": "mul", "value": 1.4 },
+        { "stat": "spirit.start", "op": "add", "value": 0.5 }
+      ]
+    },
+    {
+      "id": "normal", "name": "Normal", "icon": "🎅", "desc": "The proper heist. Sneak well and you'll make it.",
+      "effects": [
+        { "stat": "vision.range", "op": "mul", "value": 0.85 },
+        { "stat": "vision.angle", "op": "mul", "value": 0.9 },
+        { "stat": "awareness.build", "op": "mul", "value": 0.65 },
+        { "stat": "awareness.decay", "op": "mul", "value": 1.35 },
+        { "stat": "enemy.patrol", "op": "mul", "value": 0.92 },
+        { "stat": "enemy.chase", "op": "mul", "value": 0.87 },
+        { "stat": "wanted.gain", "op": "mul", "value": 0.75 },
+        { "stat": "wanted.decay", "op": "mul", "value": 1.6 },
+        { "stat": "reinforce.count", "op": "mul", "value": 0.5 },
+        { "stat": "dawn.seconds", "op": "mul", "value": 1.2 },
+        { "stat": "wake.fill", "op": "mul", "value": 0.7 },
+        { "stat": "wake.hearing", "op": "mul", "value": 0.85 },
+        { "stat": "parent.vision", "op": "mul", "value": 0.85 },
+        { "stat": "riddle.seconds", "op": "add", "value": 8 },
+        { "stat": "duel.enemyHp", "op": "mul", "value": 0.67 },
+        { "stat": "duel.windup", "op": "mul", "value": 1.3 },
+        { "stat": "spirit.gain", "op": "mul", "value": 1.15 }
+      ]
+    },
+    { "id": "hard", "name": "Hard", "icon": "😈", "desc": "G.A.S.T. sends its best. For repeat offenders.", "effects": [] }
+  ]
+}

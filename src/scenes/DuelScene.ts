@@ -27,6 +27,7 @@ import { mountDuelDebug } from './duel/duelDebug';
 import duelsJson from '../data/duels.json';
 import abilitiesJson from '../data/abilities.json';
 import lightingJson from '../data/lighting.json';
+import { tuneDuel } from '../systems/difficulty';
 import { JUICE, SlowMo } from '../systems/juice';
 
 export const DUELS = parseDuels(duelsJson);
@@ -103,7 +104,7 @@ export class DuelScene implements Scene {
     const p = params as Partial<DuelParams> | undefined;
     if (!p || !p.duelId || !p.health || !p.wipe || !p.enemyId) throw new Error('DuelScene needs { enemyId, duelId, health, wipe } params');
     this.p = p as DuelParams;
-    const def = duelFor(this.cfg, p.duelId);
+    const def = tuneDuel(duelFor(this.cfg, p.duelId), ctx.progress.mods);
     const A = this.cfg.arena;
     const isBoss = p.duelId === 'krampus';
     const type = isBoss ? null : Object.values(ENEMIES.types).find((t) => t.duel === p.duelId);
