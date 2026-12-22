@@ -3,9 +3,11 @@ import { duelEscape, duelLoss, duelWin } from './duels';
 import { arrestQuit, kidWakes, parentCatch, twoCatch } from './catches';
 import { dawnDialogue, dawnDuel, dawnExterior, dawnHouse, riddleFail, riddleWipe } from './pressure';
 import { pauseTransitions, quitEverywhere } from './pause';
+import { HONEST } from './honest';
 import { fullRun, oldSave, rapidTaps } from './run';
 
 export const SCENARIOS: Scenario[] = [
   duelLoss, duelWin, duelEscape, twoCatch, parentCatch, arrestQuit, kidWakes, riddleFail, riddleWipe,
   dawnExterior, dawnHouse, dawnDuel, dawnDialogue, pauseTransitions, quitEverywhere, fullRun, rapidTaps, oldSave,
+  ...HONEST,
 ];

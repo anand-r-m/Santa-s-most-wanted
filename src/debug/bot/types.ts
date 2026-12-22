@@ -44,6 +44,8 @@ export interface Scenario {
   name: string;
   /** A raw save the runner puts in localStorage before loading the page (the fresh-game reset is then skipped). */
   save?: string;
+  /** Only runs when named with --only (balance checks, not regression tests). */
+  extra?: boolean;
   /** Named steps go through `d.step(name)`; the last one must call `d.assertClean(…)`. */
   run(d: Driver): Promise<void>;
 }
@@ -64,6 +66,8 @@ export interface RunResult {
   fps: number;
   failures: CrashFailure[];
   errors: string[];
+  /** Free-text result (balance runs). */
+  note?: string;
   state: Record<string, unknown>;
   crashLog: string;
 }

@@ -21,6 +21,7 @@ export interface WalkOptions {
 export class Driver {
   /** Name of the step running now (failure reports). */
   current = 'start';
+  note = '';
   /** Uncaught errors seen by the bot itself. */
   readonly errors: string[] = [];
   readonly setup: Setup;

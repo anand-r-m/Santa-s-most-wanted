@@ -23,7 +23,7 @@ const repeat = Number(opt('repeat', '3'));
 const only = opt('only', '')?.split(',').filter(Boolean);
 const parallel = Number(opt('parallel', '2'));
 const REPORTS = join(ROOT, 'docs/bot-reports');
-const RUN_LIMIT_MS = 6 * 60_000;
+const RUN_LIMIT_MS = 15 * 60_000;
 
 const withTimeout = (p, ms, what) => {
   let t;
@@ -68,7 +68,7 @@ async function runJob({ name, scenario }) {
     if (r.ok && consoleErrors.length) { r.ok = false; r.error = `console: ${consoleErrors[0].text.slice(0, 300)}`; }
     if (r.ok) res = await withTimeout(page.eval('window.__bot.rest()'), 40000, 'rest').catch((e) => { r.ok = false; r.error = `rest: ${e.message}`; return null; });
     results.push({ name, id, n, r, res });
-    console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${name.padEnd(7)} ${id} #${n}  ${(r.ms / 1000).toFixed(1)}s ${r.fps}fps${r.ok ? '' : `  [${r.step}] ${String(r.error).split('\n')[0].slice(0, 400)}`}`);
+    console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${name.padEnd(7)} ${id} #${n}  ${(r.ms / 1000).toFixed(1)}s ${r.fps}fps${r.note ? `  ${r.note}` : ''}${r.ok ? '' : `  [${r.step}] ${String(r.error).split('\n')[0].slice(0, 400)}`}`);
     if (!r.ok) {
       mkdirSync(REPORTS, { recursive: true });
       const base = join(REPORTS, `${id}-${name}-${n}`);
@@ -88,7 +88,7 @@ try {
   const probe = await openGame(browser, server.url, profiles[0]);
   const scenarios = await probe.eval('window.__bot.scenarios');
   await probe.close();
-  const jobs = profiles.flatMap((name) => scenarios.filter((x) => !only.length || only.includes(x.id)).map((scenario) => ({ name, scenario })));
+  const jobs = profiles.flatMap((name) => scenarios.filter((x) => (only.length ? only.includes(x.id) : !x.extra)).map((scenario) => ({ name, scenario })));
   await Promise.all(Array.from({ length: Math.min(parallel, jobs.length) }, async () => {
     for (let job = jobs.shift(); job; job = jobs.shift()) await runJob(job);
   }));

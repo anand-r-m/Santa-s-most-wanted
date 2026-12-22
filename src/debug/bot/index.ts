@@ -9,7 +9,7 @@ import { SCENARIOS } from './scenarios';
 import type { BotGame, Resources, RunResult } from './types';
 
 export interface BotApi {
-  scenarios: { id: string; name: string; save?: string }[];
+  scenarios: { id: string; name: string; save?: string; extra?: boolean }[];
   /** Resolves when the loading screen is gone. */
   ready(): Promise<boolean>;
   run(id: string): Promise<RunResult>;
@@ -34,6 +34,7 @@ export function startBot(g: BotGame): void {
     d.errors.length = 0;
     crashApi()?.clear();
     d.current = 'boot';
+    d.note = '';
     let error: string | undefined;
     let frames = 0;
     let raf = requestAnimationFrame(function count() {
@@ -49,7 +50,7 @@ export function startBot(g: BotGame): void {
       d.releaseAll();
       cancelAnimationFrame(raf);
     }
-    return { id, ok: !error, step: d.current, error, ms: Math.round(performance.now() - t0), fps: Math.round((frames * 1000) / Math.max(1, performance.now() - t0)), failures: [...d.failures()], errors: [...d.errors], state: d.state(), crashLog: crashApi()?.log() ?? '' };
+    return { id, ok: !error, step: d.current, error, ms: Math.round(performance.now() - t0), fps: Math.round((frames * 1000) / Math.max(1, performance.now() - t0)), failures: [...d.failures()], errors: [...d.errors], note: d.note, state: d.state(), crashLog: crashApi()?.log() ?? '' };
   };
 
   const rest = async () => {
@@ -59,7 +60,7 @@ export function startBot(g: BotGame): void {
     return d.sample();
   };
 
-  const bot: BotApi = { scenarios: SCENARIOS.map(({ id, name, save }) => ({ id, name, save })), ready, run, rest };
+  const bot: BotApi = { scenarios: SCENARIOS.map(({ id, name, save, extra }) => ({ id, name, save, extra })), ready, run, rest };
   (window as unknown as { __bot: BotApi }).__bot = bot;
 
   const seed = new URLSearchParams(location.search).get('chaos');
@@ -67,7 +68,7 @@ export function startBot(g: BotGame): void {
 
   const wanted = new URLSearchParams(location.search).get('scenario');
   if (wanted) void (async () => {
-    for (const id of wanted === 'all' ? SCENARIOS.map((s) => s.id) : wanted.split(',')) {
+    for (const id of wanted === 'all' ? SCENARIOS.filter((s) => !s.extra).map((s) => s.id) : wanted.split(',')) {
       await ready();
       await rest();
       const r = await run(id);

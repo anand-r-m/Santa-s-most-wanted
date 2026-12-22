@@ -1,0 +1,140 @@
+/**
+ * Balance check, not a pass / fail test: one honest night in Region 1 per difficulty. No set-up shortcuts (nobody is frozen, blinded or
+ * weakened): a so-so player who waits for cones to pass, dodges about half of the attacks and gets one riddle in four wrong.
+ * Run with `--only honest-easy,honest-normal,honest-hard`; the result line says how many gifts were delivered.
+ */
+import type { DifficultyId } from '../../../systems/difficulty';
+import { findPath, nearestFree, smoothPath } from '../../../world/pathfinding';
+import { visibility } from '../../../world/detection';
+import type { Scenario } from '../types';
+import type { Driver } from '../driver';
+import { playFromHome } from '../flows';
+
+const MODAL = '.letter-layer.on, .gift-layer.on, .riddle-layer.on, .dialogue-layer.on, .house-card-ok';
+const over = (d: Driver): boolean => d.flowName !== 'region' || !!d.find('.arrest-screen') || !!d.find('.region-card.fail');
+
+/** Walk to a point; hold still (up to 6 s) while the next two metres are in somebody's cone and this spot isn't. */
+async function sneakTo(d: Driver, x: number, z: number, stop: () => boolean): Promise<void> {
+  const scene = d.scenes().join();
+  const t = d.stopwatch();
+  let path: [number, number][] = [], repath = 0, held = 0, last = 0;
+  try {
+    while (!stop() && !over(d) && d.scenes().join() === scene && !d.find(MODAL) && t() < 25000) {
+      const inside = d.interior;
+      const p = inside?.player ?? d.exterior!.player, grid = inside?.plan.grid ?? d.exterior!.level.grid;
+      if (Math.hypot(x - p.x, z - p.z) < 0.15) return;
+      const now = t(), dt = now - last;
+      last = now;
+      if (now >= repath) {
+        repath = now + 700;
+        const a = nearestFree(grid, Math.floor(p.x), Math.floor(p.z)), b = nearestFree(grid, Math.floor(x), Math.floor(z));
+        path = a && b ? smoothPath(grid, findPath(grid, a, b), 0.3).slice(1) : [];
+      }
+      while (path.length > 1 && Math.hypot(path[0]![0] - p.x, path[0]![1] - p.z) < 0.3) path.shift();
+      const wp = path.length > 1 ? path[0]! : ([x, z] as const);
+      const l = Math.hypot(wp[0] - p.x, wp[1] - p.z) || 1;
+      const watchers = inside ? [inside.stealth.parent.watcher] : d.exterior!.stealth.enemies.filter((e) => e.active).map((e) => e.watcher);
+      const seen = (px: number, pz: number) => watchers.some((w) => w.enabled && visibility(grid, w.cfg.vision, w.cfg.awareness, w.pose, px, pz, w.mods) > 0);
+      const ahead = seen(p.x + ((wp[0] - p.x) / l) * 2, p.z + ((wp[1] - p.z) / l) * 2);
+      if (ahead && !seen(p.x, p.z) && held < 6000) {
+        held += dt;
+        d.stop();
+      } else {
+        if (!ahead) held = 0;
+        d.steer(wp[0], wp[1]);
+      }
+      await d.frame();
+    }
+  } finally {
+    d.stop();
+  }
+}
+
+/** Fight with a coin-flip dodge; uses the super when it is ready. */
+async function duel(d: Driver): Promise<void> {
+  let next = 0, decided: unknown = null, dodge = false;
+  const t = d.stopwatch();
+  while (d.duel && d.duel.phase !== 'end' && !over(d)) {
+    const now = t(), s = d.duel.state, p = d.duel.player, ai = s.ai;
+    if (d.duel.phase === 'fight') {
+      const dist = Math.hypot(ai.x - p.x, ai.z - p.z);
+      if (ai.state === 'windup' && ai.move && decided !== ai.move) {
+        decided = ai.move;
+        dodge = Math.random() < 0.5;
+      }
+      if (ai.state === 'pause') decided = null;
+      if (dodge && ai.state === 'windup' && ai.windupProgress > 0.88) {
+        dodge = false;
+        d.steer(p.x + (ai.z - p.z), p.z - (ai.x - p.x));
+        await d.tap('dash', 30).catch(() => undefined);
+      } else if (dist > s.o.def.radius + 0.9) d.steer(ai.x, ai.z);
+      else d.stop();
+      if (now >= next) {
+        next = now + 330;
+        await d.tap(((s as unknown as { spirit?: { ready?: boolean } }).spirit?.ready ? 'super' : 'attack'), 30).catch(() => undefined);
+      }
+    }
+    await d.frame();
+  }
+  d.stop();
+}
+
+async function modal(d: Driver): Promise<void> {
+  const tap = (s: string) => d.click(s, 1500).catch(() => undefined);
+  if (d.find('.house-card-ok')) { await d.wait(3000); await tap('.house-card-ok'); }
+  else if (d.find('.letter-layer.on')) { await d.wait(4000); if (d.touch) await tap('.letter-card'); else await d.press('KeyE'); }
+  else if (d.find('.riddle-layer.on')) { await d.wait(6000); await tap(Math.random() < 0.75 ? '.rid-answer[data-correct="1"]' : '.rid-answer'); await d.wait(1500); }
+  else if (d.find('.gift-layer.on')) { await d.wait(2500); await tap('.gp-gift'); await tap('.gp-place'); }
+  else if (d.find('.dlg-choice')) { await d.wait(2000); await tap('.dlg-choice'); }
+  else if (d.touch) await tap('.dlg-line');
+  else await d.press('KeyE');
+  await d.wait(200);
+}
+
+const night = (difficulty: DifficultyId): Scenario => ({
+  id: `honest-${difficulty}`,
+  name: `one honest night in Region 1 on ${difficulty}`,
+  extra: true,
+  async run(d) {
+    d.step('play');
+    d.g.bus.emit('settings:changed', { difficulty });
+    await playFromHome(d);
+    let duels = 0, spotted = 0;
+    const offs = [d.g.bus.on('duel:start', () => duels++), d.g.bus.on('player:spotted', () => spotted++)];
+    const state = d.exterior!.region.system.state, start = d.dawn()!;
+    let left = start, end = '';
+    d.step('the night');
+    try {
+      while (!over(d)) {
+        left = d.dawn() ?? left;
+        if (d.find(MODAL)) await modal(d);
+        else if (d.on('duel')) await duel(d);
+        else if (d.on('interior') && d.interior) {
+          const i = d.interior, f = i.flow;
+          const [spot, p] = !f.letterRead ? (['letter', i.plan.letter] as const) : !f.giftPlaced ? (['gift', i.built.drop] as const) : (['exit', i.spawn] as const);
+          if (f.phase === 'sneak' || f.phase === 'ready') await sneakTo(d, p.x, p.z, () => i.spot === spot);
+          if (i.spot === spot) { await d.tap('interact').catch(() => undefined); await d.wait(300); }
+        } else if (d.on('exterior') && !d.exterior!.stealth.locked) {
+          const ext = d.exterior!, pl = ext.player, sys = ext.region.system;
+          const dist = (h: { tile: [number, number] }) => Math.hypot(h.tile[0] - pl.x, h.tile[1] - pl.z);
+          const goal = ext.level.houses.filter((h) => h.target && state.get(h.id) === 'pending').sort((a, b) => dist(a) - dist(b))[0];
+          if (goal) {
+            const ready = () => sys.target?.id === goal.id;
+            await sneakTo(d, goal.tile[0] + goal.chimney[0] + 0.5, goal.tile[1] + goal.chimney[1] + 0.5, ready);
+            if (ready()) { await d.tap('interact').catch(() => undefined); await d.wait(500); }
+          }
+        }
+        await d.frame();
+      }
+      end = d.find('.arrest-screen') ? 'arrested' : d.find('.region-card.fail') ? 'dawn broke' : 'finished';
+    } finally {
+      for (const o of offs) o();
+    }
+    const done = state.delivered;
+    d.note = `${end}: ${done}/${state.targets.length} delivered in ${Math.round(start - left)} s (${Math.round(left)} s to dawn) · spotted ${spotted} · duels ${duels}`;
+    d.g.bus.emit('settings:changed', { difficulty: 'normal' });
+    d.expect(d.failures().length === 0 && d.errors.length === 0, 'no recorded failures');
+  },
+});
+
+export const HONEST: Scenario[] = [night('easy'), night('normal'), night('hard')];
