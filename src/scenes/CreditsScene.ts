@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GameContext, Scene } from './Scene';
+import { disposeObject } from '../render/renderer';
 import { applyLighting, parseLighting, type LightRig } from '../render/lighting';
 import { HomeWorld } from '../render/homeWorld';
 import { cameraAt, HOME } from '../systems/homeConfig';
@@ -120,6 +121,8 @@ export class CreditsScene implements Scene {
   }
 
   exit(): void {
+    // Sweep first: also frees the moon light's shadow map, which nothing below owns (BUGS.md S27).
+    disposeObject(this.three);
     for (const c of this.cleanups) c();
     this.cleanups = [];
     this.world.dispose();

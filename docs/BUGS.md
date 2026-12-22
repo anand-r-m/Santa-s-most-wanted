@@ -14,6 +14,8 @@ in the code by the lead before being listed. Fix order = list order. Bot failure
 - **S03 One exception kills the game loop for good** · fixed 8ca4328 (guarded loop + scene enter/exit, fatal screen with "Back to home")
 - **S04 iPhone: sound unlock may fail silently and never retry** · fixed · `core/audio/index.ts` unlocks on `pointerdown` and forgets the listeners before it worked. Needs a real iPhone. Now every gesture retries until sound really runs.
 
+- **S26 Region 4 can't be finished on a phone: no USE button next to an elf** · fixed (found by the bot) · `northPoleView.ts` drew its own prompt instead of `interact:prompt`; the Kerala jetty could lose its button the same way.
+
 ## HIGH
 - **S05 E in a duel / house also drives the suspended exterior** · fixed · caught next to a chimney, then E in the duel → a delivery or riddle starts underneath.
 - **S06 WebGL context loss = black screen while the clock runs** · fixed 8ca4328 (pause + message + restore in place, Reload after 6 s)
@@ -21,6 +23,8 @@ in the code by the lead before being listed. Fix order = list order. Bot failure
 - **S08 Howler auto-suspends the shared audio context after 30 s** · fixed · music and ambience use the same context.
 - **S09 Hidden tab keeps playing music** · fixed
 - **S10 Arrest jingle, stamp and typing are muted** · fixed · the arrest pause mutes all audio.
+
+- **S27 GPU leak: +2 textures (a shadow map) per home / credits visit on desktop** · fixed (found by chaos mode) · `HomeScene` / `CreditsScene` `exit()` never disposed the light.
 
 ## MEDIUM
 - **S11 The pause menu lets keys through to the riddle / dialogue / letter below** · fixed · `ui/modalKeys.ts`
