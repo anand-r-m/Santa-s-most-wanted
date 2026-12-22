@@ -21,6 +21,7 @@ async function sneakTo(d: Driver, x: number, z: number, stop: () => boolean): Pr
   try {
     while (!stop() && !over(d) && d.scenes().join() === scene && !d.find(MODAL) && t() < 25000) {
       const inside = d.interior;
+      if (inside && inside.stealth.parent.watcher.perception.sees && inside.stealth.parent.watcher.perception.awareness > 0.12) return await hide(d);
       const p = inside?.player ?? d.exterior!.player, grid = inside?.plan.grid ?? d.exterior!.level.grid;
       if (Math.hypot(x - p.x, z - p.z) < 0.15) return;
       const now = t(), dt = now - last;
@@ -48,6 +49,42 @@ async function sneakTo(d: Driver, x: number, z: number, stop: () => boolean): Pr
   } finally {
     d.stop();
   }
+}
+
+/** The parent has noticed him: get to a hiding spot (walking if chased, tiptoeing otherwise) and sit there until he has left. */
+async function hide(d: Driver): Promise<void> {
+  const i = d.interior!, p = i.player, par = i.stealth.parent, w = par.watcher, grid = i.plan.grid;
+  const badge = () => d.find('.gait-badge')?.dataset.gait === 'walk';
+  const gait = (walk: boolean) => { if (!d.touch && badge() !== walk) { d.keyDown('KeyC'); d.keyUp('KeyC'); } };
+  const t = d.stopwatch();
+  let path: [number, number][] = [], repath = 0;
+  while (d.interior && !over(d) && !d.find(MODAL) && t() < 20000) {
+    const chased = par.state === 'chase', now = t();
+    if (i.stealth.hiddenIn === null) {
+      if (now >= repath) {
+        repath = now + 500;
+        // The spot that is close to him and far from the parent.
+        const spot = i.plan.hides.map((h) => {
+          const x = Math.min(h.x1 + 0.4, Math.max(h.x0 - 0.4, p.x)), z = Math.min(h.z1 + 0.4, Math.max(h.z0 - 0.4, p.z));
+          return { x, z, cost: Math.hypot(x - p.x, z - p.z) - (chased ? 1.5 : 0.5) * Math.hypot(x - par.x, z - par.z) };
+        }).sort((a, b) => a.cost - b.cost)[0]!;
+        const a = nearestFree(grid, Math.floor(p.x), Math.floor(p.z)), b = nearestFree(grid, Math.floor(spot.x), Math.floor(spot.z));
+        path = [...(a && b ? smoothPath(grid, findPath(grid, a, b), 0.3).slice(1, -1) : []), [spot.x, spot.z]];
+      }
+      while (path.length > 1 && Math.hypot(path[0]![0] - p.x, path[0]![1] - p.z) < 0.3) path.shift();
+      const near = Math.hypot(path[path.length - 1]![0] - p.x, path[path.length - 1]![1] - p.z) < 1;
+      const walk = chased && !(near && !w.perception.sees);
+      gait(walk);
+      d.steer(path[0]![0], path[0]![1], walk ? 1 : 0.7);
+    } else {
+      d.stop();
+      gait(false);
+      if (w.perception.awareness < 0.05 && Math.hypot(par.x - p.x, par.z - p.z) > 2.5 && now > 1500) break;
+    }
+    await d.frame();
+  }
+  d.stop();
+  gait(false);
 }
 
 /** Fight with a coin-flip dodge; uses the super when it is ready. */
@@ -99,9 +136,14 @@ const night = (difficulty: DifficultyId): Scenario => ({
     d.step('play');
     d.g.bus.emit('settings:changed', { difficulty });
     await playFromHome(d);
+    const start = d.dawn()!;
     let duels = 0, spotted = 0;
-    const offs = [d.g.bus.on('duel:start', () => duels++), d.g.bus.on('player:spotted', () => spotted++)];
-    const state = d.exterior!.region.system.state, start = d.dawn()!;
+    const story: string[] = [];
+    const at = () => `${Math.round(start - (d.dawn() ?? 0))}s`;
+    const offs = [d.g.bus.on('duel:start', () => duels++), d.g.bus.on('player:spotted', ({ enemyType }) => { spotted++; story.push(`${at()} spotted by ${enemyType}${d.interior ? ` in a ${(d.interior.plan as unknown as { template: { id: string } }).template.id} at ${d.interior.player.x.toFixed(1)},${d.interior.player.z.toFixed(1)} (parent ${d.interior.stealth.parent.x.toFixed(1)},${d.interior.stealth.parent.z.toFixed(1)}, letter ${d.interior.flow.letterRead}, gift ${d.interior.flow.giftPlaced})` : ''}`); }),
+      d.g.bus.on('duel:end', ({ outcome }) => story.push(`${at()} duel ${outcome}, ${d.cookies()} cookies`)),
+      d.g.bus.on('interior:exit', ({ houseId }) => story.push(`${at()} out of ${houseId}`))];
+    const state = d.exterior!.region.system.state;
     let left = start;
     d.step('the night');
     try {
@@ -112,8 +154,8 @@ const night = (difficulty: DifficultyId): Scenario => ({
         else if (d.on('interior') && d.interior) {
           const i = d.interior, f = i.flow;
           const [spot, p] = !f.letterRead ? (['letter', i.plan.letter] as const) : !f.giftPlaced ? (['gift', i.built.drop] as const) : (['exit', i.spawn] as const);
-          if (f.phase === 'sneak' || f.phase === 'ready') await sneakTo(d, p.x, p.z, () => i.spot === spot);
-          if (i.spot === spot) { await d.tap('interact').catch(() => undefined); await d.wait(300); }
+          if (f.phase === 'sneak' || f.phase === 'ready') await sneakTo(d, p.x, p.z, () => i.spots.spot === spot);
+          if (i.spots.spot === spot) { await d.tap('interact').catch(() => undefined); await d.wait(300); }
         } else if (d.on('exterior') && !d.exterior!.stealth.locked) {
           const ext = d.exterior!, pl = ext.player, sys = ext.region.system;
           const dist = (h: { tile: [number, number] }) => Math.hypot(h.tile[0] - pl.x, h.tile[1] - pl.z);
@@ -131,7 +173,7 @@ const night = (difficulty: DifficultyId): Scenario => ({
       for (const o of offs) o();
     }
     const done = state.delivered;
-    d.note += `: ${done}/${state.targets.length} delivered in ${Math.round(start - left)} s (${Math.round(left)} s to dawn) · spotted ${spotted} · duels ${duels}`;
+    d.note += `: ${done}/${state.targets.length} delivered in ${Math.round(start - (d.dawn() ?? left))} s (${Math.round(d.dawn() ?? left)} s to dawn) · spotted ${spotted} · duels ${duels} · ${story.join('; ')}`;
     d.g.bus.emit('settings:changed', { difficulty: 'normal' });
     d.expect(d.failures().length === 0 && d.errors.length === 0, 'no recorded failures');
   },

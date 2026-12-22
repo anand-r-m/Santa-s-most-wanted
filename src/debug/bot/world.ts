@@ -48,8 +48,8 @@ export async function enterHouse(d: Driver, houseId: string): Promise<void> {
 }
 
 export async function walkToSpot(d: Driver, spot: 'letter' | 'gift' | 'exit', p: { x: number; z: number }): Promise<void> {
-  await d.walkTo(p.x, p.z, { radius: 0.15, stopWhen: () => d.interior?.spot === spot });
-  await d.until(() => d.interior?.spot === spot, 4000, `the ${spot} prompt`);
+  await d.walkTo(p.x, p.z, { radius: 0.15, stopWhen: () => d.interior?.spots.spot === spot });
+  await d.until(() => d.interior?.spots.spot === spot, 4000, `the ${spot} prompt`);
 }
 
 /** Letter → gift → fireplace → back on the roof, all through real input. The parent is blinded (set-up). */

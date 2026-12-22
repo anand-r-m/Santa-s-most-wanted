@@ -1,7 +1,7 @@
 /* Pause menu, shared settings extras, controls reference and the How to play card. Panels reuse .kraft-panel from home.css. */
 .pause-ui { position: fixed; inset: 0; z-index: 1800; display: flex; align-items: center; justify-content: center; background: rgba(15, 22, 48, 0.7); font-family: var(--font-ui); color: var(--cocoa-ink); pointer-events: auto; animation: modal-in 0.15s ease-out; }
 .pause-ui[hidden] { display: none; }
-.pause-panel { width: min(400px, 90vw); padding-top: 56px; transition: opacity 0.15s; }
+.pause-panel { width: min(400px, 90vw); transition: opacity 0.15s; }
 .pause-panel.dim { opacity: 0.25; pointer-events: none; }
 .pause-btn { width: 100%; font-size: 22px; }
 .pause-btn:focus-visible { outline: 3px solid var(--window-amber); outline-offset: 2px; transform: translateY(-2px); }
@@ -40,7 +40,7 @@
 .howto-close { align-self: flex-end; }
 
 @media (max-width: 760px), (max-height: 500px) {
-  .howto-card { padding: 40px 12px 10px; gap: 8px; }
+  .howto-card { padding: 10px 12px 10px; gap: 8px; }
   .howto-panel { padding: 8px 10px; gap: 3px; }
   .howto-icon { font-size: 22px; }
   .howto-title { font-size: 18px; }
@@ -52,7 +52,7 @@
 }
 @media (max-width: 640px) { .howto-cols { grid-template-columns: 1fr; } }
 @media (max-height: 500px) {
-  .pause-panel { padding: 46px 14px 10px; gap: 7px; }
+  .pause-panel { padding: 12px 14px 10px; gap: 7px; }
   .pause-btn { min-height: 40px; font-size: 18px; }
   .pause-note { font-size: 13px; }
   .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; }

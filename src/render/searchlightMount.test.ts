@@ -66,9 +66,9 @@ describe('searchlights', () => {
     }
     for (const { tile: [x, z] } of l.searchlights) {
       expect(l.elves.some((e) => e.tile[0] === x && e.tile[1] === z)).toBe(false);
-      for (const e of raw.spawns.enemies as { route: [number, number][] }[]) {
-        e.route.forEach((a, i) => {
-          const b = e.route[(i + 1) % e.route.length]!;
+      for (const e of raw.spawns.enemies as { patrol: [number, number][] }[]) {
+        e.patrol.forEach((a, i) => {
+          const b = e.patrol[(i + 1) % e.patrol.length]!;
           const onLeg = x >= Math.min(a[0], b[0]) && x <= Math.max(a[0], b[0]) && z >= Math.min(a[1], b[1]) && z <= Math.max(a[1], b[1]);
           expect(onLeg).toBe(false);
         });

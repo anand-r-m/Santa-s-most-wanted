@@ -151,6 +151,7 @@ export interface BossGateDef {
 }
 
 const LOCKS: LockKind[] = ['riddle', 'trap', 'none'];
+const ENEMY_KEYS = new Set(['type', 'tile', 'patrol', 'facing', 'house', 'door']);
 const SEARCHLIGHT_KEYS = new Set(['id', 'tile', 'range', 'angleDeg', 'baseDeg', 'sweepDeg', 'speedHz', 'phase', 'wanted']);
 
 /** Parse + validate a level JSON and build its collision grid. Throws DataError with a path on bad data. */
@@ -261,6 +262,7 @@ export function loadLevel(raw: Json, file = 'level'): Level {
   const enemies: EnemySpawn[] = v.arr(so.enemies ?? [], 'spawns.enemies').map((er, i) => {
     const p = `spawns.enemies[${i}]`;
     const eo = v.obj(er, p);
+    for (const k of Object.keys(eo)) if (!ENEMY_KEYS.has(k) && !k.startsWith('_')) v.fail(`${p}.${k}`, `unknown enemy key (allowed: ${[...ENEMY_KEYS].join(', ')})`);
     const walkable = (val: Json, q: string): [number, number] => {
       const t = tile(val, q);
       if (grid.isSolid(t[0], t[1])) v.fail(q, `tile [${t}] is solid (enemies must stand on walkable tiles)`);

@@ -9,7 +9,7 @@ export const STAT_IDS = [
   'melee.damage', 'duel.saves', 'duel.grace', 'riddle.seconds', 'dash.cooldown', 'dawn.seconds', 'ability.cooldown',
   // Mostly difficulty (data/difficulty.json)
   'vision.range', 'vision.angle', 'awareness.build', 'awareness.decay', 'enemy.patrol', 'enemy.chase', 'wanted.gain', 'reinforce.count',
-  'wake.hearing', 'parent.vision', 'duel.enemyHp', 'duel.enemyDamage', 'duel.windup', 'spirit.gain', 'spirit.start',
+  'wake.hearing', 'parent.vision', 'parent.chase', 'duel.enemyHp', 'duel.enemyDamage', 'duel.windup', 'spirit.gain', 'spirit.start',
 ] as const;
 export type StatId = (typeof STAT_IDS)[number];
 

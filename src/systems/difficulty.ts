@@ -53,13 +53,13 @@ export function tuneWatcher<T extends Pick<WatcherConfig, 'vision' | 'awareness'
   };
 }
 
-/** enemies.json with the current modifiers applied. The parent's sight has its own stat instead of `vision.range`. */
+/** enemies.json with the current modifiers applied. The parent's sight and chase speed have their own stats. */
 export function tuneEnemies(cfg: EnemiesConfig, mods: Modifiers): EnemiesConfig {
-  const calm = mods.get('enemy.patrol', 1), chase = mods.get('enemy.chase', 1);
+  const calm = mods.get('enemy.patrol', 1), chase = mods.get('enemy.chase', 1), parentChase = mods.get('parent.chase', 1);
   const parentExtra = mods.get('parent.vision', 1) / mods.get('vision.range', 1);
   const types = Object.fromEntries(Object.entries(cfg.types).map(([id, t]) => [id, {
     ...tuneWatcher(t, mods, id === 'parent' ? parentExtra : 1),
-    speed: { patrol: t.speed.patrol * calm, search: t.speed.search * calm, chase: t.speed.chase * chase },
+    speed: { patrol: t.speed.patrol * calm, search: t.speed.search * calm, chase: t.speed.chase * (id === 'parent' ? parentChase : chase) },
   }]));
   return { ...cfg, types, wanted: { ...cfg.wanted, decayPerSecond: mods.get('wanted.decay', cfg.wanted.decayPerSecond) } };
 }

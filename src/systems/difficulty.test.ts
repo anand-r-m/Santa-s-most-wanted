@@ -74,7 +74,7 @@ describe('difficulty', () => {
   });
 
   it('every knob gets harder (or stays) from Easy to Normal to Hard', () => {
-    const lowerIsEasier = ['vision.range', 'vision.angle', 'awareness.build', 'enemy.patrol', 'enemy.chase', 'wanted.gain', 'reinforce.count', 'wake.fill', 'wake.hearing', 'parent.vision', 'duel.enemyHp', 'duel.enemyDamage'] as const;
+    const lowerIsEasier = ['vision.range', 'vision.angle', 'awareness.build', 'enemy.patrol', 'enemy.chase', 'wanted.gain', 'reinforce.count', 'wake.fill', 'wake.hearing', 'parent.vision', 'parent.chase', 'duel.enemyHp', 'duel.enemyDamage'] as const;
     const higherIsEasier = ['awareness.decay', 'wanted.decay', 'dawn.seconds', 'riddle.seconds', 'health.max', 'duel.windup', 'spirit.gain', 'spirit.start'] as const;
     const of = (s: (typeof lowerIsEasier)[number] | (typeof higherIsEasier)[number]) => DIFFICULTY_IDS.map((id) => mods(id).get(s, 1));
     for (const s of lowerIsEasier) { const [e, n, h] = of(s); expect(e! <= n! && n! <= h!, s).toBe(true); }
@@ -83,6 +83,12 @@ describe('difficulty', () => {
 
   it('Santa outruns every chasing agent on Easy and Normal', () => {
     for (const id of ['easy', 'normal'] as const) for (const t of Object.values(tuneEnemies(ENEMIES, mods(id)).types)) expect(t.speed.chase, `${id} ${t.id}`).toBeLessThan(playerJson.runSpeed * 0.8);
+  });
+
+  it('the parent: Easy is slower than a tiptoeing Santa, Normal clearly slower than a walking one', () => {
+    const chase = (id: DifficultyId) => tuneEnemies(ENEMIES, mods(id)).types.parent!.speed.chase;
+    expect(chase('easy')).toBeLessThan(playerJson.runSpeed * INTERIOR.player.tiptoeFraction);
+    expect(chase('normal')).toBeLessThan(playerJson.runSpeed * INTERIOR.player.walkFraction * 0.8);
   });
 
   it('prints the route times; a careful first run leaves room for mistakes', () => {

@@ -192,7 +192,12 @@ export class Driver {
   steer(x: number, z: number, push = 1): void {
     const b = body(this.g);
     if (!b) return this.stick.release();
-    const dx = x - b.player.x, dz = z - b.player.z;
+    let dx = x - b.player.x, dz = z - b.player.z;
+    if (!this.touch) {
+      // Keys give 8 directions: wobble between the two nearest ones, like a person does, instead of pressing into a corner.
+      const a = (Math.floor(performance.now() / 90) * 0.618 % 1 - 0.5) * (Math.PI / 4), c = Math.cos(a), s = Math.sin(a);
+      [dx, dz] = [dx * c - dz * s, dx * s + dz * c];
+    }
     const len = (Math.hypot(dx, dz) || 1) / (this.touch ? push : 1); // keys have no half push
     this.stick.set((dx * b.rig.right.x + dz * b.rig.right.z) / len, (dx * b.rig.forward.x + dz * b.rig.forward.z) / len);
   }

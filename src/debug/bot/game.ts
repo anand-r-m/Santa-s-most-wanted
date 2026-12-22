@@ -32,12 +32,12 @@ export interface InteriorView {
   id: 'interior';
   player: Player;
   rig: CameraRig;
-  plan: { grid: Grid; letter: { x: number; z: number }; hides: unknown[] };
+  plan: { grid: Grid; letter: { x: number; z: number }; hides: { id: string; x0: number; z0: number; x1: number; z1: number }[] };
   flow: InteriorFlow;
   stealth: InteriorStealth;
   built: { drop: { x: number; z: number }; bed: { x: number; z: number } };
   spawn: { x: number; z: number };
-  spot: string | null;
+  spots: { spot: string | null };
 }
 export interface DuelView {
   id: 'duel';

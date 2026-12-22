@@ -76,9 +76,9 @@
 /* Modal panels (Levels, Settings, Loadout, confirm) */
 .home-modal, .loadout-wrap { position: absolute; inset: 0; background: rgba(10, 14, 32, 0.62); display: flex; align-items: center; justify-content: center; z-index: 5; animation: modal-in 0.18s ease-out; }
 @keyframes modal-in { from { opacity: 0; } }
-.kraft-panel { position: relative; width: min(560px, 92vw); max-height: 90vh; overflow-y: auto; box-sizing: border-box; background: var(--kraft); color: var(--cocoa-ink); border-radius: 14px; box-shadow: 0 8px 0 var(--kraft-shade), inset 0 0 0 3px rgba(242, 201, 76, 0.55); padding: 52px 22px 18px; display: flex; flex-direction: column; gap: 12px; animation: panel-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.kraft-panel { position: relative; width: min(560px, 92vw); max-height: 90vh; overflow-y: auto; box-sizing: border-box; background: var(--kraft); color: var(--cocoa-ink); border-radius: 14px; box-shadow: 0 8px 0 var(--kraft-shade), inset 0 0 0 3px rgba(242, 201, 76, 0.55); padding: 18px 22px 18px; display: flex; flex-direction: column; gap: 12px; animation: panel-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
 @keyframes panel-pop { from { transform: translateY(16px) scale(0.96); opacity: 0; } }
-.kraft-banner { position: absolute; left: 22px; right: 22px; top: -4px; height: 40px; background: var(--holly-green); color: var(--beard-white); font-family: var(--font-display); font-size: 24px; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; border-radius: 0 0 10px 10px; box-shadow: 0 4px 0 var(--pine-green); }
+.kraft-banner { flex: none; height: 40px; margin-bottom: 4px; background: var(--holly-green); color: var(--beard-white); font-family: var(--font-display); font-size: 24px; letter-spacing: 1px; display: flex; align-items: center; justify-content: center; border-radius: 10px; box-shadow: 0 4px 0 var(--pine-green); }
 .kraft-hint { font-weight: 800; font-size: 14px; text-align: center; margin-top: -4px; }
 .kraft-close { align-self: flex-end; min-height: 46px; font-size: 18px; }
 .kraft-close:focus-visible, .home-ui .btn:focus-visible { outline: 3px solid var(--window-amber); outline-offset: 2px; }
@@ -128,7 +128,7 @@
   .ht-line, .foot-keys { display: none; }
   .home-foot { bottom: 10px; font-size: 12px; }
   .own-icon { width: 18px; height: 18px; font-size: 12px; }
-  .kraft-panel { padding: 46px 14px 12px; gap: 8px; }
+  .kraft-panel { padding: 12px 14px 12px; gap: 8px; }
   .levels-grid { gap: 6px; }
   .level-card { min-height: 60px; padding: 6px 8px; }
   .lv-icon { font-size: 26px; }

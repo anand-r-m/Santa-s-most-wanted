@@ -2,7 +2,7 @@
 import type { Scenario } from '../types';
 import { newPointerId, pointer } from '../input';
 import { fightUntilOver, playFromHome, startDuel } from '../flows';
-import { deliverInside, tryPause, walkToHouse } from '../world';
+import { deliverInside, walkToHouse } from '../world';
 
 export const controls: Scenario = {
   id: 'controls',
@@ -20,10 +20,8 @@ export const controls: Scenario = {
     await d.wait(600);
     d.expect(d.dawn() === dawn, 'the dawn clock to wait for the card');
     if (!d.touch) {
-      d.expect(await tryPause(d), 'the pause menu over the card');
-      await d.click('.pause-ui .btn-primary');
-      await d.wait(200);
-      d.expect(d.find('.house-card-ok'), 'the card still there after a pause');
+      await d.press('Escape'); // no pause menu over a card
+      d.expect(d.find('.house-card-ok'), 'the card still there after Esc');
       await d.press('KeyE');
     } else await d.click('.house-card-ok');
     await d.until(() => !d.find('.house-card-ok') && d.pauses().length === 0, 3000, 'the card to close');
