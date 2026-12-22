@@ -74,7 +74,7 @@ describe('difficulty', () => {
   });
 
   it('every knob gets harder (or stays) from Easy to Normal to Hard', () => {
-    const lowerIsEasier = ['vision.range', 'vision.angle', 'awareness.build', 'enemy.patrol', 'enemy.chase', 'wanted.gain', 'reinforce.count', 'wake.fill', 'wake.hearing', 'parent.vision', 'parent.chase', 'duel.enemyHp', 'duel.enemyDamage'] as const;
+    const lowerIsEasier = ['vision.range', 'vision.angle', 'awareness.build', 'enemy.patrol', 'enemy.chase', 'wanted.gain', 'reinforce.count', 'wake.fill', 'wake.hearing', 'parent.vision', 'parent.chase', 'parent.build', 'duel.enemyHp', 'duel.enemyDamage'] as const;
     const higherIsEasier = ['awareness.decay', 'wanted.decay', 'dawn.seconds', 'riddle.seconds', 'health.max', 'duel.windup', 'spirit.gain', 'spirit.start'] as const;
     const of = (s: (typeof lowerIsEasier)[number] | (typeof higherIsEasier)[number]) => DIFFICULTY_IDS.map((id) => mods(id).get(s, 1));
     for (const s of lowerIsEasier) { const [e, n, h] = of(s); expect(e! <= n! && n! <= h!, s).toBe(true); }

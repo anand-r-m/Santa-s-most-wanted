@@ -34,6 +34,7 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - [x] **M14 Art pass**: tune scales, tints and lighting against the designs; replace remaining placeholders. Done when: the gallery shows no fallback boxes and each region matches its board's palette.
 - [x] **M15 Audio + juice**: music per region, SFX, particles, transitions. Done when: every region has music and every core action has an SFX.
 - [x] **Stability sweep**: crash recorder + watchdogs, playtest bot (`?bot=1`, `tools/bot`), fixes S01-S24, S26, S27 (`docs/BUGS.md`). Done when: every scenario passes 3/3 on both profiles and 20 min of chaos has no errors.
+- [x] **Gameplay fix batch**: Easy / Normal / Hard (`data/difficulty.json`), Christmas Spirit super, mouse + tiptoe rework, first-house card, parent vs hiding spots, searchlight lamps, R4 patrols. Done when: a first-timer on Normal is expected to deliver 4-5/5 in R1 (owner playtest pending).
 - [ ] **M16 Mobile QA + perf + final deploy + a 60-second demo checklist**. Done when: 30+ fps on a mid-range phone, the deploy is green and `docs/DEMO.md` exists.
 
 ## Decisions / simplifications
@@ -67,6 +68,37 @@ Work top to bottom. Tick `[x]` when done (typecheck + test + build pass). Push a
 - M13: the owner explicitly asked for 4 artboards (FEIntro, EndVictory, EndCredits, SysPause), over the usual 2-board cap; all four were read. Cutscenes are built in-engine (`scenes/cinematic/CinematicScene.ts` + `render/cinematic/*` sets, timing/captions/shots in `data/intro.json` and `data/ending.json`, pure timeline in `systems/cinematic.ts`). Models are sized at runtime with `fitTo` (no guessing at scale); tune `params` in the JSON and the shots against the real thing. The intro plays only for a new game (`!introSeen` and no completed region); PLAY then fades out instead of the sleigh take-off. Replay intro (Settings) returns to the home screen. Ending → results card (totals from the saved per-region stats; overall rating = rounded-half-up mean of the region ratings; R4's rescued elves are counted as "elves rescued", not as gifts) → credits → home. Credits drop the board's sleigh crossing (the calm cabin night from the home screen is reused). Pause: `core/pause.ts` reasons + `ui/menus/pauseMenu.ts` (Resume, Restart region / Quit to home both behind a confirm, Settings, How to play); pausing freezes the scene update, gameplay timers (`core/pausableTimer.ts`: region-done delay, duel wipe and VS card), CSS animations and mutes audio. Esc only opens the pause menu in exterior/interior/duel scenes. Settings gained "Show tutorial hints" (turning it back on replays the R1 tips), fullscreen (desktop) and iOS "Add to Home Screen" steps. Cosmetic wall-clock timers (arrest card beats, enemy marks, world tags) are not pausable. Save is v4 (`introSeen`, per-region `stats`).
 
 - M14 (art pass): checked headless at 844×390 / 1200×630 (15 of 16 screenshots; artboards NOT read, STYLE.md only): home, R1, interior, tax-agent duel, Krampus duel, OG render. Tone mapping is now Neutral for every scene (`renderer.ts`; the per-preset `toneMapping` key is gone). Window panes share `render/windowGlow.ts` (mullion texture, emissive × 0.7). Characters already had per-part atlas recolours (A2); no whole-model tints remain on characters. Outline = inverted hull on gltf `character` models only (`render/outline.ts`, settings `outline`, `?outline=0` to compare): in-page frame time with vs without was within noise (R1 7.8 vs 8.1 ms, R2 6.4 vs 6.3, R4 5.4 vs 5.6, home 2.6 vs 2.5; headless desktop GPU, NOT a phone), kept on. R3 measured ~20 ms (outline-independent, pre-existing: check on a real phone in M16). Krampus: duel camera zooms out ×1.5 (`arena.bossViewMul`) so his horns are in frame; his silhouette is still dark on the dark arena (not fixed). Open: Santa's recoloured base cap reads as a grey helmet over his face on the home screen (pre-existing, `tools/recolor-roles.json` santa `hat`/`fringeY`). Not done: per-region lighting beyond an R4 aurora tint; UI audit was a font-size sweep only (body text ≥ 12–14 px on phones), not a board-by-board comparison.
+
+## Difficulty table (final values)
+Source: `data/difficulty.json`, effects on the raw data. Hard = the raw data. Tune there; the tests in `systems/difficulty.test.ts` print the route times.
+
+| | Easy | Normal | Hard |
+|---|---|---|---|
+| Agent sight: range / cone | 4.9 m / 56° | 6.0 m / 63° | 7 m / 70° |
+| Awareness build / drain per s | 0.64 / 0.81 | 1.04 / 0.61 | 1.6 / 0.45 |
+| Spotted in the middle of the cone at 2 m / 4 m | 2.2 s / 3.4 s | 1.3 s / 1.8 s | 0.8 s / 1.0 s |
+| Agent patrol / chase speed (Santa runs 5.6 m/s) | 1.3 / 3.5 | 1.4 / 4.0 | 1.5 / 4.6 |
+| Wanted gain / decay | x0.5 / x2.5 | x0.75 / x1.6 | x1 / x1 |
+| Reinforcements | x0.4 | x0.5 | x1 |
+| Kid wake rate / hearing | x0.5 / x0.7 | x0.7 / x0.85 | x1 / x1 |
+| Parent sight / chase (Santa tiptoes 2.35, walks 3.5 m/s) | 2.3 m / 2.3 m/s | 2.6 m / 2.7 m/s | 3 m / 3.5 m/s |
+| Parent noticing speed | x0.28 | x0.42 | x1 |
+| Riddle timer | 40 s | 28 s | 20 s |
+| Cookies | 6 | 5 | 5 |
+| Tax agent HP / attack windups | 6 / +60% | 8 / +30% | 12 / +0% |
+| Enemy duel damage | half (min 1) | x1 | x1 |
+| Spirit gain / start | x1.4 / 50% | x1.15 / 0 | x1 / 0 |
+
+Route estimate for a careful first-timer vs the night length (spare time in brackets). R4 has no houses: spawn, 5 elves, gate.
+
+| Region | Route | Easy | Normal | Hard |
+|---|---|---|---|---|
+| R1 | 5:05 | 8:24 (3:19) | 7:12 (2:07) | 6:00 (0:55) |
+| R2 | 5:21 | 9:48 (4:27) | 8:24 (3:03) | 7:00 (1:39) |
+| R3 | 5:30 | 9:48 (4:18) | 8:24 (2:54) | 7:00 (1:30) |
+| R4 | 1:37 | 9:48 (8:11) | 8:24 (6:47) | 7:00 (5:23) |
+
+Christmas Spirit (`data/duels.json` `spirit`): hit +15%, perfect dodge +35%, hurt +15% (x0.45 against Krampus, then x the difficulty gain). Stampede: 40% of max HP (Krampus 20%), 2 s stun, 1.5 s cinematic, Santa untouchable.
 
 ## Session log
 - 2026-12-22: Stability sweep. White screen after an arrest fixed (the flash froze when the game paused), 25 more fixes, S25 deferred. Bot: 102/102 scenario runs, 23.9 min chaos, 0 errors, flat resources. Run `node tools/bot/run.mjs scenarios --profile both --repeat 3` and `node tools/bot/chaos.mjs --minutes 12 --pages 2 --profile both` with sleep blocked. iPhone sound (S04, S07) still needs a real phone.

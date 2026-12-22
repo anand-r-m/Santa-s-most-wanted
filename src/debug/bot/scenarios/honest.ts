@@ -32,7 +32,8 @@ async function sneakTo(d: Driver, x: number, z: number, stop: () => boolean): Pr
         path = a && b ? smoothPath(grid, findPath(grid, a, b), 0.3).slice(1) : [];
       }
       while (path.length > 1 && Math.hypot(path[0]![0] - p.x, path[0]![1] - p.z) < 0.3) path.shift();
-      const wp = path.length > 1 ? path[0]! : ([x, z] as const);
+      // The last waypoint is the free tile beside the thing: aiming at a solid table cuts the doorway corner.
+      const wp = path[0] ?? ([x, z] as const);
       const l = Math.hypot(wp[0] - p.x, wp[1] - p.z) || 1;
       const watchers = inside ? [inside.stealth.parent.watcher] : d.exterior!.stealth.enemies.filter((e) => e.active).map((e) => e.watcher);
       const seen = (px: number, pz: number) => watchers.some((w) => w.enabled && visibility(grid, w.cfg.vision, w.cfg.awareness, w.pose, px, pz, w.mods) > 0);
