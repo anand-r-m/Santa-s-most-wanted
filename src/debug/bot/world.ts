@@ -140,6 +140,7 @@ export async function toKrampus(d: Driver): Promise<void> {
   const ext = d.exterior!;
   d.setup.calm(true);
   d.setup.freezeEnemies();
+  await d.until(() => ext.northPole.introOver, 20000, 'the camera visit to Krampus to end');
   const rescue = ext.northPole.rescue;
   for (const e of ext.level.elves) {
     d.setup.placeSanta(e.tile[0] + 0.5, e.tile[1] + 0.5);

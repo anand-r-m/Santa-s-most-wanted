@@ -82,6 +82,10 @@ export class NorthPoleView {
     return this.look !== null;
   }
 
+  get introOver(): boolean {
+    return this.krampus?.introOver ?? true;
+  }
+
   /** Where the camera should look instead of Santa; `k` 0..1 blends from him to there. */
   get look(): { x: number; z: number; k: number } | null {
     return this.krampus?.look ?? null;

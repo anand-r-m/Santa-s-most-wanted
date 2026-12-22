@@ -65,6 +65,11 @@ export class KrampusHunt {
     root.add(this.model.root, sleigh);
   }
 
+  /** The camera visit is over (or was skipped: already seen). */
+  get introOver(): boolean {
+    return this.introT >= C.intro.seconds;
+  }
+
   /** A little in front of him, so he stands above the speech banner. */
   get look(): { x: number; z: number; k: number } | null {
     const k = introWeight(this.introT);
