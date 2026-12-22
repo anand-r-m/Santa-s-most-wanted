@@ -1,0 +1,90 @@
+/* Demo video layer (?demo). Sizes are for a 1080p picture watched on a phone: everything is big. */
+.demo-ui { --u: calc(100vh / 1080); position: fixed; inset: 0; z-index: 2500; pointer-events: none; overflow: hidden; font-family: var(--font-ui); color: var(--snow); }
+.demo-card { position: absolute; inset: 0; opacity: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 42%, #2A3A75 0%, var(--night-navy) 72%); }
+.demo-card.on { opacity: 1; }
+.demo-card.fade { opacity: 0; transition: opacity 0.35s ease-out; }
+.demo-card-in { text-align: center; animation: demo-rise 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.demo-card-title { font-family: var(--font-display); font-size: calc(170 * var(--u)); line-height: 1; letter-spacing: 2px; color: var(--beard-white); text-shadow: 0 calc(8 * var(--u)) 0 var(--santa-red-shade), 0 calc(18 * var(--u)) calc(40 * var(--u)) var(--outline); }
+.demo-card-bar { display: block; height: calc(16 * var(--u)); width: calc(420 * var(--u)); margin: calc(34 * var(--u)) auto; border-radius: 99px; background: repeating-linear-gradient(-45deg, var(--santa-red) 0 18px, var(--beard-white) 18px 36px); }
+.demo-card-sub { font-weight: 900; font-size: calc(52 * var(--u)); color: var(--gold); }
+@keyframes demo-rise { from { opacity: 0; transform: translateY(calc(50 * var(--u))) scale(0.92); } }
+
+.demo-logo { zoom: 1.7; text-align: center; }
+.demo-logo.slam { animation: demo-slam 0.4s cubic-bezier(0.2, 1.3, 0.4, 1); }
+@keyframes demo-slam { from { opacity: 0; transform: scale(2.2); } }
+.demo-end { display: flex; flex-direction: column; align-items: center; gap: calc(30 * var(--u)); animation: demo-rise 0.5s ease-out; }
+.demo-end-cta { margin-top: calc(26 * var(--u)); font-family: var(--font-display); font-size: calc(76 * var(--u)); color: var(--gold); text-shadow: 0 4px 0 var(--outline); }
+.demo-end-url { padding: calc(16 * var(--u)) calc(44 * var(--u)); border-radius: 99px; background: var(--santa-red); box-shadow: 0 calc(8 * var(--u)) 0 var(--deep-red); font-weight: 900; font-size: calc(50 * var(--u)); color: var(--beard-white); }
+.demo-end-credit { margin-top: calc(20 * var(--u)); font-weight: 800; font-size: calc(38 * var(--u)); color: var(--snow-shadow); }
+
+.demo-caption { position: absolute; left: 50%; bottom: calc(64 * var(--u)); transform: translateX(-50%); width: max-content; max-width: 58vw; text-align: center; opacity: 0; transition: opacity 0.2s; }
+.demo-caption.on { opacity: 1; }
+.demo-caption span { display: inline-block; padding: calc(14 * var(--u)) calc(36 * var(--u)) calc(18 * var(--u)); border-radius: calc(24 * var(--u)); background: rgba(10, 14, 32, 0.88); border: 3px solid var(--gold); font-family: var(--font-display); font-size: calc(58 * var(--u)); line-height: 1.12; color: var(--beard-white); text-wrap: balance; animation: demo-rise 0.25s ease-out; }
+
+.demo-ui.talk .demo-caption { max-width: 86vw; bottom: auto; top: calc(170 * var(--u)); }
+.demo-ui.duel .demo-caption { bottom: calc(176 * var(--u)); }
+.demo-ui.paper .demo-caption { max-width: 86vw; }
+.demo-ui.paper .demo-input, .demo-ui.talk .demo-input { display: none; }
+
+.demo-ring { position: absolute; display: none; box-sizing: border-box; border: calc(7 * var(--u)) solid var(--gold); border-radius: calc(26 * var(--u)); box-shadow: 0 0 0 calc(4 * var(--u)) var(--outline), 0 0 calc(40 * var(--u)) rgba(242, 201, 76, 0.8); animation: demo-ring 0.8s ease-in-out infinite; }
+.demo-ring.on { display: block; }
+@keyframes demo-ring { 50% { transform: scale(1.06); } }
+.demo-tag { position: absolute; visibility: hidden; padding: calc(10 * var(--u)) calc(28 * var(--u)) calc(13 * var(--u)); border-radius: calc(18 * var(--u)); background: var(--gold); color: var(--cocoa-ink); font-family: var(--font-display); font-size: calc(46 * var(--u)); white-space: nowrap; box-shadow: 0 0 0 calc(4 * var(--u)) var(--outline); }
+.demo-tag.on { visibility: visible; }
+.demo-tag::after { content: ''; position: absolute; left: var(--ax, 50%); bottom: calc(-26 * var(--u)); margin-left: calc(-18 * var(--u)); border: calc(18 * var(--u)) solid transparent; border-bottom: 0; border-top: calc(26 * var(--u)) solid var(--gold); }
+.demo-tag.under::after { bottom: auto; top: calc(-26 * var(--u)); border-top: 0; border-bottom: calc(26 * var(--u)) solid var(--gold); }
+.demo-tap { position: absolute; width: calc(90 * var(--u)); height: calc(90 * var(--u)); margin: calc(-45 * var(--u)); border-radius: 50%; border: calc(8 * var(--u)) solid var(--beard-white); box-shadow: 0 0 0 4px var(--outline); animation: demo-tap 0.55s ease-out forwards; }
+@keyframes demo-tap { from { transform: scale(0.3); } to { transform: scale(1.3); opacity: 0; } }
+
+/* Input display: keys bottom left, ghost phone bottom right */
+.demo-input { display: none; }
+.demo-input.on { display: block; }
+.demo-input [hidden] { display: none !important; }
+.di-keys { position: absolute; left: calc(36 * var(--u)); bottom: calc(36 * var(--u)); display: flex; align-items: flex-end; gap: calc(12 * var(--u)); zoom: calc(100vh / 1080px); }
+.di-wasd { display: grid; grid-template-columns: repeat(3, 50px); gap: 6px; margin-right: 6px; }
+.di-wasd .w { grid-column: 2; }
+.di-wasd .w + .di-key { grid-column: 1; }
+.di-key { display: flex; align-items: center; justify-content: center; min-width: 50px; height: 50px; box-sizing: border-box; padding: 0 8px; border-radius: 11px; background: rgba(15, 22, 48, 0.8); border: 3px solid var(--moon-blue); font-weight: 900; font-size: 22px; color: var(--snow); }
+.di-cap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.di-cap small { height: 20px; font-weight: 900; font-size: 16px; white-space: nowrap; text-shadow: 0 1px 4px var(--outline), 0 0 3px var(--outline); }
+.di-mouse { display: flex; gap: 3px; width: 54px; height: 72px; padding-bottom: 34px; box-sizing: border-box; border: 3px solid var(--moon-blue); border-radius: 26px; background: rgba(15, 22, 48, 0.8); overflow: hidden; }
+.di-mouse b { flex: 1; background: rgba(143, 168, 216, 0.25); }
+.di-key.lit, .di-mouse b.lit, .di-btn.lit { background: var(--gold); border-color: var(--beard-white); color: var(--cocoa-ink); }
+.di-key.lit { transform: translateY(3px); }
+.di-phone { position: absolute; right: calc(36 * var(--u)); bottom: calc(36 * var(--u)); width: 330px; height: 164px; box-sizing: border-box; border: 6px solid var(--beard-white); border-radius: 26px; background: rgba(15, 22, 48, 0.6); zoom: calc(100vh / 1080px); }
+.di-stick { position: absolute; left: 20px; bottom: 18px; width: 84px; height: 84px; box-sizing: border-box; border-radius: 50%; border: 3px solid var(--moon-blue); }
+.di-knob { position: absolute; left: 21px; top: 21px; width: 36px; height: 36px; border-radius: 50%; background: var(--beard-white); }
+.di-btn { position: absolute; display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 50%; box-sizing: border-box; border: 3px solid var(--moon-blue); background: rgba(30, 42, 85, 0.9); font-weight: 900; font-size: 18px; }
+.di-btn.big { right: 14px; bottom: 12px; width: 64px; height: 64px; }
+.di-btn.dash { right: 88px; bottom: 10px; }
+.di-btn.a1 { right: 84px; bottom: 60px; }
+.di-btn.a2 { right: 44px; bottom: 84px; }
+.di-btn.a3 { right: 2px; bottom: 96px; }
+.di-btn.sup { right: 136px; bottom: 34px; width: 50px; height: 50px; font-size: 24px; }
+
+/* Autoplay: the input display and captions replace the key hints and skip buttons. The HUD stays. */
+.demo-auto .key-hints, .demo-auto .hint-toast-layer, .demo-auto .cine-skip, .demo-auto .fs-btn, .demo-auto .duel-hint, .demo-auto .cine-caps, .demo-auto .objective-layer.old { display: none !important; }
+.demo-auto { cursor: none; }
+
+/* ` jump menu */
+.demo-menu { position: fixed; left: 16px; top: 16px; z-index: 2600; display: grid; grid-template-columns: repeat(2, 210px); gap: 6px; padding: 14px; border-radius: 14px; background: rgba(10, 14, 32, 0.94); box-shadow: 0 0 0 3px var(--gold); font-family: var(--font-ui); }
+.demo-menu[hidden] { display: none; }
+.demo-menu button { padding: 9px 12px; border: 0; border-radius: 9px; background: var(--deep-blue); color: var(--snow); font: inherit; font-weight: 800; text-align: left; cursor: pointer; }
+.demo-menu button:hover { background: var(--santa-red); }
+.demo-start { position: absolute; bottom: calc(150 * var(--u)); width: 100%; text-align: center; font-weight: 900; font-size: calc(46 * var(--u)); color: var(--gold); }
+
+/* The E prompt sits above the captions. */
+.demo-auto .interact-prompt { padding-bottom: calc(210 * 100vh / 1080); }
+
+/* The video is watched on phones: everything that must be read is bigger than in the desktop game. */
+.demo-auto .hud, .demo-auto .objective-layer, .demo-auto .gait-layer, .demo-auto .duel-hud { zoom: 1.35; }
+.demo-auto .rid-panel, .demo-auto .dialogue-layer { zoom: 1.4; }
+.demo-auto .gp-panel, .demo-auto .letter-card, .demo-auto .diff-panel { zoom: 1.5; }
+.demo-auto .loadout-panel { zoom: 1.3; margin-bottom: 90px; }
+.demo-auto .draft-box { zoom: 1.75; }
+.demo-auto .screen-summary .wrap-card, .demo-auto .rating-stamp { zoom: 1.35; }
+/* Pinned to the world from code, so sized directly: zoom would move them as well. */
+.demo-auto .wake-zzz { font-size: 26px; }
+.demo-auto .wake-bar { width: 108px; height: 14px; }
+.demo-auto .wake-tag { font-size: 15px; }
+.demo-auto .offscreen { inset: 135px 70px 200px 70px !important; --ind-size: 52px; }

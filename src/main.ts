@@ -83,6 +83,7 @@ import { mountHintChip } from './ui/hintChip';
 import { mountUiSounds } from './ui/audioHooks';
 import { installCrashGuard, type CrashDeps } from './core/crash/install';
 import { setReduceMotion } from './render/cameraRig';
+import { demoMode, demoSave } from './demo/flags';
 
 /** Set in vite.config.ts. */
 declare const __MODELS_HASH__: string;
@@ -94,9 +95,12 @@ async function boot(): Promise<void> {
   const loading = new LoadingScreen(home.title1, home.title2, home.loading);
   const config: GameConfig = { ...parseSettings(settingsJson), player: parsePlayer(playerJson), text: parseUiText(uiJson) };
   const assetsData = parseAssets(assetsJson);
-  const save = loadSave(config.defaults, undefined, PROGRESSION.starterAbilities);
+  // ?demo: the video mode plays on a throw-away save and never touches the player's own.
+  const demo = demoMode(params);
+  const store = demo === 'off' ? writeSave : () => undefined;
+  const save = demo === 'off' ? loadSave(config.defaults, undefined, PROGRESSION.starterAbilities) : demoSave(config.defaults, PROGRESSION.starterAbilities);
   const progress = new Progress(save, {
-    regions: REGIONS, upgrades: UPGRADES, starters: PROGRESSION.starterAbilities, allAbilities: [...ABILITY_IDS], write: (d) => writeSave(d),
+    regions: REGIONS, upgrades: UPGRADES, starters: PROGRESSION.starterAbilities, allAbilities: [...ABILITY_IDS], write: (d) => store(d),
   });
   let settings = save.settings;
 
@@ -120,7 +124,7 @@ async function boot(): Promise<void> {
   const crashDeps: CrashDeps = { bus, pause, view, post };
   const crash = installCrashGuard(crashDeps);
   const ui = new UIRoot(document.getElementById('ui')!);
-  const debug = params.has('debug') ? new DebugOverlay(document.body) : null;
+  const debug = params.has('debug') && demo === 'off' ? new DebugOverlay(document.body) : null;
   const loader = new GLTFLoader();
   const assets = new AssetRegistry(assetsData, FACTORIES, loading.track((url: string) => loader.loadAsync(`${url}?v=${__MODELS_HASH__}`)), `${BASE}assets/`);
   assets.characterScale = config.world.characterScale;
@@ -148,7 +152,7 @@ async function boot(): Promise<void> {
     if (hintsBack) tutorial.reenable();
     save.settings = settings;
     progress.refreshMods();
-    writeSave(save);
+    store(save);
     audio.applySettings(settings);
   });
 
@@ -218,6 +222,7 @@ async function boot(): Promise<void> {
   }, (e) => crash.fail('error', 'frame', e));
   loop.start();
   if (bot) (await import('./debug/bot')).startBot({ bus, scenes, ctx, flow, progress });
+  if (demo !== 'off') await (await import('./demo')).startDemo({ bus, scenes, ctx, flow, progress }, demo);
 }
 
 boot().catch((e: unknown) => {

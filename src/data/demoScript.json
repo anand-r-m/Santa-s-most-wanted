@@ -1,0 +1,97 @@
+{
+  "_note": "Every word and timing of the demo video (?demo=autoplay). Chapters and shots marked \"short\" are also in the short cut (&cut=short). Lines: caption = big text at the bottom, target = CSS selector or @world point (@name:pixels), label = text on the arrow, hold = seconds. music = a track id from assets.json, mixed in by tools/record-demo. Shots are played by src/demo/chapters/.",
+  "seed": 2026,
+  "cardSeconds": 1.5,
+  "shortHold": 0.82,
+  "end": { "cta": "Play now on phone & laptop", "url": "anand-r-m.github.io/Santa-s-most-wanted", "credit": "Built solo in 72 hours with AI — Slop and Drop 2026" },
+  "chapters": [
+    { "id": "cold_open", "short": true, "music": "music_chase_snow_stage", "shots": {
+      "dash": { "short": true },
+      "logo": { "short": true } } },
+    { "id": "story", "title": "THE STORY", "sub": "Christmas has a problem", "short": true, "music": "music_title_snow_globe", "shots": {
+      "intro": { "short": true, "lines": {
+        "bounty": { "caption": "The world has put a bounty on Santa.", "hold": 4 },
+        "wanted": { "caption": "Every tax agent on Earth wants him.", "hold": 3 },
+        "tired": { "caption": "“Not this year,” he sighs.", "hold": 3 },
+        "deliver": { "caption": "But he still has gifts to deliver.", "hold": 3 } } } } },
+    { "id": "goal", "title": "YOUR GOAL", "sub": "You are Santa", "short": true, "music": "music_village_christmas_synths", "shots": {
+      "hud": { "short": true, "lines": {
+        "deliver": { "caption": "Deliver a gift to every marked house.", "hold": 2.6 },
+        "chimney": { "caption": "Deliver a gift to every marked house.", "target": "@chimney:150", "label": "Gold = deliver here", "hold": 2.4 },
+        "arrows": { "caption": "Gold arrows lead to the next house.", "target": ".offscreen .ind:not(.ind-threat):not([hidden]) .ind-arrow", "label": "This way", "hold": 2.2 },
+        "gifts": { "caption": "", "target": ".hud-gifts", "label": "Gifts delivered", "hold": 2 },
+        "dawn": { "caption": "", "target": ".hud-center", "label": "Deliver before dawn", "hold": 2.4 } } } } },
+    { "id": "sneak", "title": "SNEAK", "sub": "Don't get seen", "short": true, "music": "music_cold_hands", "shots": {
+      "cone": { "short": true, "lines": {
+        "stay": { "caption": "Agents see what's in their light.", "target": "@cone:300", "label": "Stay out of their sight", "hold": 3 },
+        "amber": { "caption": "Amber = getting suspicious. Back off!", "hold": 2.2 } } },
+      "spotted": { "short": true, "lines": {
+        "run": { "caption": "Spotted! Run and dash.", "hold": 1.6 },
+        "stars": { "caption": "Every sighting makes you naughtier.", "target": ".hud-wanted", "label": "More stars = more agents", "hold": 2.8 } } },
+      "hide": { "short": false, "lines": {
+        "behind": { "caption": "Break their line of sight to escape.", "hold": 2.4 } } },
+      "threat": { "short": false, "lines": {
+        "red": { "caption": "Red arrow = someone is hunting you.", "target": ".ind-threat:not([hidden]) .ind-arrow", "label": "Danger, off screen", "hold": 2.4 } } },
+      "camera": { "short": false, "lines": {
+        "kid": { "caption": "This kid is livestreaming you.", "target": "@kid:170", "label": "Avoid the cameras", "hold": 2.6 } } } } },
+    { "id": "deliver", "title": "DELIVER", "sub": "Down the chimney, quietly", "short": true, "music": "music_village_christmas_synths", "shots": {
+      "riddle": { "short": true, "lines": {
+        "timer": { "caption": "Some chimneys have a riddle lock.", "target": ".rid-bar", "label": "Solve it before the timer runs out", "above": true, "hold": 3.4 } } },
+      "inside": { "short": true, "music": "music_snowing_time", "lines": {
+        "chain": { "caption": "Letter → gift → escape.", "target": ".objective-chain", "label": "Your 3 steps", "hold": 2.4 },
+        "tiptoe": { "caption": "Santa tiptoes indoors. C = walk.", "target": ".gait-badge", "label": "Stay quiet", "hold": 2.2 } } },
+      "parent": { "short": false, "music": "music_snowing_time", "lines": {
+        "hide": { "caption": "A parent is awake!", "target": "@hide:170", "label": "Hide in the glowing spots", "hold": 3 } } },
+      "toys": { "short": true, "music": "music_snowing_time", "lines": {
+        "toy": { "caption": "Toys squeak. Squeaks wake kids.", "target": "@toy:110", "label": "Don't step on it", "hold": 2.2 },
+        "wake": { "caption": "Fill this up and the kid wakes.", "target": ".wake-meter", "label": "How awake the kid is", "hold": 2.4 } } },
+      "letter": { "short": true, "music": "music_snowing_time", "lines": {
+        "read": { "caption": "Read their letter to Santa.", "hold": 3.2 } } },
+      "awake": { "short": true, "music": "music_snowing_time", "lines": {
+        "talk": { "caption": "Woke the kid? Talk your way out.", "hold": 3.4 },
+        "answer": { "caption": "Woke the kid? Talk your way out.", "hold": 2.2 } } },
+      "gift": { "short": true, "music": "music_snowing_time", "lines": {
+        "pick": { "caption": "Pick what they wished for.", "hold": 2.4 } } },
+      "out": { "short": true, "music": "music_snowing_time", "lines": {
+        "up": { "caption": "Back up the chimney!", "hold": 1 },
+        "done": { "caption": "One gift down. Four to go.", "target": ".hud-gifts", "label": "Delivered!", "hold": 1.8 } } } } },
+    { "id": "duel", "title": "DUEL", "sub": "Get caught? Fight your way out", "short": true, "music": "music_chase_snow_stage", "shots": {
+      "fight": { "short": true, "lines": {
+        "caught": { "caption": "Get caught? Fight your way out.", "hold": 1.4 },
+        "telegraph": { "caption": "The glow shows where the hit lands.", "target": "@foe:230", "label": "Glowing = incoming", "hold": 2.6 },
+        "dodge": { "caption": "Dash through attacks.", "hold": 1.6 },
+        "combo": { "caption": "Candy cane combo!", "hold": 1.4 },
+        "ability": { "caption": "Snowballs! Coal! HO HO HO!", "hold": 2 },
+        "spirit": { "caption": "Hits and dodges fill it.", "target": ".duel-spirit", "label": "Your Christmas Spirit", "hold": 2.2 },
+        "stampede": { "caption": "Full? Release the reindeer!", "hold": 2 },
+        "wrap": { "caption": "Gift-wrapped. Season's greetings.", "hold": 2.4 } } },
+      "arrest": { "short": true, "lines": {
+        "lose": { "caption": "Lose the duel, and…", "hold": 1 },
+        "report": { "caption": "…you're under arrest.", "hold": 1.8 },
+        "charge": { "caption": "“{charge}”", "target": ".arrest-charge", "label": "The charge", "hold": 3.2 } } } } },
+    { "id": "level_up", "title": "LEVEL UP", "sub": "Every night makes you stronger", "short": false, "music": "music_title_snow_globe", "shots": {
+      "summary": { "short": false, "lines": { "rating": { "caption": "Every night gets a rating.", "hold": 3 } } },
+      "draft": { "short": false, "lines": { "pick": { "caption": "Pick one upgrade after each night.", "hold": 2.6 } } },
+      "loadout": { "short": false, "lines": { "equip": { "caption": "Choose your 3 duel abilities.", "hold": 2.4 } } },
+      "difficulty": { "short": false, "lines": { "levels": { "caption": "Easy, Normal or Hard.", "hold": 2.4 } } } } },
+    { "id": "world", "title": "THE WORLD", "sub": "Four regions, one night each", "short": true, "music": "music_snowing_time", "shots": {
+      "city": { "short": true, "music": "music_snowing_time", "lines": {
+        "drone": { "caption": "The Big City: dodge drones…", "target": "@drone:170", "label": "Drone spotlight", "hold": 2.4 },
+        "jump": { "caption": "…and leap from roof to roof.", "hold": 1.8 } } },
+      "kerala": { "short": true, "music": "music_every_xmas", "lines": {
+        "lanterns": { "caption": "Kerala: star lanterns and backwaters.", "hold": 2.2 },
+        "carol": { "caption": "Hide inside a carol team.", "hold": 2.4 } } },
+      "aunty": { "short": false, "music": "music_every_xmas", "lines": {
+        "aunty": { "caption": "Nobody escapes the Neighbourhood Aunty.", "hold": 4 } } },
+      "pole": { "short": true, "music": "music_village_of_snow", "lines": {
+        "elf": { "caption": "North Pole: free the captured elves.", "hold": 2.4 } } } } },
+    { "id": "boss", "title": "THE FINAL BOSS", "sub": "He stole your sleigh", "short": true, "music": "music_chase_super_santa", "shots": {
+      "krampus": { "short": true, "lines": {
+        "vs": { "caption": "Krampus, licensed bounty hunter.", "hold": 1.4 },
+        "attack": { "caption": "Three phases. Bigger every time.", "target": "@foe:330", "label": "Get out of there!", "hold": 1.8 },
+        "last": { "caption": "One last hit…", "hold": 0.8 } } } } },
+    { "id": "ending", "short": true, "music": "music_village_of_snow", "shots": {
+      "audit": { "short": true, "lines": { "notice": { "caption": "Christmas is saved. The paperwork isn't.", "hold": 3 } } },
+      "end": { "short": true, "lines": { "card": { "caption": " ", "hold": 6 } } } } }
+  ]
+}

@@ -8,3 +8,5 @@ third_party/raw/
 coverage/
 .vite/
 .playwright-mcp/
+docs/demo/*.mp4
+docs/demo/raw/
