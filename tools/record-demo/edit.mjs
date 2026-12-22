@@ -19,6 +19,7 @@ export function plan(marks) {
   const at = (t) => done + (cutting ? 0 : t - from);
   for (const m of marks) {
     const t = m.t / 1000;
+    if (m.kind === 'chapter') from = t; // before this the page was only waiting for the script
     if (m.kind === 'cut' && !cutting) {
       if (t - from > 0.04) { keep.push([from, t]); done += t - from; }
       cutting = true;
