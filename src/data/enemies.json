@@ -31,6 +31,7 @@
   },
   "text": {
     "suspicious": "?",
+    "hmm": "Hmm…",
     "alert": "!",
     "live": "📱 LIVE",
     "spotted": "SPOTTED! · Naughty meter ↑",
@@ -233,7 +234,15 @@
       },
       "repathSeconds": 0.4,
       "wantedOnSpot": 1,
-      "arrests": true
+      "arrests": true,
+      "indoor": {
+        "searchMaxSeconds": 3,
+        "lookSeconds": 1.5,
+        "standoff": 2,
+        "crowdRadius": 1.5,
+        "crowdSeconds": 1,
+        "hiddenDecayMul": 3
+      }
     },
     "camera_dad": {
       "kind": "chaser",

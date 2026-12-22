@@ -5,10 +5,11 @@
 import * as THREE from 'three';
 import { h, type UIRoot } from './root';
 
-export type MarkKind = 'none' | 'sus' | 'alert' | 'live';
+export type MarkKind = 'none' | 'sus' | 'hmm' | 'alert' | 'live';
 
 export interface MarkTexts {
   suspicious: string;
+  hmm: string;
   alert: string;
   live: string;
 }
@@ -33,8 +34,9 @@ export class EnemyMarks {
     }
     if (m.kind !== kind) {
       m.kind = kind;
-      m.el.className = `enemy-mark ${kind === 'none' ? '' : `on ${kind}`}`;
-      m.el.textContent = kind === 'sus' ? this.text.suspicious : kind === 'alert' ? this.text.alert : kind === 'live' ? this.text.live : '';
+      // "Hmm…" is styled like the "?" it replaces.
+      m.el.className = `enemy-mark ${kind === 'none' ? '' : `on ${kind === 'hmm' ? 'sus' : kind}`}`;
+      m.el.textContent = kind === 'sus' ? this.text.suspicious : kind === 'hmm' ? this.text.hmm : kind === 'alert' ? this.text.alert : kind === 'live' ? this.text.live : '';
     }
     if (kind === 'none') return;
     _v.set(x, y, z).project(camera);

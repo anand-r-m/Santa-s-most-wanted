@@ -1,4 +1,5 @@
 import { V, type Json } from '../../data/validate';
+import type { IndoorConfig } from './indoorSearch';
 import type { AwarenessConfig, HearingConfig, SenseMods, VisionConfig } from '../../world/detection';
 
 /** What happens when this enemy spots Santa. */
@@ -50,6 +51,8 @@ export interface EnemyType {
   filmWantedPerSecond: number;
   rearmSeconds: number;
   responder?: string;
+  /** Hiding-spot behaviour inside houses (the parent). */
+  indoor?: IndoorConfig;
 }
 
 export interface EnemiesConfig {
@@ -63,7 +66,7 @@ export interface EnemiesConfig {
     idleColor: string; buildColor: string; spottedColor: string; pulseHz: number;
   };
   flash: { seconds: number; size: number; color: string };
-  text: { suspicious: string; alert: string; live: string; spotted: string; busted: string };
+  text: { suspicious: string; hmm: string; alert: string; live: string; spotted: string; busted: string };
   wrap: WrapConfig;
   types: Record<string, EnemyType>;
 }
@@ -119,6 +122,7 @@ export function parseEnemies(raw: Json, file = 'enemies.json'): EnemiesConfig {
       filmWantedPerSecond: v.optNum(t.filmWantedPerSecond, `${p}.filmWantedPerSecond`, 0, 0),
       rearmSeconds: v.optNum(t.rearmSeconds, `${p}.rearmSeconds`, 10, 0),
       responder: v.optStr(t.responder, `${p}.responder`),
+      indoor: t.indoor === undefined ? undefined : nums(t.indoor, `${p}.indoor`, ['searchMaxSeconds', 'lookSeconds', 'standoff', 'crowdRadius', 'crowdSeconds', 'hiddenDecayMul'] as const),
     };
   }
   for (const t of Object.values(types)) {
@@ -140,7 +144,7 @@ export function parseEnemies(raw: Json, file = 'enemies.json'): EnemiesConfig {
       spottedColor: v.color(c.spottedColor, 'cone.spottedColor'),
     },
     flash: { seconds: v.num(f.seconds, 'flash.seconds', 0.01), size: v.num(f.size, 'flash.size', 0), color: v.color(f.color, 'flash.color') },
-    text: strs(o.text, 'text', ['suspicious', 'alert', 'live', 'spotted', 'busted'] as const),
+    text: strs(o.text, 'text', ['suspicious', 'hmm', 'alert', 'live', 'spotted', 'busted'] as const),
     wrap: { model: v.str(w.model, 'wrap.model'), ...nums(w, 'wrap', ['scale', 'wiggleHz', 'wiggleDeg', 'mmphEverySeconds', 'popSeconds'] as const, 0) },
     types,
   };

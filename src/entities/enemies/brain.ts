@@ -12,6 +12,7 @@
  */
 import type { Perception } from '../../world/detection';
 import type { BrainTiming, EnemyMoves } from './enemyConfig';
+import { IndoorSense, type IndoorConfig } from './indoorSearch';
 
 export type EnemyState = 'patrol' | 'suspicious' | 'chase' | 'film' | 'search' | 'return' | 'cooldown' | 'inactive';
 export type Pace = 'stop' | 'patrol' | 'search' | 'chase';
@@ -27,6 +28,8 @@ export interface BrainInput {
   /** The mover reached the current goal (or gave up on it). */
   arrived: boolean;
   p: Perception;
+  /** Where the enemy stands (indoor rules need it). */
+  self?: Pt;
 }
 
 export interface BrainOptions {
@@ -38,6 +41,8 @@ export interface BrainOptions {
   waypoints: Pt[];
   /** Wanderers: picks the next point to stroll to. */
   pickWander?: () => Pt;
+  /** Hiding-spot manners (house parent only). */
+  indoor?: IndoorConfig;
 }
 
 export abstract class EnemyBrain {
@@ -52,6 +57,7 @@ export abstract class EnemyBrain {
   /** Seconds in the current state. */
   timer = 0;
   protected lost = 0;
+  readonly indoor: IndoorSense | null;
   private peak = 0;
   private heard = false;
   private waiting = false;
@@ -63,6 +69,7 @@ export abstract class EnemyBrain {
 
   constructor(readonly o: BrainOptions) {
     this.idleYaw = o.facing;
+    this.indoor = o.indoor ? new IndoorSense(o.indoor) : null;
     if (o.moves === 'responder') this.state = 'inactive';
     if (o.moves === 'wander' && o.pickWander) this.goal = o.pickWander();
   }
@@ -95,6 +102,7 @@ export abstract class EnemyBrain {
   /** Send it to look around a point (camera-trap responder, map-edge reinforcements). */
   dispatch(x: number, z: number): void {
     this.startSearch({ x, z });
+    if (this.indoor) this.indoor.dispatched = true;
     this.emit('dispatched');
   }
 
@@ -103,8 +111,23 @@ export abstract class EnemyBrain {
     const before = this.state;
     this.step(inp);
     // A transition writes the new state's intent (goal, pace, look) in the same frame.
-    if (this.state !== before) this.step({ dt: 0, arrived: false, p: inp.p });
+    if (this.state !== before) this.step({ dt: 0, arrived: false, p: inp.p, self: inp.self });
+    if (this.indoor && inp.self) this.giveSpace(this.indoor, inp, inp.self);
     inp.p.noise = null;
+  }
+
+  /** Standing beside the hiding spot Santa is in: move on to the pause point farthest from it. */
+  private giveSpace(indoor: IndoorSense, inp: BrainInput, self: Pt): void {
+    if (!indoor.lingering(inp.dt, self, this.pace === 'stop' && this.state !== 'chase')) return;
+    this.waiting = false;
+    this.wp = indoor.farthestPoint(this.o.waypoints);
+    this.enter('return');
+    this.step({ dt: 0, arrived: false, p: inp.p, self });
+  }
+
+  /** Indoor search, looking around ("Hmm…"). */
+  get looking(): boolean {
+    return this.indoor !== null && this.state === 'search' && this.scanning;
   }
 
   private step(inp: BrainInput): void {
@@ -173,6 +196,7 @@ export abstract class EnemyBrain {
       return;
     }
     if (!this.waiting) {
+      if (this.indoor && o.moves === 'patrol') this.wp = this.indoor.clearPoint(o.waypoints, this.wp);
       this.goal = o.moves === 'wander' ? (this.goal ?? o.pickWander?.() ?? o.home) : o.waypoints[this.wp]!;
       this.pace = 'patrol';
       this.scan = false;
@@ -226,6 +250,10 @@ export abstract class EnemyBrain {
     this.enter('search');
     this.searchPt = { x: at.x, z: at.z };
     this.scanning = false;
+    if (this.indoor) {
+      this.indoor.restartSearch();
+      this.indoor.dispatched = false;
+    }
   }
 
   private searching(inp: BrainInput): void {
@@ -236,19 +264,23 @@ export abstract class EnemyBrain {
       this.searchPt = p.sees ? { x: p.tx, z: p.tz } : { x: p.noise!.x, z: p.noise!.z };
       this.scanning = false;
       this.timer = 0;
+      this.indoor?.restartSearch();
     }
+    const limit = this.indoor?.search(inp.dt);
     if (!this.scanning) {
       this.goal = this.searchPt;
       this.pace = 'search';
       this.scan = false;
-      if (!inp.arrived) return;
+      const stopShort = this.indoor && inp.self && this.indoor.near(inp.self, this.indoor.cfg.standoff);
+      if (!inp.arrived && !stopShort && !limit?.walkOver) return;
       this.scanning = true;
       this.timer = 0;
     }
     this.goal = null;
     this.pace = 'stop';
     this.scan = true;
-    if (this.timer >= this.o.timing.searchSeconds) this.enter('return');
+    const look = this.indoor?.cfg.lookSeconds ?? this.o.timing.searchSeconds;
+    if (this.timer >= look || limit?.timeUp) this.enter('return');
   }
 
   /** Shared by engaged states: track the target while visible, count time out of sight. */

@@ -73,6 +73,7 @@ export class Enemy {
       facing: this.facing,
       waypoints: s.waypoints,
       pickWander: () => this.pickWander(home),
+      indoor: t.indoor,
     });
     this.watcher = makeWatcher({ vision: t.vision, awareness: t.awareness, hearing: t.hearing }, { x: s.x, z: s.z, facing: this.facing });
     this.model = assets.create(t.model);
@@ -120,7 +121,7 @@ export class Enemy {
       return [];
     }
     this.stunLeft = Math.max(0, this.stunLeft - dt);
-    b.update({ dt, arrived: m.arrived, p: this.watcher.perception });
+    b.update({ dt, arrived: m.arrived, p: this.watcher.perception, self: m });
     const events = b.drain();
     if (events.includes('despawn') || events.includes('dispatched')) this.syncActive();
     if (events.includes('trigger')) {

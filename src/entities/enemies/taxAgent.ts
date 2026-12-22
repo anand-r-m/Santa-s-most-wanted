@@ -18,7 +18,9 @@ export class ChaserBrain extends EnemyBrain {
     this.pace = 'chase';
     this.goal = this.lastKnown;
     const blindArrival = inp.arrived && !inp.p.sees;
-    if (this.lost >= this.o.timing.loseSightSeconds || blindArrival) {
+    // Indoors: out of sight and nearly on top of the spot he's hiding in → stop short and search from there.
+    const stopShort = !inp.p.sees && inp.self !== undefined && this.indoor !== null && this.indoor.near(inp.self, this.indoor.cfg.standoff);
+    if (this.lost >= this.o.timing.loseSightSeconds || blindArrival || stopShort) {
       this.emit('lost');
       this.startSearch(this.lastKnown);
     }

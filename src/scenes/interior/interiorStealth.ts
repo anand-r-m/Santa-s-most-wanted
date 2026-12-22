@@ -130,11 +130,16 @@ export class InteriorStealth {
     }
     this.wake.update(dt);
     if (this.wake.takeWoke()) bus.emit('interior:kidWoke', { houseId: this.s.houseId });
-    const spot = detectable && this.parent.state !== 'chase' && !m.dashing ? hideSpotAt(this.plan.hides, m.x, m.z, this.cfg.hide.range) : null;
+    // Mid-chase a spot only works once the parent has lost sight of him.
+    const lost = this.parent.state !== 'chase' || !this.parent.watcher.perception.sees;
+    const spot = detectable && lost && !m.dashing ? hideSpotAt(this.plan.hides, m.x, m.z, this.cfg.hide.range) : null;
     this.hiddenIn = spot && isTiptoeing(m.speed, this.s.tiptoeSpeed) ? spot.id : null;
     const visible = detectable && !this.undetectable && this.hiddenIn === null;
-    this.detection.update(dt, { x: player.x, z: player.z, detectable: visible });
     const p = this.parent;
+    const indoor = p.brain.indoor;
+    if (indoor) indoor.occupied = this.plan.hides.find((h) => h.id === this.hiddenIn) ?? null;
+    const decayMul = this.hiddenIn === null ? 1 : (indoor?.cfg.hiddenDecayMul ?? 1);
+    this.detection.update(dt, { x: player.x, z: player.z, detectable: visible, decayMul });
     for (const ev of p.update(dt, t)) {
       if (ev !== 'spotted') continue;
       bus.emit('player:spotted', { enemyId: p.id, enemyType: p.type.id });
@@ -154,6 +159,7 @@ export class InteriorStealth {
     const s = p.state, a = p.watcher.perception.awareness;
     let kind: MarkKind = 'none';
     if (s === 'chase') kind = 'alert';
+    else if (p.brain.looking) kind = 'hmm';
     else if (s === 'suspicious' || s === 'search') kind = 'sus';
     else if (a >= p.type.timing.suspiciousAt && p.watcher.perception.sees) kind = 'sus';
     this.marks.set(p.id, kind, p.x, p.type.markHeight, p.z, camera, kind === 'sus' && s === 'patrol' ? 0.5 + a / 2 : 1);

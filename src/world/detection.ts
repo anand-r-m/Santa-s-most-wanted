@@ -85,9 +85,9 @@ export class Awareness {
 
   constructor(readonly cfg: AwarenessConfig) {}
 
-  update(dt: number, vis: number, buildMul = 1): void {
+  update(dt: number, vis: number, buildMul = 1, decayMul = 1): void {
     if (vis > 0) this.value += this.cfg.buildPerSecond * vis * buildMul * dt;
-    else this.value -= this.cfg.decayPerSecond * dt;
+    else this.value -= this.cfg.decayPerSecond * decayMul * dt;
     this.value = Math.min(1, Math.max(0, this.value));
     if (this.value >= 1) this.spotted = true;
     else if (this.value <= this.cfg.releaseAt) this.spotted = false;
@@ -156,6 +156,8 @@ export interface Target {
   detectable: boolean;
   /** Per-tick awareness build multiplier (e.g. 1.5 in light pool, 0.6 in shadow). Default 1. */
   lightMul?: number;
+  /** Awareness drain multiplier (hidden indoors drains faster). Default 1. */
+  decayMul?: number;
 }
 
 export class DetectionSystem {
@@ -211,7 +213,7 @@ export class DetectionSystem {
         continue;
       }
       const vis = target.detectable ? visibility(this.grid, w.cfg.vision, w.cfg.awareness, w.pose, target.x, target.z, w.mods) : 0;
-      w.awareness.update(step, vis, w.mods.build * (target.lightMul ?? 1));
+      w.awareness.update(step, vis, w.mods.build * (target.lightMul ?? 1), target.decayMul ?? 1);
       for (const nz of noises) {
         if (hears(w.cfg.hearing, w.pose, nz)) {
           w.awareness.hear();
