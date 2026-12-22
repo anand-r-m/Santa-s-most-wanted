@@ -25,12 +25,16 @@ import { InteriorModals } from './interior/interiorModals';
 import { SantaPose } from './interior/santaPose';
 import { ROOMS } from './interior/rooms';
 import { WakeMeterUi, WorldPops, mountHintToast } from '../ui/worldTags';
-import { createGrandpaWake, grandpaTalkWake } from '../systems/grandpaWake';
-import type { WakeMeter } from '../systems/wakeMeter';
+import { InteriorSpots } from './interior/interiorSpots';
+import { GrandpaSleeper } from './interior/grandpaSleeper';
+import { InteriorGuidance } from './interior/interiorGuidance';
+import { IndoorGait } from '../entities/gait';
+import { scaleNoise } from '../systems/noise';
+import { claimFirstHouse } from '../systems/firstHouse';
+import { showHouseCard } from '../ui/houseCard';
+import { mountGaitBadge } from '../ui/gaitBadge';
 import { setFade } from '../ui/fade';
 import lightingJson from '../data/lighting.json';
-
-type Spot = 'gift' | 'cookies' | 'exit' | 'letter';
 
 /** What the exterior passes on scene:push. */
 export interface InteriorParams {
@@ -63,26 +67,24 @@ export class InteriorScene implements Scene {
   private props!: InteriorProps;
   private hazards: ApartmentHazardsView | null = null;
   private wakeUi!: WakeMeterUi;
-  private grandpaWake: WakeMeter | null = null;
-  private grandpaUi: WakeMeterUi | null = null;
-  private grandpaPos: { x: number; z: number } | null = null;
-  private grandpaCooldown = 0;
+  private grandpa: GrandpaSleeper | null = null;
   private pops!: WorldPops;
   private hint!: ReturnType<typeof mountHintToast>;
   private objectives!: ReturnType<typeof mountObjectives>;
+  private guidance!: InteriorGuidance;
+  private gaitBadge!: ReturnType<typeof mountGaitBadge>;
+  private gait!: IndoorGait;
+  /** The first-house card is due: shown as soon as Santa has landed, before he can be moved. */
+  private cardDue = false;
+  private closeCard: (() => void) | null = null;
   private modals!: InteriorModals;
-  private hp = { hp: 5, max: 5 };
   private letter!: Letter;
-  private objective = '';
-  private nag = 0;
-  private hiddenIn: string | null = null;
   private cam!: InteriorCamera;
   private arrow!: ObjectiveArrow;
   private debugView: ReturnType<typeof mountInteriorDebug> | null = null;
   private spawn = { x: 0, z: 0 };
   private pose!: SantaPose;
-  private spot: Spot | null = null;
-  private cookiesEaten = false;
+  private spots!: InteriorSpots;
   private cleanups: (() => void)[] = [];
 
   get camera(): THREE.Camera {
@@ -118,7 +120,8 @@ export class InteriorScene implements Scene {
     this.puffs = new Puffs();
     this.three.add(this.puffs.mesh);
     this.player = new Player(modPlayerConfig(ctx.config.player, ctx.progress.mods), this.plan.grid, ctx.assets, ctx.bus, this.puffs, this.spawn.x, this.spawn.z);
-    this.player.tiptoeFraction = C.player.tiptoeFraction;
+    this.gait = new IndoorGait(C.player);
+    this.player.gait = this.gait;
     this.three.add(this.player.root);
     // Enter on the whole house (centred), then zoom in to Santa (skipped by moving / tapping).
     this.cam.start();
@@ -128,20 +131,13 @@ export class InteriorScene implements Scene {
     this.flow = new InteriorFlow(ctx.bus, p.houseId, C.flow);
     this.pose = new SantaPose(this.flow, this.player, this.built.fire, this.spawn, C.flow.dropHeight, (x, z, y) => this.props.soot.emit(x, z, 12, 0, 0, y));
     const bed = this.built.bed;
-    this.stealth = new InteriorStealth(ctx, this.three, this.plan, C, { ...this.p, tiptoeSpeed: ctx.config.player.runSpeed * C.player.tiptoeFraction, bed: { x: bed.x, y: 0.5, z: bed.z, rotY: bed.rotY }, wakeMul: p.easy ? C.easy.wakeMul : 1 }, seededRng(`${seed}:ai`));
+    // Upgraded run speed moves the gaits, so the noise thresholds and the hiding speed move with it.
+    const runSpeed = this.player.motion.cfg.runSpeed;
+    const cfg = { ...C, noise: scaleNoise(C.noise, runSpeed / ctx.config.player.runSpeed) };
+    this.stealth = new InteriorStealth(ctx, this.three, this.plan, cfg, { ...this.p, tiptoeSpeed: runSpeed * C.player.tiptoeFraction, bed: { x: bed.x, y: 0.5, z: bed.z, rotY: bed.rotY }, wakeMul: p.easy ? C.easy.wakeMul : 1 }, seededRng(`${seed}:ai`));
     this.props = new InteriorProps(this.three, this.built, this.plan, C, ctx.assets, this.spawn);
     this.wakeUi = new WakeMeterUi(ctx.ui, C.text.wake);
-    if (t.grandpa) {
-      const gx = t.grandpa[0] + 0.5;
-      const gz = t.grandpa[1] + 0.5;
-      this.grandpaPos = { x: gx, z: gz };
-      this.grandpaWake = createGrandpaWake(gx, gz);
-      this.grandpaUi = new WakeMeterUi(ctx.ui, C.text.wake);
-      const gm = ctx.assets.create('grandpa');
-      gm.root.position.set(gx, 0.08, gz);
-      gm.root.rotation.y = Math.PI;
-      this.three.add(gm.root);
-    }
+    if (t.grandpa) this.grandpa = new GrandpaSleeper(ctx, this.three, C.text.wake, t.grandpa[0] + 0.5, t.grandpa[1] + 0.5);
     this.pops = new WorldPops(ctx.ui);
     if (t.cats.length > 0 || t.speakers.length > 0) {
       this.hazards = new ApartmentHazardsView(ctx.bus, t, ctx.assets, this.pops, (x, z) => this.plan.grid.isSolid(x, z));
@@ -153,18 +149,29 @@ export class InteriorScene implements Scene {
       houseId: p.houseId, letter: this.letter, gifts: pickerGifts(this.letter, seed), seed, bed: { x: bed.x, z: bed.z },
       onGift: (g) => this.placeGift(g),
     }, this.stealth, this.pops);
-    if (!ctx.tutorial.wants('tiptoe')) this.hint.show(ctx.inputMode.kind === 'touch' ? C.text.hintTouch : C.text.hintKeys, 5);
+    this.guidance = new InteriorGuidance(C, this.flow, this.stealth, this.props, this.pops, this.hint, this.objectives, this.built.drop);
+    this.gaitBadge = mountGaitBadge(ctx.ui, ctx.inputMode, C.text.gait);
+    this.cardDue = claimFirstHouse(ctx.progress.data.tutorial, ctx.settings().showHints, () => ctx.progress.persist());
+    if (!this.cardDue && !ctx.tutorial.wants('tiptoe')) this.hint.show(ctx.inputMode.kind === 'touch' ? C.text.hintTouch : C.text.hintKeys, 5);
+    this.spots = new InteriorSpots({
+      ctx, plan: this.plan, built: this.built, flow: this.flow, stealth: this.stealth, player: this.player, props: this.props,
+      modals: this.modals, pops: this.pops, pose: this.pose, spawn: this.spawn, houseId: p.houseId, letterId: this.letter.id,
+    });
     const bus = ctx.bus;
     this.cleanups.push(
-      bus.on('input:interact', () => this.interact()),
+      bus.on('input:interact', () => this.spots.interact()),
       bus.on('interior:kidWoke', () => this.modals.kidWoke()),
-      bus.on('player:health', (h) => (this.hp = h)),
+      bus.on('player:health', (h) => (this.spots.hp = h)),
       bus.on('interior:giftPlaced', () => {
         this.props.giftLanded();
         if (!ctx.tutorial.wants('exit')) this.hint.show(C.text.exitReady, 3);
       }),
       bus.on('interior:exit', ({ houseId }) => bus.emit('scene:pop', { result: { houseId } })),
     );
+    // Ctrl also toggles the gait, and Ctrl+W can't be blocked: ask before the tab closes.
+    const guard = (e: BeforeUnloadEvent) => { if (ctx.input.ctrlHeld) e.preventDefault(); };
+    window.addEventListener('beforeunload', guard);
+    this.cleanups.push(() => window.removeEventListener('beforeunload', guard));
     setFade(ctx.ui, 1);
     if (ctx.debug) {
       this.debugView = mountInteriorDebug(ctx.debug, bus, this.three, this.stealth, this.flow, this.player, { template: t.id, seed, drop: this.built.drop }, this.modals);
@@ -173,49 +180,6 @@ export class InteriorScene implements Scene {
 
   controllable(): boolean {
     return this.modals.active || (this.flow.controllable && !this.stealth.locked);
-  }
-
-  /** The closest usable thing in range, if Santa can use it now. */
-  private nearest(): Spot | null {
-    const { x, z } = this.player, r = INTERIOR.interact.range;
-    const d = (p: { x: number; z: number }) => Math.hypot(p.x - x, p.z - z);
-    const cands: [Spot, number][] = [];
-    if (this.flow.canReadLetter) cands.push(['letter', d(this.plan.letter)]);
-    if (this.flow.canPlaceGift) cands.push(['gift', d(this.built.drop)]);
-    if (this.flow.exitActive) cands.push(['exit', d(this.spawn)]);
-    const c = this.plan.cookies;
-    if (c && !this.cookiesEaten) cands.push(['cookies', d(c)]);
-    const ok = cands.filter(([, dist]) => dist <= r).sort((a, b) => a[1] - b[1]);
-    return ok[0]?.[0] ?? null;
-  }
-
-  private setSpot(s: Spot | null): void {
-    if (s === this.spot) return;
-    this.spot = s;
-    this.ctx.bus.emit('interact:prompt', s ? (s === 'cookies' && this.plan.template.plumCake ? { label: 'Plum cake', key: 'E' } : { ...INTERIOR.text.prompts[s] }) : null);
-  }
-
-  private interact(): void {
-    if (!this.flow.controllable || this.stealth.locked || !this.spot) return;
-    const bus = this.ctx.bus;
-    if (this.spot === 'letter' && this.flow.readLetter()) {
-      this.props.letterRead();
-      this.modals.openLetter();
-      bus.emit('interior:letterRead', { houseId: this.p.houseId, letterId: this.letter.id });
-    } else if (this.spot === 'gift' && this.flow.canPlaceGift) {
-      this.modals.openPicker();
-    } else if (this.spot === 'cookies') {
-      this.cookiesEaten = true;
-      const c = this.plan.cookies!;
-      bus.emit('player:healed', { amount: this.ctx.progress.mods.getInt('heal.cookies', INTERIOR.cookies.heal), source: 'milk_cookies' });
-      this.props.eatCookies();
-      const T = INTERIOR.text, full = this.hp.hp >= this.hp.max;
-      const joke = this.plan.template.plumCake ? 'Ammamma’s plum cake! Respect.' : T.cookiePops[Math.floor(Math.random() * T.cookiePops.length)]!;
-      this.pops.show(`${joke} ${full ? '' : `(${T.cookieHeal})`}`.trim(), c.x, c.y + 0.5, c.z);
-    } else if (this.spot === 'exit' && this.flow.climb()) {
-      this.pose.startClimb();
-    }
-    this.setSpot(null);
   }
 
   /** The gift is chosen at the tree: record it (right or wrong, no penalty) and put it down. */
@@ -235,33 +199,25 @@ export class InteriorScene implements Scene {
     return { x: this.built.fire.x, y: 0.8, z: this.built.fire.z };
   }
 
-  /** Objective chain, the "Hidden" pop, and the nudge when Santa reaches the tree without the letter. */
-  private updateGuidance(dt: number): void {
-    const f = this.flow, st = this.stealth, T = INTERIOR.text;
-    if (f.objective !== this.objective) {
-      this.objective = f.objective;
-      this.objectives.set(f.objective);
-    }
-    if (st.hiddenIn !== this.hiddenIn) {
-      this.hiddenIn = st.hiddenIn;
-      this.props.setHidden(st.hiddenIn);
-      if (st.hiddenIn) this.pops.show(T.hidden, this.player.x, 1.7, this.player.z);
-    }
-    this.nag = Math.max(0, this.nag - dt);
-    const d = this.built.drop;
-    if (f.phase === 'sneak' && !f.letterRead && this.nag <= 0 && Math.hypot(d.x - this.player.x, d.z - this.player.z) <= INTERIOR.interact.range) {
-      this.nag = 6;
-      this.hint.show(T.letterFirst, 3);
-    }
+  private openCard(): void {
+    this.cardDue = false;
+    this.spots.clear();
+    const T = INTERIOR.text.card;
+    this.closeCard = showHouseCard(this.ctx.ui, this.ctx.input, this.ctx.pause, {
+      title: T.title, body: this.ctx.inputMode.kind === 'touch' ? T.touch : T.keys, button: T.button,
+    });
   }
 
   /** The world: Santa, the parent, noise, the kid. Frozen while a modal (letter, gift picker, dialogue) is open. */
   private simulate(dt: number, t: number): void {
     const f = this.flow, st = this.stealth;
     f.update(dt);
+    // The card pauses the game from here: the room and the dawn clock wait for it.
+    if (this.cardDue && f.controllable) return this.openCard();
     const controlled = f.controllable && !st.locked;
     this.player.update(dt, this.ctx.input, this.rig, controlled);
     this.pose.update();
+    this.gaitBadge.set(this.gait.walking);
     this.puffs.update(dt);
     const inRoom = f.phase === 'sneak' || f.phase === 'placing' || f.phase === 'ready';
     st.update(dt, t, this.player, this.rig.camera, inRoom);
@@ -272,42 +228,24 @@ export class InteriorScene implements Scene {
       const toy = this.plan.toys.find((x) => x.x === n.x && x.z === n.z);
       if (toy) this.props.squeak(toy.id);
     }
-    this.grandpaCooldown = Math.max(0, this.grandpaCooldown - dt);
-    if (this.grandpaWake && this.grandpaPos && inRoom) {
-      this.grandpaWake.update(dt);
-      for (const n of st.heard) {
-        if (this.grandpaWake.hear(n)) break;
-      }
-      if (this.grandpaWake.woke && this.grandpaCooldown <= 0 && !this.modals.active) {
-        this.grandpaCooldown = 6;
-        const gp = this.grandpaPos;
-        this.modals.openGrandpa((outcome) => {
-          const fx = grandpaTalkWake(outcome);
-          this.grandpaWake?.sleep(fx.resetTo);
-          this.pops.show(fx.pop, gp.x, 1.8, gp.z);
-          if (fx.wanted > 0) this.ctx.bus.emit('wanted:add', { amount: fx.wanted, source: 'grandpa' });
-        });
-      }
-    }
+    this.grandpa?.update(dt, st.heard, inRoom, this.modals, this.pops);
     this.props.update(dt, t, { px: this.player.x, pz: this.player.z, canPlace: f.canPlaceGift, exitActive: f.exitActive, placeU: f.phase === 'placing' ? f.u : 1 });
-    this.updateGuidance(dt);
+    this.guidance.update(dt, this.player.x, this.player.z);
     this.built.santaLight.position.set(this.player.x, INTERIOR.lights.santa.height, this.player.z);
-    this.setSpot(controlled ? this.nearest() : null);
+    this.spots.update(controlled);
   }
 
   update(dt: number, t: number): void {
     const f = this.flow, st = this.stealth;
     this.modals.update(dt);
     if (this.modals.active) {
-      this.setSpot(null);
+      this.spots.clear();
       st.idle(dt, this.rig.camera);
     } else this.simulate(dt, t);
     const bed = this.built.bed, w = st.wake;
     this.wakeUi.update(w.value, w.state, bed.x, INTERIOR.wake.markHeight, bed.z, this.rig.camera);
     this.ctx.audio.setWake(w.value);
-    if (this.grandpaUi && this.grandpaWake && this.grandpaPos) {
-      this.grandpaUi.update(this.grandpaWake.value, this.grandpaWake.state, this.grandpaPos.x, 1.65, this.grandpaPos.z, this.rig.camera);
-    }
+    this.grandpa?.draw(this.rig.camera);
     this.pops.update(dt, this.rig.camera);
     this.cam.update(dt, this.player);
     this.rig.update(dt);
@@ -325,16 +263,18 @@ export class InteriorScene implements Scene {
     disposeObject(this.three);
     for (const c of this.cleanups) c();
     this.cleanups = [];
-    this.setSpot(null);
+    this.spots.clear();
     this.debugView?.dispose();
     this.stealth.dispose();
     this.props.dispose();
     this.hazards?.dispose();
     this.hazards = null;
     this.wakeUi.dispose();
-    this.grandpaUi?.dispose();
-    this.grandpaUi = null;
-    this.grandpaWake = null;
+    this.grandpa?.dispose();
+    this.grandpa = null;
+    this.closeCard?.();
+    this.closeCard = null;
+    this.gaitBadge.dispose();
     this.pops.dispose();
     this.hint.dispose();
     this.objectives.dispose();

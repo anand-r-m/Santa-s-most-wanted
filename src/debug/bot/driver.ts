@@ -189,11 +189,11 @@ export class Driver {
 
   // --- movement ---
   /** Push the stick toward a world point for this frame. */
-  steer(x: number, z: number): void {
+  steer(x: number, z: number, push = 1): void {
     const b = body(this.g);
     if (!b) return this.stick.release();
     const dx = x - b.player.x, dz = z - b.player.z;
-    const len = Math.hypot(dx, dz) || 1;
+    const len = (Math.hypot(dx, dz) || 1) / (this.touch ? push : 1); // keys have no half push
     this.stick.set((dx * b.rig.right.x + dz * b.rig.right.z) / len, (dx * b.rig.forward.x + dz * b.rig.forward.z) / len);
   }
 

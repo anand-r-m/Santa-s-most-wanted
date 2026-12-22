@@ -27,6 +27,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EventBus } from './core/events';
 import { Input, attachKeyboard } from './core/input/input';
+import { attachMouse } from './core/input/mouse';
 import { Loop } from './core/loop';
 import { InputMode } from './core/input/mode';
 import { Pause } from './core/pause';
@@ -99,6 +100,7 @@ async function boot(): Promise<void> {
   const bus = new EventBus();
   const input = new Input();
   attachKeyboard(input);
+  attachMouse(input);
   const view = new View(document.getElementById('game')!, config.render);
   const mobile = isMobile();
   const pause = new Pause();

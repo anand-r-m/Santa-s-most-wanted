@@ -75,7 +75,6 @@ describe('Reindeer Charge', () => {
     r.step({ ability: 1 });
     expect(r.sim.charge).not.toBeNull();
     const before = r.health.hp;
-    // @ts-expect-error private: exercised on purpose
     expect(r.sim.hurtSanta(2, 0, 0, 0, 'swipe', [])).toBe(false);
     expect(r.health.hp).toBe(before);
   });

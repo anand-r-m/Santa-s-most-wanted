@@ -41,7 +41,7 @@ async function sneakTo(d: Driver, x: number, z: number, stop: () => boolean): Pr
         d.stop();
       } else {
         if (!ahead) held = 0;
-        d.steer(wp[0], wp[1]);
+        d.steer(wp[0], wp[1], inside ? 0.7 : 1); // indoors: tiptoe
       }
       await d.frame();
     }
@@ -102,7 +102,7 @@ const night = (difficulty: DifficultyId): Scenario => ({
     let duels = 0, spotted = 0;
     const offs = [d.g.bus.on('duel:start', () => duels++), d.g.bus.on('player:spotted', () => spotted++)];
     const state = d.exterior!.region.system.state, start = d.dawn()!;
-    let left = start, end = '';
+    let left = start;
     d.step('the night');
     try {
       while (!over(d)) {
@@ -126,12 +126,12 @@ const night = (difficulty: DifficultyId): Scenario => ({
         }
         await d.frame();
       }
-      end = d.find('.arrest-screen') ? 'arrested' : d.find('.region-card.fail') ? 'dawn broke' : 'finished';
+      d.note = d.find('.arrest-screen') ? 'arrested' : d.find('.region-card.fail') ? 'dawn broke' : 'finished';
     } finally {
       for (const o of offs) o();
     }
     const done = state.delivered;
-    d.note = `${end}: ${done}/${state.targets.length} delivered in ${Math.round(start - left)} s (${Math.round(left)} s to dawn) · spotted ${spotted} · duels ${duels}`;
+    d.note += `: ${done}/${state.targets.length} delivered in ${Math.round(start - left)} s (${Math.round(left)} s to dawn) · spotted ${spotted} · duels ${duels}`;
     d.g.bus.emit('settings:changed', { difficulty: 'normal' });
     d.expect(d.failures().length === 0 && d.errors.length === 0, 'no recorded failures');
   },

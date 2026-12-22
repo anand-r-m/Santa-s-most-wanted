@@ -14,7 +14,10 @@
     "bloomStrength": 0.3
   },
   "player": {
-    "tiptoeFraction": 0.42
+    "tiptoeFraction": 0.42,
+    "walkFraction": 0.62,
+    "walkPush": 0.75,
+    "walkPushHysteresis": 0.07
   },
   "walls": {
     "backHeight": 2.4,
@@ -76,15 +79,15 @@
     "range": 1.5
   },
   "noise": {
-    "silentBelow": 0.4,
-    "runAbove": 3.2,
+    "silentBelow": 2.6,
+    "runAbove": 2.7,
     "walk": {
       "radius": 1.0,
       "interval": 0.5
     },
     "run": {
-      "radius": 2.6,
-      "interval": 0.3
+      "radius": 2.0,
+      "interval": 0.4
     },
     "dashRadius": 4.5,
     "toy": {
@@ -98,7 +101,7 @@
     "hearing": 1.8,
     "amounts": {
       "walk": 0.015,
-      "run": 0.08,
+      "run": 0.045,
       "dash": 0.18,
       "toy": 0.35
     },
@@ -144,8 +147,8 @@
       "awake": "AWAKE!",
       "woke": "!!"
     },
-    "hintKeys": "Shhh\u2026 toys squeak. Hold C to tiptoe, hide behind furniture, hold Tab for the map",
-    "hintTouch": "Shhh\u2026 toys squeak. Push the stick gently to tiptoe, hide behind furniture, hold MAP to see the house",
+    "hintKeys": "Shhh\u2026 toys squeak. You tiptoe; C walks (louder). Hide behind furniture, hold Tab for the map",
+    "hintTouch": "Shhh\u2026 toys squeak. A light push tiptoes. Hide behind furniture, hold MAP to see the house",
     "exitReady": "Gift placed! Back up the chimney",
     "letterFirst": "Read the kid's letter first (bedside table)",
     "hidden": "Hidden",
@@ -155,6 +158,18 @@
       "escape": "Escape up the chimney"
     },
     "peek": "MAP",
+    "gait": {
+      "tiptoe": "\ud83e\udd2b Tiptoeing",
+      "walk": "\ud83d\udc63 Walking",
+      "silent": "silent",
+      "loud": "loud"
+    },
+    "card": {
+      "title": "Shhh\u2026",
+      "keys": "Inside, noise wakes kids. You're tiptoeing \u2014 stay quiet. Press C to walk faster (louder). Toys squeak. Hide in the glowing spots if the parent comes.",
+      "touch": "Inside, noise wakes kids. You're tiptoeing \u2014 stay quiet. Push the stick all the way to walk faster (louder). Toys squeak. Hide in the glowing spots if the parent comes.",
+      "button": "Got it"
+    },
     "cookiePops": [
       "Oat milk. Respect.",
       "These are store-bought, Karen.",

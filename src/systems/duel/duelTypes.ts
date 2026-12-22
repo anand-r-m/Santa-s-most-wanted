@@ -14,6 +14,16 @@ export interface SantaBody {
   drive?(vx: number, vz: number): void;
 }
 
+/** What an enemy projectile carries. */
+export interface FormData {
+  damage: number;
+  kind: string;
+  net: number;
+  knockback: number;
+  /** The attack that threw it (perfect dodge counts once per attack). */
+  attack: number;
+}
+
 export type DuelOutcome = 'win' | 'lose' | 'escape';
 
 export type DuelEvent =
@@ -38,6 +48,10 @@ export type DuelEvent =
   | { type: 'hook'; x: number; z: number; interrupted: boolean }
   /** Diplomatic Immunity: a lost duel became an escape with 1 cookie. */
   | { type: 'saved' }
+  /** A dash i-frame beat an attack: "Perfect!". */
+  | { type: 'perfect'; x: number; z: number }
+  /** Christmas Spirit spent: the Reindeer Stampede cinematic starts. */
+  | { type: 'stampede' }
   | { type: 'bossPhase'; phase: 1 | 2 | 3; bark: string }
   | { type: 'bossBark'; bark: string }
   | { type: 'pillarStun'; bark: string }
@@ -50,9 +64,11 @@ export interface DuelInput {
   escape: boolean;
   /** Any button / key press this frame (breaks a net). */
   mash: boolean;
+  /** Christmas Spirit (only does something when the meter is full). */
+  super: boolean;
 }
 
-export const NO_INPUT: DuelInput = { attack: false, ability: 0, escape: false, mash: false };
+export const NO_INPUT: DuelInput = { attack: false, ability: 0, escape: false, mash: false, super: false };
 
 export interface DuelSetup {
   cfg: DuelsConfig;
@@ -68,6 +84,9 @@ export interface DuelSetup {
   cooldownMul?: number;
   /** Duels Diplomatic Immunity can still save (lost duel → escape with 1 cookie). */
   saves?: number;
+  /** Christmas Spirit meter at the start (0..1) and the multiplier on every gain (difficulty). */
+  spiritStart?: number;
+  spiritGain?: number;
   /** True for the Krampus boss fight. */
   isBoss?: boolean;
   isSolid: (x: number, z: number) => boolean;

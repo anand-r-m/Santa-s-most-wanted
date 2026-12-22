@@ -87,7 +87,7 @@ describe('cottage_medium', () => {
 });
 
 describe('tuning defaults (playtest round 2)', () => {
-  it('parent: 3 m / 60° cone, 2–3 s pauses; kid: hearing 1.8, steps 0.015 / 0.08, toy 0.35, decay 0.05 after 2 s', () => {
+  it('parent: 3 m / 60° cone, 2–3 s pauses; kid: hearing 1.8, steps 0.015 / 0.045, toy 0.35, decay 0.05 after 2 s', () => {
     const par = ENEMIES.types.parent!;
     expect(par.vision.range).toBe(3);
     expect(par.vision.angleDeg).toBe(60);
@@ -96,7 +96,7 @@ describe('tuning defaults (playtest round 2)', () => {
     const W = INTERIOR.wake;
     expect(W.hearing).toBe(1.8);
     expect(W.amounts.walk).toBe(0.015);
-    expect(W.amounts.run).toBe(0.08);
+    expect(W.amounts.run).toBe(0.045);
     expect(W.amounts.toy).toBe(0.35);
     expect(W.decayPerSecond).toBe(0.05);
     expect(W.decayDelaySeconds).toBe(2);

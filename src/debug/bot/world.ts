@@ -41,6 +41,10 @@ export async function enterHouse(d: Driver, houseId: string): Promise<void> {
   await walkToHouse(d, houseId);
   await d.tap('interact');
   await d.until(() => d.on('interior') && d.interior!.flow.phase === 'sneak', 20000, 'inside the house');
+  // The very first house of a save opens with a card.
+  await d.wait(400);
+  if (d.find('.house-card-ok')) await d.click('.house-card-ok');
+  await d.until(() => !d.pauses().includes('house-card'), 3000, 'the first-house card to close');
 }
 
 export async function walkToSpot(d: Driver, spot: 'letter' | 'gift' | 'exit', p: { x: number; z: number }): Promise<void> {

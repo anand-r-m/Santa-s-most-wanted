@@ -5,7 +5,7 @@ import type { Action } from '../../core/input/input';
 
 const KEYS: Partial<Record<Action, string>> = {
   up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', attack: 'KeyJ', dash: 'ShiftLeft', ability1: 'Digit1', ability2: 'Digit2',
-  ability3: 'Digit3', interact: 'KeyE', pause: 'Escape', tiptoe: 'KeyC', peek: 'Tab',
+  ability3: 'Digit3', interact: 'KeyE', pause: 'Escape', tiptoe: 'KeyC', super: 'KeyQ', peek: 'Tab',
 };
 const KEY_NAMES: Record<string, string> = { Escape: 'Escape', Enter: 'Enter', Space: ' ', ShiftLeft: 'Shift', Tab: 'Tab', Backspace: 'Backspace' };
 
@@ -33,11 +33,11 @@ export const keyFor = (a: Action): string => {
   return k;
 };
 
-export function pointer(el: Element, type: string, touch: boolean, id: number, x?: number, y?: number): void {
+export function pointer(el: Element, type: string, touch: boolean, id: number, x?: number, y?: number, button = 0): void {
   const r = el.getBoundingClientRect();
   el.dispatchEvent(new PointerEvent(type, {
     bubbles: true, cancelable: true, composed: true, pointerId: id, pointerType: touch ? 'touch' : 'mouse', isPrimary: true,
-    clientX: x ?? r.x + r.width / 2, clientY: y ?? r.y + r.height / 2, button: 0,
+    clientX: x ?? r.x + r.width / 2, clientY: y ?? r.y + r.height / 2, button,
   }));
 }
 

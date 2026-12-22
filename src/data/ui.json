@@ -21,10 +21,19 @@
     },
     {
       "keys": [
+        "Click",
         "J",
         "Space"
       ],
       "label": "Attack",
+      "duelOnly": true
+    },
+    {
+      "keys": [
+        "Q",
+        "R-Click"
+      ],
+      "label": "Spirit",
       "duelOnly": true
     },
     {

@@ -16,6 +16,9 @@ export class DuelHud {
   private barkEl: HTMLElement | null = null;
   private barkLeft = 0;
   private phaseTag: HTMLElement | null = null;
+  private spirit: HTMLElement | null = null;
+  private spiritFill: HTMLElement | null = null;
+  private hint: HTMLElement | null = null;
 
   constructor(ui: UIRoot, text: DuelsConfig['text'], name: string, private maxHp: number, onEscape: () => void, isBoss = false) {
     this.layer = ui.layer('duel-hud');
@@ -51,6 +54,26 @@ export class DuelHud {
     this.moveLayer.append(this.move);
     this.setHp(maxHp);
     this.move.style.visibility = 'hidden';
+  }
+
+  /** The Christmas Spirit meter, under Santa's cookies. */
+  mountSpirit(label: string): void {
+    this.spiritFill = h('span', { class: 'duel-spirit-fill' });
+    this.spirit = h('div', { class: 'duel-spirit' }, this.spiritFill, h('span', { class: 'duel-spirit-label' }, label));
+    this.layer.append(this.spirit);
+  }
+
+  setSpirit(value: number): void {
+    if (!this.spirit || !this.spiritFill) return;
+    this.spiritFill.style.width = `${Math.min(1, Math.max(0, value)) * 100}%`;
+    this.spirit.classList.toggle('full', value >= 1);
+  }
+
+  /** A short note at the bottom centre; null hides it. */
+  setHint(text: string | null): void {
+    if (!this.hint) this.layer.append((this.hint = h('div', { class: 'duel-hint' })));
+    if (text) this.hint.textContent = text;
+    this.hint.classList.toggle('on', !!text);
   }
 
   setHp(hp: number): void {

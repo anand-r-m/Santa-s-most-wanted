@@ -31,8 +31,8 @@ export function freezesUi(pause: Pause): boolean {
   return FREEZING.some((r) => pause.has(r));
 }
 
-/** Pauses that are part of the show: the arrest report and the "Dawn broke" card keep their jingle, stamp and typewriter sounds. */
-const AUDIBLE: readonly string[] = ['arrest', 'card'];
+/** Pauses that are part of the show: the arrest report and the "Dawn broke" card keep their jingle, stamp and typewriter sounds; the first-house card keeps the music. */
+const AUDIBLE: readonly string[] = ['arrest', 'card', 'house-card'];
 
 export function silences(pause: Pause): boolean {
   return pause.list().some((r) => !AUDIBLE.includes(r));

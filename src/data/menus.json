@@ -36,21 +36,23 @@
     "close": "Back",
     "keyboard": [
       { "keys": ["W", "A", "S", "D"], "label": "Move (arrow keys too)" },
-      { "keys": ["Shift"], "label": "Dash / run" },
+      { "keys": ["Shift"], "label": "Dash (loud indoors)" },
       { "keys": ["E"], "label": "Interact: deliver, open, read" },
-      { "keys": ["C"], "label": "Tiptoe (inside houses)" },
+      { "keys": ["C"], "label": "Inside: toggle tiptoe / walk" },
       { "keys": ["Tab"], "label": "Hold: peek at the whole house" },
-      { "keys": ["J", "Space"], "label": "Attack (duels)" },
+      { "keys": ["Left click", "J", "Space"], "label": "Attack (duels)" },
+      { "keys": ["Right click", "Q"], "label": "Christmas Spirit super (duels)" },
       { "keys": ["1", "2", "3"], "label": "Abilities (duels)" },
       { "keys": ["Esc"], "label": "Pause" },
       { "keys": ["F"], "label": "Fullscreen" }
     ],
     "touch": [
-      { "icon": "🕹️", "label": "Left thumb: move. A gentle push tiptoes." },
+      { "icon": "🕹️", "label": "Left thumb: move. Indoors: light push tiptoes, full push walks." },
       { "icon": "💨", "label": "DASH: run, or dodge in duels" },
       { "icon": "🎁", "label": "USE: appears near chimneys, letters, gifts" },
       { "icon": "🍬", "label": "HIT: attack in duels" },
       { "icon": "1 2 3", "label": "Ability buttons (duels)" },
+      { "icon": "✨", "label": "Christmas Spirit: super, when the meter is full (duels)" },
       { "icon": "MAP", "label": "Hold: peek at the whole house" },
       { "icon": "II", "label": "Pause" }
     ]
@@ -74,7 +76,7 @@
         "icon": "🏠",
         "title": "Inside",
         "lines": [
-          { "text": "Tiptoe (hold C): squeaky toys and heavy feet wake the kid.", "touch": "Tiptoe (push the stick gently): squeaky toys and heavy feet wake the kid." },
+          { "text": "You tiptoe (silent). C walks: faster, louder. Toys squeak.", "touch": "A light push tiptoes (silent). A full push walks: louder. Toys squeak." },
           { "text": "Read the kid's letter, then pick the right gift at the tree.", "touch": "Read the kid's letter, then pick the right gift at the tree." },
           { "text": "Escape up the chimney. Hide from the grown-ups.", "touch": "Escape up the chimney. Hide from the grown-ups." }
         ]
@@ -84,7 +86,7 @@
         "title": "Duels",
         "lines": [
           { "text": "Caught by an agent? It's a duel. Dash through the glowing attacks.", "touch": "Caught by an agent? It's a duel. Tap DASH through the glowing attacks." },
-          { "text": "Chain hits into a combo and use your abilities (1, 2, 3).", "touch": "Chain hits into a combo and tap your abilities." },
+          { "text": "Left click to combo, 1, 2, 3 for abilities, Q or right-click for Christmas Spirit.", "touch": "Tap HIT to combo, use abilities, unleash Christmas Spirit when full." },
           { "text": "Cookies are your health. Out of cookies? You're arrested.", "touch": "Cookies are your health. Out of cookies? You're arrested." }
         ]
       }

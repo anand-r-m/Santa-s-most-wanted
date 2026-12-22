@@ -1,11 +1,16 @@
 /**
  * Santa's noise indoors. Pure logic: callers turn the returned Noise into a `noise:emitted` event, and
  * listeners decide whether they hear it with `hears()` from world/detection (distance ≤ noise radius + hearing).
- *   still → nothing · walk (tiptoe / gentle stick) → small radius, slow steps · run → bigger, faster steps
+ *   still or tiptoe → nothing · `walk` → the narrow band between · `run` (Santa's indoor walking gait) → footsteps
  *   dash → one big noise · stepping onto a toy → a big squeak (ToyField).
  */
 import type { Noise } from '../world/detection';
 import type { NoiseConfig } from './interiorConfig';
+
+/** The gait thresholds follow Santa's run speed (upgrades make him faster, not louder while tiptoeing). */
+export function scaleNoise(cfg: NoiseConfig, speedMul: number): NoiseConfig {
+  return { ...cfg, silentBelow: cfg.silentBelow * speedMul, runAbove: cfg.runAbove * speedMul };
+}
 
 export type Gait = 'still' | 'walk' | 'run' | 'dash';
 

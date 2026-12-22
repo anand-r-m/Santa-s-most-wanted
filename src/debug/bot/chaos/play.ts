@@ -6,7 +6,7 @@ import type { Plan, Point } from './goals';
 import type { Hands } from './hands';
 import type { Journal, Rand } from './log';
 
-const MODAL = '.pause-ui:not([hidden]), .arrest-screen, .region-card, .dialogue-layer.on, .riddle-layer.on, .gift-layer.on, .letter-layer.on, .home-modal, .ios-tip-ok';
+const MODAL = '.pause-ui:not([hidden]), .arrest-screen, .region-card, .dialogue-layer.on, .riddle-layer.on, .gift-layer.on, .letter-layer.on, .home-modal, .ios-tip-ok, .house-card-ok';
 
 export class Player {
   private next = 0;
@@ -117,7 +117,8 @@ export class Player {
     if (now < this.next) return;
     this.next = now + this.r.range(90, 320);
     const roll = this.r.next();
-    if (roll < (plan.duel === 'lose' ? 0.1 : 0.65)) this.hands.act('attack');
+    if (s.spirit.full && this.r.chance(0.3)) this.hands.act('super');
+    else if (roll < (plan.duel === 'lose' ? 0.1 : 0.65)) this.hands.act('attack');
     else if (roll < 0.75) this.hands.act('dash');
     else if (roll < 0.86) this.hands.act(this.r.pick(['ability1', 'ability2', 'ability3'] as const));
     else if (roll < 0.87) this.pause();

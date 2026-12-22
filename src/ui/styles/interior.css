@@ -85,3 +85,28 @@
 /* In a duel the chip sits above the ability bar, never over it (BUGS.md B18). */
 body:has(#ui.in-duel) .hint-chip { bottom: calc(var(--safe-bottom, 0px) + 104px); }
 @media (max-height: 500px) { body:has(#ui.in-duel) .hint-chip { bottom: calc(var(--safe-bottom, 0px) + 86px); } }
+
+/* Gait badge: under the Wanted pill, top-left. */
+.gait-layer { z-index: 5; }
+.gait-badge {
+  position: absolute; left: var(--safe-left); top: calc(var(--safe-top) + 92px); display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  background: rgba(15, 22, 48, 0.78); border-radius: 999px; padding: 4px 12px; font-weight: 900; font-size: 13px; color: var(--moon-blue);
+}
+.gait-badge.touch { left: calc(var(--safe-left) + 28px); top: calc(env(safe-area-inset-top, 0px) + 82px); font-size: 12px; }
+.gait-bars { display: inline-flex; align-items: flex-end; gap: 2px; }
+.gait-bars i { width: 4px; height: 6px; border-radius: 1px; background: var(--dusk-blue); }
+.gait-bars i:nth-child(2) { height: 9px; }
+.gait-bars i:nth-child(3) { height: 12px; }
+.gait-level { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+.gait-badge[data-gait='walk'] { color: var(--window-amber); }
+.gait-badge[data-gait='walk'] .gait-bars i:nth-child(-n + 2) { background: var(--fire-orange); }
+
+/* First-house card */
+#ui .house-card-layer { display: flex; align-items: center; justify-content: center; background: rgba(15, 22, 48, 0.7); z-index: 1500; pointer-events: auto; padding: 12px; }
+.house-card {
+  display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: min(480px, 92vw); max-height: 100%; overflow-y: auto;
+  padding: 22px 30px; border-radius: 18px; background: var(--deep-blue); box-shadow: 0 0 0 3px var(--dusk-blue); text-align: center;
+}
+.house-card-title { font-family: var(--font-display); font-size: 32px; color: var(--window-amber); }
+.house-card-body { margin: 0; font-size: 18px; line-height: 1.4; color: var(--snow); }
+@media (max-height: 500px) { .house-card { gap: 8px; padding: 14px 22px; } .house-card-title { font-size: 26px; } .house-card-body { font-size: 15px; } .house-card .btn { min-height: 48px; } }

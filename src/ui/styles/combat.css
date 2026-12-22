@@ -89,3 +89,17 @@
 .duel-escape.on { display: block; animation: prompt-bob 1s ease-in-out infinite; }
 .-pop.dmg span { animation-duration: 0.7s; }
 .world-pop.dmg span { background: var(--santa-red); color: var(--beard-white); font-family: var(--font-display); font-size: 20px; }
+
+/* Christmas Spirit: meter under Santa's cookies, the glowing super, "Perfect!", the first-time hint. */
+.duel-spirit { position: absolute; left: var(--safe-left); top: calc(var(--safe-top) + 84px); width: 150px; height: 16px; border-radius: 999px; background: rgba(15, 22, 48, 0.8); border: 3px solid var(--outline); overflow: hidden; box-sizing: border-box; }
+.hud.touch ~ .duel-hud .duel-spirit { left: calc(var(--safe-left) + 28px); top: calc(env(safe-area-inset-top, 0px) + 74px); width: 120px; }
+.duel-spirit-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(#FFE08A, #F2C94C); transition: width 0.15s; }
+.duel-spirit-label { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; letter-spacing: 1px; color: var(--beard-white); text-shadow: 0 1px 0 var(--night-navy), 0 0 3px var(--night-navy); }
+.duel-spirit.full { animation: spirit-glow 0.9s ease-in-out infinite; }
+.ab-super { filter: grayscale(1) brightness(0.6); opacity: 0.55; }
+.ab-super.ready { filter: none; opacity: 1; background: var(--gold); animation: spirit-glow 0.9s ease-in-out infinite; }
+.tc-super { font-size: 34px; animation: spirit-glow 0.9s ease-in-out infinite; }
+@keyframes spirit-glow { 0%, 100% { box-shadow: 0 0 6px 2px rgba(242, 201, 76, 0.6); } 50% { box-shadow: 0 0 20px 8px rgba(242, 201, 76, 0.95); } }
+.world-pop.perfect span { background: var(--gold); color: var(--cocoa-ink); font-family: var(--font-display); font-size: 22px; }
+.duel-hint { display: none; position: absolute; left: 50%; bottom: calc(var(--safe-bottom) + 96px); transform: translateX(-50%); width: max-content; max-width: 44vw; padding: 6px 14px; border-radius: 12px; border: 2px solid var(--outline); background: var(--kraft); color: var(--cocoa-ink); font-weight: 900; font-size: 14px; text-align: center; pointer-events: none; }
+.duel-hint.on { display: block; }

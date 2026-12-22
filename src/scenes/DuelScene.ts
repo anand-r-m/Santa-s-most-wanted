@@ -24,6 +24,8 @@ import { KRAMPUS_BARKS } from '../systems/duel/krampusBoss';
 import { ENEMIES } from './exterior/stealthLoop';
 import { DuelEnemyView } from './duel/duelEnemyView';
 import { mountDuelDebug } from './duel/duelDebug';
+import { Stampede } from './duel/stampede';
+import { SpiritHint } from './duel/spiritHint';
 import duelsJson from '../data/duels.json';
 import abilitiesJson from '../data/abilities.json';
 import lightingJson from '../data/lighting.json';
@@ -79,6 +81,8 @@ export class DuelScene implements Scene {
   private tele = new DuelTelegraph();
   private enemyView!: DuelEnemyView;
   private santaFlash!: HitFlash;
+  private stampede!: Stampede;
+  private spiritHint!: SpiritHint;
   private snow: Snow | null = null;
   private ui!: CombatUi;
   private hud!: DuelHud;
@@ -110,7 +114,7 @@ export class DuelScene implements Scene {
     const type = isBoss ? null : Object.values(ENEMIES.types).find((t) => t.duel === p.duelId);
     if (!isBoss && !type) throw new Error(`No enemy type has duel "${p.duelId}"`);
     const enemyModel = isBoss ? 'krampus' : type!.model;
-    await ctx.assets.preload([enemyModel, 'santa', ENEMIES.wrap.model]);
+    await ctx.assets.preload([enemyModel, 'santa', ENEMIES.wrap.model, Stampede.MODEL]);
 
     const presets = parseLighting(lightingJson);
     const preset = presets[p.lighting ?? ''] ?? presets.r1_night ?? Object.values(presets)[0]!;
@@ -137,6 +141,9 @@ export class DuelScene implements Scene {
     this.enemyView = new DuelEnemyView(ctx.assets, ENEMIES, enemyTypeForView, this.three, c - A.enemyStartDist, c);
     this.three.add(this.player.root, this.puffs.mesh, this.vfx.root, this.tele.root, this.abVfx.root);
 
+    this.stampede = new Stampede(ctx.assets, c, c, A.radius);
+    this.three.add(this.stampede.root);
+
     const pl = this.player;
     const mods = ctx.progress.mods;
     this.loadout = ctx.progress.loadout.filter(isAbilityId).slice(0, 3);
@@ -146,19 +153,23 @@ export class DuelScene implements Scene {
     this.sim = new DuelSim({
       cfg: this.cfg, def, combat, abilities: ABILITIES, health: p.health, isBoss,
       loadout: this.loadout, cooldownMul: mods.get('ability.cooldown', 1), saves: p.saves ?? 0,
+      spiritStart: mods.get('spirit.start', 0), spiritGain: mods.get('spirit.gain', 1),
       santa: { get x() { return pl.x; }, get z() { return pl.z; }, get facing() { return pl.motion.facing; }, set facing(f: number) { pl.motion.facing = f; },
         get invulnerable() { return pl.invulnerable; }, impulse: (vx, vz) => pl.motion.impulse(vx, vz), drive: (vx, vz) => { pl.motion.vx = vx; pl.motion.vz = vz; } },
       arena: { cx: c, cz: c, r: A.radius }, isSolid: (x, z) => grid.isSolid(x, z), rng: Math.random,
     });
 
-    this.ui = new CombatUi(ctx.ui, ctx.inputMode, ABILITIES, this.loadout);
+    this.ui = new CombatUi(ctx.ui, ctx.inputMode, ABILITIES, this.loadout, this.cfg.spirit.text.slot);
     this.hud = new DuelHud(ctx.ui, this.cfg.text, def.name, def.hp, () => (this.queue.escape = true), isBoss);
+    this.hud.mountSpirit(this.cfg.spirit.text.meter);
+    this.spiritHint = new SpiritHint(ctx, this.hud, this.cfg.spirit);
     this.pops = new WorldPops(ctx.ui);
     ctx.ui.el.classList.add('in-duel');
     const bus = ctx.bus;
     this.cleanups.push(
       () => ctx.ui.el.classList.remove('in-duel'),
       bus.on('input:attack', () => (this.queue.attack = true)),
+      bus.on('input:super', () => (this.queue.super = true)),
       bus.on('input:ability', ({ slot }) => (this.queue.ability = slot)),
       bus.on('input:interact', () => (this.queue.escape = true)),
     );
@@ -199,10 +210,13 @@ export class DuelScene implements Scene {
       gdt = 0; // melee hit-stop: everything freezes for a beat
     }
     const live = this.phase === 'fight';
-    this.player.update(gdt, input, this.rig, live && !sim.netted);
+    this.stampede.update(gdt, this.puffs);
+    this.player.update(gdt, input, this.rig, live && !sim.netted && !sim.stampede);
     if (live) {
       const q = this.queue;
       q.mash = input.pressed('attack') || input.pressed('dash') || input.pressed('interact') || input.pressed('ability1') || input.pressed('ability2') || input.pressed('ability3');
+      // A netted Santa is not `controlled`, so the Player sends no input:super: the super must still break the net.
+      if (input.pressed('super')) q.super = true;
       for (const e of sim.update(gdt, q)) this.onEvent(e);
     }
     this.queue = { ...NO_INPUT };
@@ -220,6 +234,10 @@ export class DuelScene implements Scene {
     this.hud.tick(dt);
     this.hud.setEscape(sim.escapeReady);
     this.hud.setNet(sim.netted);
+    const ready = this.phase === 'fight' && sim.spirit.full && !sim.stampede;
+    this.hud.setSpirit(sim.spirit.value);
+    this.ui.setSuper(sim.spirit.value, ready);
+    this.spiritHint.update(ready);
     const showMove = !!ai.move && (ai.state === 'windup' || ai.state === 'active');
     this.hud.setMove(showMove ? ai.move!.name : null, ai.state === 'active', ai.x, 2.6, ai.z, this.rig.camera);
     const slot = (id: string) => ({ remaining: cd.remaining(id), fraction: cd.fraction(id) });
@@ -323,6 +341,18 @@ export class DuelScene implements Scene {
         break;
       case 'stun':
         this.pops.show(tx.stunned, sim.ai.x, 2.8, sim.ai.z);
+        break;
+      case 'perfect':
+        this.pops.show(this.cfg.spirit.text.perfect, e.x, 2.6, e.z, 'perfect');
+        this.slow.start(this.cfg.spirit.dodgeSlow.seconds, this.cfg.spirit.dodgeSlow.scale);
+        bus.emit('audio:play', { id: 'counter_pop' });
+        break;
+      case 'stampede':
+        this.stampede.start(pl.x, pl.z, sim.ai.x, sim.ai.z, this.cfg.spirit.hitAt, this.cfg.spirit.cinematicSeconds);
+        this.ui.big(this.cfg.spirit.text.shout, this.cfg.spirit.cinematicSeconds);
+        if (!this.ctx.settings().reduceShake) this.rig.pulseZoom(JUICE.spotZoom.amount * 2, this.cfg.spirit.hitAt, this.cfg.spirit.cinematicSeconds - this.cfg.spirit.hitAt);
+        bus.emit('audio:play', { id: 'duel_whoosh' });
+        bus.emit('audio:play', { id: 'elf_chime' });
         break;
       case 'bossPhase':
         this.hud.setPhase(e.phase);

@@ -8,13 +8,13 @@
   "hints": [
     { "id": "move", "scope": "exterior", "after": 1, "text": "Move with WASD or the arrow keys. Hold SHIFT to run.", "touch": "Drag on the left to move. Push all the way to run." },
     { "id": "cones", "scope": "exterior", "on": "enemyNear", "text": "Stay out of the cones! Hide behind hedges, crates and sheds.", "touch": "Stay out of the cones! Hide behind hedges, crates and sheds." },
-    { "id": "tiptoe", "scope": "interior", "after": 1, "text": "Hold C to tiptoe: quiet feet wake nobody.", "touch": "Push the stick gently to tiptoe: quiet feet wake nobody." },
+    { "id": "tiptoe", "scope": "interior", "after": 1, "text": "You're tiptoeing: silent. Press C to walk (faster, louder).", "touch": "A light push tiptoes: silent. A full push walks (louder)." },
     { "id": "letter", "scope": "interior", "after": 8, "text": "Read the kid's letter first (E at the bedside table).", "touch": "Read the kid's letter first (tap ACT at the bedside table)." },
-    { "id": "toys", "scope": "interior", "on": "toy", "text": "Toys squeak! Walk around them or tiptoe.", "touch": "Toys squeak! Walk around them or tiptoe." },
+    { "id": "toys", "scope": "interior", "on": "toy", "text": "Toys squeak, even on tiptoe! Walk around them.", "touch": "Toys squeak, even on tiptoe! Walk around them." },
     { "id": "exit", "scope": "interior", "on": "giftPlaced", "text": "Gift placed. Escape up the chimney!", "touch": "Gift placed. Escape up the chimney!" },
     { "id": "riddle", "scope": "exterior", "on": "riddle", "seconds": 8, "text": "Beat the timer! A wrong answer makes the lock CLANG and the street hears it.", "touch": "Beat the timer! A wrong answer makes the lock CLANG and the street hears it." },
     { "id": "duel_dash", "scope": "duel", "on": "telegraph", "text": "Dash through the glowing attacks to dodge them.", "touch": "Tap DASH through the glowing attacks to dodge them." },
-    { "id": "duel_ability", "scope": "duel", "after": 3, "text": "Press 1, 2 or 3 to use an ability. They recharge.", "touch": "Tap an ability button. They recharge." },
+    { "id": "duel_ability", "scope": "duel", "after": 3, "text": "Left click hits. 1, 2 or 3 use abilities: they recharge.", "touch": "Tap HIT to attack. Ability buttons recharge." },
     { "id": "duel_escape", "scope": "duel", "after": 8.5, "text": "Losing? The ESCAPE button is ready.", "touch": "Losing? The ESCAPE button is ready." }
   ]
 }

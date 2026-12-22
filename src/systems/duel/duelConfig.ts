@@ -1,5 +1,6 @@
 /** data/duels.json: arena + timing + per-enemy stats and move lists. The Krampus boss (M12) is one more entry. */
 import { V, type Json } from '../../data/validate';
+import type { SpiritConfig } from './spirit';
 
 export type MoveKind = 'swipe' | 'charge' | 'volley' | 'net' | 'glare' | 'combo' | 'backup';
 const KINDS: MoveKind[] = ['swipe', 'charge', 'volley', 'net', 'glare', 'combo', 'backup'];
@@ -70,6 +71,7 @@ export interface DuelsConfig {
     hitShake: number; bigHitShake: number; damageNumberSeconds: number;
   };
   arenas: Record<string, ArenaTheme>;
+  spirit: SpiritConfig;
   text: Record<'vs' | 'santaName' | 'santaTitle' | 'skip' | 'victory' | 'defeat' | 'escape' | 'blind' | 'stunned' | 'netted' | 'miss' | 'decoy' | 'interrupted' | 'saved' | 'glare', string>;
   enemies: Record<string, DuelEnemyDef>;
 }
@@ -117,7 +119,24 @@ export function parseDuels(raw: Json, file = 'duels.json'): DuelsConfig {
       pauseSeconds: [pause[0]!, pause[1]!], moves,
     };
   }
-  return { timing, arena, arenas, text, enemies };
+  return { timing, arena, arenas, text, enemies, spirit: parseSpirit(v, o.spirit) };
+}
+
+function parseSpirit(v: V, raw: Json): SpiritConfig {
+  const o = v.obj(raw, 'spirit');
+  const g = v.obj(o.gain, 'spirit.gain'), ds = v.obj(o.dodgeSlow, 'spirit.dodgeSlow'), tx = v.obj(o.text, 'spirit.text');
+  const n = (k: string, min = 0, max?: number) => v.num(o[k], `spirit.${k}`, min, max);
+  const gain = (k: string) => v.num(g[k], `spirit.gain.${k}`, 0, 1);
+  const text = {} as SpiritConfig['text'];
+  for (const k of ['perfect', 'shout', 'meter', 'slot', 'hintDesktop', 'hintTouch'] as const) text[k] = v.str(tx[k], `spirit.text.${k}`);
+  const cinematicSeconds = n('cinematicSeconds', 0.1);
+  return {
+    gain: { hit: gain('hit'), perfectDodge: gain('perfectDodge'), hurt: gain('hurt') },
+    bossGainMul: n('bossGainMul'), damageFraction: n('damageFraction', 0, 1), bossDamageFraction: n('bossDamageFraction', 0, 1),
+    stunSeconds: n('stunSeconds'), knockback: n('knockback'), cinematicSeconds, hitAt: n('hitAt', 0, cinematicSeconds),
+    dodgeSlow: { seconds: v.num(ds.seconds, 'spirit.dodgeSlow.seconds', 0), scale: v.num(ds.scale, 'spirit.dodgeSlow.scale', 0.05, 1) },
+    hintSeconds: n('hintSeconds'), text,
+  };
 }
 
 function parseMove(v: V, raw: Json, p: string): MoveDef {

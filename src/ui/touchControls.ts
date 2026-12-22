@@ -27,6 +27,8 @@ const ARC: BtnDef[] = [
 const ATTACK_SIZE = 80;
 const ATTACK_RIGHT = 100;
 const ATTACK_BOTTOM = 84;
+/** Christmas Spirit: above the arc (centre from the bottom-right corner). CombatUi shows it when the meter is full. */
+const SUPER = { size: 72, right: 110, bottom: 262 };
 
 /** Floating joystick (lower-left zone) + thumb-arc action buttons + pause. Writes into Input only. */
 export function mountTouchControls(ui: UIRoot, input: Input, bus: EventBus, cfg: PlayerConfig, text: UiText): () => void {
@@ -97,6 +99,7 @@ export function mountTouchControls(ui: UIRoot, input: Input, bus: EventBus, cfg:
     };
     b.addEventListener('pointerup', up);
     b.addEventListener('pointercancel', up);
+    b.addEventListener('lostpointercapture', up); // a button that hides itself while held (super) must not stick
     b.addEventListener('contextmenu', (e) => e.preventDefault());
     return b;
   };
@@ -118,6 +121,9 @@ export function mountTouchControls(ui: UIRoot, input: Input, bus: EventBus, cfg:
     }
     layer.append(b);
   }
+  const superBtn = makeBtn('super', '🦌', SUPER.size, 'tc-gold tc-super duel-only tc-hidden');
+  placeFromCorner(superBtn, SUPER.size, SUPER.right, SUPER.bottom);
+  layer.append(superBtn);
   const pause = makeBtn('pause', text.touch.pause, 48, 'tc-kraft tc-pause');
   layer.append(pause);
 
@@ -128,6 +134,7 @@ export function mountTouchControls(ui: UIRoot, input: Input, bus: EventBus, cfg:
     input.setVirtualAxis(0, 0);
     for (const d of ARC) input.setVirtual(d.action, false);
     input.setVirtual('attack', false);
+    input.setVirtual('super', false);
     layer.remove();
   };
 }

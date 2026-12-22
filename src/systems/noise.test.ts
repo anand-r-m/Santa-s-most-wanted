@@ -33,7 +33,7 @@ describe('gait + footstep noise', () => {
   });
 
   it('walking makes small, sparse noises; running makes bigger, more frequent ones', () => {
-    const w = walk(new FootstepNoise(N), N.silentBelow + 0.5, 3);
+    const w = walk(new FootstepNoise(N), (N.silentBelow + N.runAbove) / 2, 3);
     const r = walk(new FootstepNoise(N), N.runAbove + 1, 3);
     expect(w.length).toBeGreaterThan(0);
     expect(r.length).toBeGreaterThan(w.length);

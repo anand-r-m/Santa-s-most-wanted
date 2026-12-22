@@ -12,6 +12,9 @@ const WEIGHTS: readonly (readonly [string, number])[] = [
   // Not game logic, or they need a real user gesture / end the run.
   ['.fs-btn, .crash-screen button, .context-lost button, .tc-btn', 0],
   ['.ios-tip-ok', 8],
+  ['.house-card-ok', 3],
+  ['.diff-card', 0.8],
+  ['.diff-start', 4],
   ['.set-reset', 0.15],
   ['.pause-ui .pause-panel .btn-primary', 6],
   ['.pause-ui .pause-settings', 1],

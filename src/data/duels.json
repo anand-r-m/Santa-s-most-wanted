@@ -31,6 +31,26 @@
     "r3_kerala": { "name": "Coconut Grove", "ground": "#1E3B33", "ring": "#F2C94C", "lanterns": 8, "lanternColor": "#E0468C", "stringLights": true, "villagers": 6 },
     "r4_pole": { "name": "Workshop Yard", "ground": "#A3B8DC", "ring": "#E12D39", "lanterns": 8, "lanternColor": "#FFB547", "stringLights": true, "villagers": 0 }
   },
+  "spirit": {
+    "gain": { "hit": 0.15, "perfectDodge": 0.35, "hurt": 0.15 },
+    "bossGainMul": 0.45,
+    "damageFraction": 0.4,
+    "bossDamageFraction": 0.2,
+    "stunSeconds": 2,
+    "knockback": 8,
+    "cinematicSeconds": 1.5,
+    "hitAt": 0.7,
+    "dodgeSlow": { "seconds": 0.25, "scale": 0.35 },
+    "hintSeconds": 5,
+    "text": {
+      "perfect": "Perfect!",
+      "shout": "REINDEER STAMPEDE!",
+      "meter": "SPIRIT",
+      "slot": "Stampede",
+      "hintDesktop": "Christmas Spirit is full! Press Q or right-click",
+      "hintTouch": "Christmas Spirit is full! Tap the glowing button"
+    }
+  },
   "text": {
     "vs": "VS",
     "santaName": "SANTA",

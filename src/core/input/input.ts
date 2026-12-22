@@ -18,7 +18,7 @@ export const KEY_BINDINGS: Record<string, Action> = {
   Digit1: 'ability1', Digit2: 'ability2', Digit3: 'ability3',
   KeyQ: 'super',
   KeyE: 'interact',
-  KeyC: 'tiptoe',
+  KeyC: 'tiptoe', ControlLeft: 'tiptoe', ControlRight: 'tiptoe',
   Tab: 'peek',
   Escape: 'pause',
   KeyG: 'debugGrid',
@@ -28,6 +28,7 @@ export const KEY_BINDINGS: Record<string, Action> = {
 export class Input {
   private keysDown = new Set<string>();
   private virtualDown = new Set<Action>();
+  private mouseDown = new Set<Action>();
   private pressedThisFrame = new Set<Action>();
   private virtualAxis = { x: 0, y: 0 };
   /** The game is paused: modal shortcuts (riddle, dialogue, letter) below the pause screen must not react. */
@@ -52,6 +53,23 @@ export class Input {
     else this.virtualDown.delete(a);
   }
 
+  /** Mouse buttons (core/input/mouse). */
+  setMouse(a: Action, down: boolean): void {
+    if (down && !this.mouseDown.has(a)) this.pressedThisFrame.add(a);
+    if (down) this.mouseDown.add(a);
+    else this.mouseDown.delete(a);
+  }
+
+  /** Ctrl is held: Ctrl+W (walking forward) would close the tab. */
+  get ctrlHeld(): boolean {
+    return this.keysDown.has('ControlLeft') || this.keysDown.has('ControlRight');
+  }
+
+  /** How far the touch stick is pushed, 0..1. */
+  stick(): number {
+    return Math.min(1, Math.hypot(this.virtualAxis.x, this.virtualAxis.y));
+  }
+
   /** Joystick vector, each component in [-1, 1] (y = up on screen). */
   setVirtualAxis(x: number, y: number): void {
     this.virtualAxis.x = x;
@@ -59,7 +77,7 @@ export class Input {
   }
 
   isDown(a: Action): boolean {
-    if (this.virtualDown.has(a)) return true;
+    if (this.virtualDown.has(a) || this.mouseDown.has(a)) return true;
     for (const code of this.keysDown) if (KEY_BINDINGS[code] === a) return true;
     return false;
   }
@@ -95,6 +113,7 @@ export class Input {
   releaseAll(): void {
     this.keysDown.clear();
     this.virtualDown.clear();
+    this.mouseDown.clear();
     this.virtualAxis.x = this.virtualAxis.y = 0;
   }
 }

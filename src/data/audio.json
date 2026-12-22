@@ -5,7 +5,7 @@
   "spatial": { "refDist": 3, "maxDist": 24, "rolloff": 1.7, "panRange": 10 },
   "duck": { "gain": 0.3, "attackSec": 0.2, "releaseSec": 0.9 },
   "footsteps": {
-    "tiptoeBelow": 1.9, "runAbove": 4.2,
+    "tiptoeBelow": 2.5, "runAbove": 4.2,
     "gaits": {
       "tiptoe": { "vol": 0.3, "stride": 0.7, "rate": 1.15 },
       "walk": { "vol": 0.6, "stride": 1.0, "rate": 1.0 },

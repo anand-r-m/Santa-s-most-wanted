@@ -6,6 +6,7 @@ import { screenToWorld } from '../core/input/joystick';
 import type { AssetRegistry, ModelInstance } from '../core/assets/registry';
 import type { Puffs } from '../render/particles/puffs';
 import type { PlayerConfig } from './playerConfig';
+import type { IndoorGait } from './gait';
 import { PlayerMotion, animWeights } from './playerMotion';
 
 export interface Basis {
@@ -24,8 +25,8 @@ export class Player {
   pose: { x: number; y: number; z: number; scale: number } | null = null;
   /** Attack / ability presses become bus events only in duels (the exterior has no combat). */
   combatEnabled = false;
-  /** Max speed as a fraction of run speed while tiptoeing (hold C). 1 = no tiptoe. */
-  tiptoeFraction = 1;
+  /** Set indoors: tiptoe / walk instead of running. */
+  gait: IndoorGait | null = null;
   private puffTimer = 0;
   private lastX: number;
   private lastZ: number;
@@ -59,9 +60,10 @@ export class Player {
     const m = this.motion;
     const a = controlled ? input.axis() : { x: 0, y: 0 };
     const dir = screenToWorld(a.x, a.y, basis.right, basis.forward);
-    if (controlled && this.tiptoeFraction < 1 && input.isDown('tiptoe')) {
-      dir.x *= this.tiptoeFraction;
-      dir.z *= this.tiptoeFraction;
+    if (controlled && this.gait) {
+      const k = this.gait.update(input);
+      dir.x *= k;
+      dir.z *= k;
     }
     if (controlled) {
       if (this.combatEnabled) {

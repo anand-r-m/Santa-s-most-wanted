@@ -65,8 +65,11 @@ export class CombatUi {
   private bigLayer: HTMLDivElement;
   private bigEl: HTMLDivElement;
   private bigTimer = 0;
+  private superSlot: HTMLElement | null = null;
+  private superValue = 0;
+  private superReady = false;
 
-  constructor(private ui: UIRoot, private mode: InputMode, private cfg: AbilitiesConfig, private loadout: AbilityId[]) {
+  constructor(private ui: UIRoot, private mode: InputMode, private cfg: AbilitiesConfig, private loadout: AbilityId[], private superLabel = '') {
     this.bigLayer = ui.layer('combat-big');
     this.bigEl = h('div', { class: 'combat-big-text' });
     this.bigLayer.append(this.bigEl);
@@ -91,6 +94,10 @@ export class CombatUi {
       this.badges.set(s.id, new Badge(slot, this.cfg.ui.readyFlashSeconds));
       this.bar.append(slot);
     }
+    this.superSlot = h('div', { class: 'ab-slot ab-super', 'data-slot': 'super' },
+      h('span', { class: 'ab-icon' }, '🦌'), h('span', { class: 'ab-label' }, this.superLabel), h('span', { class: 'key ab-key' }, 'Q'));
+    this.bar.append(this.superSlot);
+    this.setSuper(this.superValue, this.superReady);
     this.barLayer.append(this.bar);
   }
 
@@ -108,6 +115,18 @@ export class CombatUi {
       if (el) this.touchBadges.set(s.id, new Badge(el, this.cfg.ui.readyFlashSeconds));
       else this.touchBadges.delete(s.id);
     }
+  }
+
+  /** Christmas Spirit: the Q slot glows and the touch button appears only when the meter is full. */
+  setSuper(value: number, ready: boolean): void {
+    this.superValue = value;
+    this.superReady = ready;
+    this.superSlot?.classList.toggle('ready', ready);
+    this.touchSuper()?.classList.toggle('tc-hidden', !ready);
+  }
+
+  private touchSuper(): HTMLElement | null {
+    return this.ui.el.querySelector<HTMLElement>('.tc-btn[data-action="super"]');
   }
 
   /** `indoors`: attack + abilities greyed out. */
@@ -133,6 +152,7 @@ export class CombatUi {
 
   dispose(): void {
     this.offMode();
+    this.touchSuper()?.classList.add('tc-hidden');
     for (const b of this.touchBadges.values()) b.dispose();
     this.barLayer?.remove();
     this.bigLayer.remove();

@@ -1,6 +1,7 @@
 /** data/interior.json: parsing + types. */
 import { V, type Json } from '../data/validate';
 import type { Inset } from './deliveryConfig';
+import type { GaitSpeeds } from '../entities/gait';
 
 export interface PromptText { label: string; key: string }
 
@@ -39,7 +40,8 @@ export interface InteriorConfig {
   arrows: { size: number; unit: string; insetDesktop: Inset; insetTouch: Inset };
   /** Bloom is turned down indoors so the fire and lamps don't glare. */
   render: { bloomStrength: number };
-  player: { tiptoeFraction: number };
+  /** Indoor gaits: see entities/gait. */
+  player: GaitSpeeds;
   walls: { fade: { alpha: number; rate: number; pad: number; targetHeight: number }; backHeight: number; frontHeight: number; innerHeight: number; color: string; capColor: string; skirtColor: string };
   lights: { fire: PointLightDef; lamp: PointLightDef; santa: PointLightDef };
   /** Window panes + the pale floor patches the moon throws through them. */
@@ -61,6 +63,8 @@ export interface InteriorConfig {
   text: {
     prompts: { gift: PromptText; cookies: PromptText; exit: PromptText; letter: PromptText };
     wake: { zzz: string; asleep: string; stirring: string; awake: string; woke: string };
+    gait: { tiptoe: string; walk: string; silent: string; loud: string };
+    card: { title: string; keys: string; touch: string; button: string };
     peek: string; hintKeys: string; hintTouch: string; exitReady: string; letterFirst: string; hidden: string;
     objectives: { read: string; place: string; escape: string };
     cookiePops: string[]; cookieHeal: string; cookieFull: string;
@@ -108,7 +112,7 @@ export function parseInterior(raw: Json, file = 'interior.json'): InteriorConfig
     camera: { ...nums(o.camera, 'camera', ['zoom', 'boundsMargin', 'introSeconds', 'zoomRate', 'lookAhead', 'lookAheadRate'] as const, 0), fitMargin: v.num(v.obj(o.camera, 'camera').fitMargin, 'camera.fitMargin', 1) },
     arrows: { size: v.num(ar.size, 'arrows.size', 8), unit: v.str(ar.unit, 'arrows.unit'), insetDesktop: inset(ar.insetDesktop, 'arrows.insetDesktop'), insetTouch: inset(ar.insetTouch, 'arrows.insetTouch') },
     render: { bloomStrength: v.num(v.obj(o.render, 'render').bloomStrength, 'render.bloomStrength', 0) },
-    player: { tiptoeFraction: v.num(v.obj(o.player, 'player').tiptoeFraction, 'player.tiptoeFraction', 0.05, 1) },
+    player: nums(o.player, 'player', ['tiptoeFraction', 'walkFraction', 'walkPush', 'walkPushHysteresis'] as const),
     walls: {
       fade: nums(w.fade, 'walls.fade', ['alpha', 'rate', 'pad', 'targetHeight'] as const),
       ...nums(w, 'walls', ['backHeight', 'frontHeight', 'innerHeight'] as const, 0.05),
@@ -144,10 +148,15 @@ export function parseInterior(raw: Json, file = 'interior.json'): InteriorConfig
       wake: strs(t.wake, 'text.wake', ['zzz', 'asleep', 'stirring', 'awake', 'woke'] as const),
       ...strs(t, 'text', ['peek', 'hintKeys', 'hintTouch', 'exitReady', 'letterFirst', 'hidden', 'cookieHeal', 'cookieFull'] as const),
       cookiePops: v.arr(t.cookiePops, 'text.cookiePops').map((x, i) => v.str(x, `text.cookiePops[${i}]`)),
+      gait: strs(t.gait, 'text.gait', ['tiptoe', 'walk', 'silent', 'loud'] as const),
+      card: strs(t.card, 'text.card', ['title', 'keys', 'touch', 'button'] as const),
       kidTalk: strs(t.kidTalk, 'text.kidTalk', ['wake', 'scream', 'success', 'okay'] as const),
       objectives: strs(t.objectives, 'text.objectives', ['read', 'place', 'escape'] as const),
     },
   };
+  const pl = cfg.player;
+  if (pl.tiptoeFraction <= 0 || pl.walkFraction <= pl.tiptoeFraction || pl.walkFraction > 1) v.fail('player', 'needs 0 < tiptoeFraction < walkFraction <= 1');
+  if (pl.walkPush > 1 || pl.walkPushHysteresis >= pl.walkPush) v.fail('player.walkPush', 'needs hysteresis < walkPush <= 1');
   if (cfg.noise.walk.interval <= 0 || cfg.noise.run.interval <= 0) v.fail('noise', 'step intervals must be > 0');
   if (cfg.noise.runAbove <= cfg.noise.silentBelow) v.fail('noise.runAbove', 'must be > silentBelow');
   if (cfg.text.cookiePops.length === 0) v.fail('text.cookiePops', 'needs at least one line');
