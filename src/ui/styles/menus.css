@@ -66,3 +66,22 @@
 /* Everything animated inside the game layers stands still while the pause menu is open. */
 body.is-paused #ui *, body.is-paused #game * { animation-play-state: paused !important; }
 .set-sound-note { font-size: 14px; font-weight: 800; text-align: center; color: var(--cocoa-ink); background: var(--kraft-light); border-radius: 10px; padding: 6px 10px; }
+
+/* Difficulty: the New Game card and the Settings row (ui/home/difficultyPicker.ts). */
+.diff-panel { width: min(640px, 92vw); }
+.diff-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.diff-card { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border: 3px solid transparent; border-radius: 12px; background: var(--beard-white); color: var(--cocoa-ink); font-family: inherit; cursor: pointer; }
+.diff-card.sel { border-color: var(--holly-green); box-shadow: 0 4px 0 var(--pine-green); }
+.diff-card:focus-visible { outline: 3px solid var(--window-amber); outline-offset: 2px; }
+.diff-icon { font-size: 32px; line-height: 1; }
+.diff-name { font-family: var(--font-display); font-size: 24px; }
+.diff-desc { font-size: 13px; font-weight: 800; line-height: 1.25; text-align: center; }
+.diff-start { align-self: center; min-width: 180px; min-height: 48px; font-size: 22px; }
+.diff-opts { display: flex; gap: 6px; }
+.diff-opt { min-width: 66px; font-size: 16px; }
+@media (max-height: 500px) {
+  .diff-card { padding: 6px; }
+  .diff-icon { font-size: 24px; }
+  .diff-name { font-size: 19px; }
+  .diff-desc { font-size: 12px; }
+}

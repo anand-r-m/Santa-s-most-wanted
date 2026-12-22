@@ -82,6 +82,7 @@ export const rapidTaps: Scenario = {
       await d.until(() => d.on('home'), 10000, 'home');
       changes.length = 0;
       await d.click('.home-play', 8000, 4);
+      await d.click('.diff-start', 8000, 4);
       await d.until(() => d.on('intro'), 15000, 'the intro');
       once('PLAY', ['intro']);
       d.step('Skip intro');

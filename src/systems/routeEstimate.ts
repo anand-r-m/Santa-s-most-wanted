@@ -61,9 +61,49 @@ export function approachTiles(level: Level, houseId: string, range: number): Til
   return out;
 }
 
+/** Tiles a rooftop jump / zipline costs in the estimate: line up, press E, fly. */
+const JUMP_TILES = 8;
+
+/** Walking distance (tiles) from `from` to everywhere, crossing rooftop jumps (R2). Dijkstra on 8 neighbours, no corner cutting. */
+function distanceField(level: Level, from: Tile): Map<string, number> {
+  const g = level.grid, key = (x: number, z: number) => `${x},${z}`;
+  const links = new Map<string, Tile[]>();
+  const link = (a: Tile, b: Tile) => links.set(key(...a), [...(links.get(key(...a)) ?? []), b]);
+  for (const j of level.jumps) {
+    link(j.from, j.to);
+    if (!j.oneWay) link(j.to, j.from);
+  }
+  const dist = new Map<string, number>([[key(...from), 0]]);
+  const open: { t: Tile; d: number }[] = [{ t: from, d: 0 }];
+  while (open.length > 0) {
+    open.sort((a, b) => b.d - a.d);
+    const { t: [x, z], d } = open.pop()!;
+    if (d > dist.get(key(x, z))!) continue;
+    const go = (nx: number, nz: number, c: number) => {
+      if (d + c >= (dist.get(key(nx, nz)) ?? Infinity)) return;
+      dist.set(key(nx, nz), d + c);
+      open.push({ t: [nx, nz], d: d + c });
+    };
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      if ((!dx && !dz) || g.isSolid(x + dx, z + dz) || g.isSolid(x + dx, z) || g.isSolid(x, z + dz)) continue;
+      go(x + dx, z + dz, Math.hypot(dx, dz));
+    }
+    for (const [nx, nz] of links.get(key(x, z)) ?? []) go(nx, nz, JUMP_TILES);
+  }
+  return dist;
+}
+
 /** Shortest walk (tiles) from `from` to any approach tile of the house, or Infinity. */
 export function walkTo(level: Level, from: Tile, houseId: string, range: number): { length: number; at: Tile | null } {
   let best = { length: Infinity, at: null as Tile | null };
+  if (level.jumps.length > 0) {
+    const field = distanceField(level, from);
+    for (const t of approachTiles(level, houseId, range)) {
+      const d = field.get(`${t[0]},${t[1]}`) ?? Infinity;
+      if (d < best.length) best = { length: d, at: t };
+    }
+    return best;
+  }
   for (const t of approachTiles(level, houseId, range)) {
     const p = findPath(level.grid, from, t, 20000);
     if (p.length === 0) continue;

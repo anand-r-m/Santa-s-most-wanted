@@ -4,7 +4,9 @@ import type { Driver } from './driver';
 /** Home → PLAY → (skip the intro) → in Region 1 with control. */
 export async function playFromHome(d: Driver): Promise<void> {
   await d.until(() => d.flowName === 'home' && d.on('home'), 20000, 'the home screen');
+  const fresh = d.g.progress.needsIntro;
   await d.click('.home-play');
+  if (fresh) await d.click('.diff-start');
   await d.until(() => d.flowName === 'intro' || d.flowName === 'region', 8000, 'PLAY to leave home');
   if (d.flowName === 'intro') {
     await d.until(() => d.on('intro'), 15000, 'the intro scene');

@@ -3,6 +3,7 @@ import { h } from '../root';
 import { buildLogo } from '../logo';
 import { mountFrame } from './frame';
 import { bindNav, hoverFocus } from './nav';
+import { mountDifficultyPicker } from './difficultyPicker';
 import { mountLevelsPanel } from './levelsPanel';
 import { mountSettingsPanel } from './settingsPanel';
 import { mountHowToPlay } from '../menus/howToPlay';
@@ -87,7 +88,14 @@ export function mountHomeUi(ctx: GameContext, hooks: HomeHooks): HomeUi {
     hooks.onPlay(id);
   };
 
-  play.addEventListener('click', () => start(target.id));
+  // A new game asks for the difficulty first.
+  play.addEventListener('click', () => {
+    if (!P.needsIntro) return start(target.id);
+    open(() => mountDifficultyPicker(root, ctx.settings().difficulty, (difficulty) => {
+      ctx.bus.emit('settings:changed', { difficulty });
+      start(target.id);
+    }, closePanel));
+  });
   levels.addEventListener('click', () => open(() => ({ dispose: mountLevelsPanel(root, P, start, closePanel) })));
   loadout.addEventListener('click', () => open(() => ({
     dispose: mountLoadoutPanel(root, {
