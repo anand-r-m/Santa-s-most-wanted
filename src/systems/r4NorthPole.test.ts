@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadLevel } from '../world/levelLoader';
-import { ElfRescueSystem } from './elfRescue';
+import { ElfRescueSystem, setGateClosed } from './elfRescue';
+import { findPath } from '../world/pathfinding';
 import {
   BOSS_HOHOHO_STUN_SECONDS,
   KRAMPUS_BARKS,
@@ -32,6 +33,17 @@ describe('Region 4 — North Pole HQ', () => {
     expect(level.elves).toHaveLength(5);
     expect(level.elves.filter((e) => e.lock === 'riddle')).toHaveLength(2);
     expect(level.bossGate).not.toBeNull();
+  });
+
+  it('the closed yard gate blocks the only way into the yard; opening it clears the way (BUGS.md B09)', () => {
+    const l = loadLevel(r4Raw, 'r4_pole.json');
+    const yard = l.bossGate!.yardTile;
+    expect(findPath(l.grid, l.spawns.player, yard, 20000).length).toBeGreaterThan(0);
+    setGateClosed(l, true);
+    expect(findPath(l.grid, l.spawns.player, yard, 20000)).toHaveLength(0);
+    for (const e of l.elves) expect(findPath(l.grid, l.spawns.player, e.tile, 20000).length, e.id).toBeGreaterThan(0);
+    setGateClosed(l, false);
+    expect(findPath(l.grid, l.spawns.player, yard, 20000).length).toBeGreaterThan(0);
   });
 
   it('rescues all 5 elves and opens the workshop yard gate', () => {

@@ -4,7 +4,7 @@ import type { GameContext } from '../Scene';
 import type { Level } from '../../world/levelLoader';
 import type { Player } from '../../entities/player';
 import type { StealthLoop } from './stealthLoop';
-import { ElfRescueSystem } from '../../systems/elfRescue';
+import { ElfRescueSystem, setGateClosed } from '../../systems/elfRescue';
 
 interface ElfVisual {
   id: string;
@@ -117,9 +117,10 @@ export class NorthPoleView {
       new THREE.BoxGeometry(2.2, 1.4, 0.3),
       new THREE.MeshStandardMaterial({ color: '#E12D39', roughness: 0.5 }),
     );
-    gate.position.set(gx + 0.5, 0.7, gz + 0.5);
+    gate.position.set(gx, 0.7, gz + 0.5); // centred on the 2-tile gap (gx-1, gx)
     this.root.add(gate);
     this.gateMesh = gate;
+    setGateClosed(this.level, true); // the gate really blocks until every elf is free (BUGS.md B09)
   }
 
   private mountOverlay(): void {
@@ -190,6 +191,7 @@ export class NorthPoleView {
       this.showBanner(`Elf: "${done.elf.line}"`, 3.4);
       if (done.gateOpened && !this.gateOpened) {
         this.gateOpened = true;
+        setGateClosed(this.level, false);
         this.showBanner('All 5 elves rescued! Workshop yard gate is OPEN — head north!', 4.2);
       }
     }

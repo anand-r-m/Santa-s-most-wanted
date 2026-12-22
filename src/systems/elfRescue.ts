@@ -1,5 +1,17 @@
 /** Pure state machine for Region 4's 5 captured elves + workshop yard gate. */
-import type { ElfRescueDef } from '../world/levelLoader';
+import type { ElfRescueDef, Level } from '../world/levelLoader';
+
+/** The yard gate fills the 2-tile gap left of (and at) `bossGate.tile`. */
+export function gateTiles(level: Level): [number, number][] {
+  if (!level.bossGate) return [];
+  const [gx, gz] = level.bossGate.tile;
+  return [[gx - 1, gz], [gx, gz]];
+}
+
+/** Closed: the gate gap is solid (Santa and enemies can't enter the yard). Open: walkable again. */
+export function setGateClosed(level: Level, closed: boolean): void {
+  for (const [x, z] of gateTiles(level)) level.grid.setSolid(x, z, closed);
+}
 
 export class ElfRescueSystem {
   readonly rescued = new Set<string>();
