@@ -30,7 +30,7 @@ import { Input, attachKeyboard } from './core/input/input';
 import { Loop } from './core/loop';
 import { InputMode } from './core/input/mode';
 import { Pause } from './core/pause';
-import { freezesUi, togglePauseMenu } from './core/pauseRules';
+import { freezesUi, silences, togglePauseMenu } from './core/pauseRules';
 import { bindPausableTimers } from './core/pausableTimer';
 import { mountPauseMenu } from './ui/menus/pauseMenu';
 import { parsePlayer } from './entities/playerConfig';
@@ -169,8 +169,11 @@ async function boot(): Promise<void> {
   if (bot) (window as unknown as { __game: unknown }).__game = { bus, scenes, ctx, flow, progress };
   // Pause menu + a frozen game: no scene updates, no CSS animations, no sound while paused. Any scene change closes the menu.
   mountPauseMenu(ctx);
-  pause.onChange((p) => audio.mute(p));
-  pause.onReasons(() => document.body.classList.toggle('is-paused', freezesUi(pause)));
+  pause.onReasons(() => {
+    document.body.classList.toggle('is-paused', freezesUi(pause));
+    audio.mute(silences(pause));
+    input.frozen = pause.paused;
+  });
   bus.on('scene:change', () => pause.set('menu', false));
   if (debug) {
     (window as unknown as { __game: unknown }).__game = { bus, scenes, ctx, flow, progress }; // headless screenshots / frame timing

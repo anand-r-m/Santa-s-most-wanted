@@ -29,6 +29,8 @@ export class Input {
   private virtualDown = new Set<Action>();
   private pressedThisFrame = new Set<Action>();
   private virtualAxis = { x: 0, y: 0 };
+  /** The game is paused: modal shortcuts (riddle, dialogue, letter) below the pause screen must not react. */
+  frozen = false;
 
   keyDown(code: string): boolean {
     const a = KEY_BINDINGS[code];

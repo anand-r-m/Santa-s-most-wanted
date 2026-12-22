@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Pause } from './pause';
-import { freezesUi, canOpenPause, togglePauseMenu } from './pauseRules';
+import { freezesUi, silences, canOpenPause, togglePauseMenu } from './pauseRules';
 import { bindPausableTimers, pausableTimeout } from './pausableTimer';
 import { EventBus } from './events';
 import { SceneManager } from '../scenes/SceneManager';
@@ -124,5 +124,16 @@ describe('freezing the UI animations (BUGS.md S01)', () => {
     p.set('orientation', true);
     p.set('arrest', false);
     expect(seen).toEqual([['arrest'], ['arrest', 'orientation'], ['orientation']]);
+  });
+});
+
+describe('sound while paused (BUGS.md S10)', () => {
+  it('the arrest report and the dawn card keep their sounds; any other pause silences the game', () => {
+    const p = new Pause();
+    expect(silences(p)).toBe(false);
+    p.set('arrest', true);
+    expect(silences(p)).toBe(false);
+    p.set('orientation', true);
+    expect(silences(p)).toBe(true);
   });
 });

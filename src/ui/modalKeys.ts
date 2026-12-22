@@ -14,7 +14,7 @@ export function setAnswerHints(on: boolean): void {
  */
 export function bindModalKeys(input: Input, keys: Record<string, () => void>): () => void {
   const onKey = (e: KeyboardEvent) => {
-    if (e.repeat) return;
+    if (e.repeat || input.frozen) return;
     const fn = keys[e.code];
     if (!fn) return;
     e.preventDefault();
