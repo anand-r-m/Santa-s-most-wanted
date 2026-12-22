@@ -151,6 +151,7 @@ export interface BossGateDef {
 }
 
 const LOCKS: LockKind[] = ['riddle', 'trap', 'none'];
+const SEARCHLIGHT_KEYS = new Set(['id', 'tile', 'range', 'angleDeg', 'baseDeg', 'sweepDeg', 'speedHz', 'phase', 'wanted']);
 
 /** Parse + validate a level JSON and build its collision grid. Throws DataError with a path on bad data. */
 export function loadLevel(raw: Json, file = 'level'): Level {
@@ -340,9 +341,14 @@ export function loadLevel(raw: Json, file = 'level'): Level {
   const searchlights: SearchlightDef[] = v.arr(o.searchlights ?? [], 'searchlights').map((sr, i) => {
     const p = `searchlights[${i}]`;
     const so2 = v.obj(sr, p);
+    for (const k of Object.keys(so2)) if (!SEARCHLIGHT_KEYS.has(k)) v.fail(`${p}.${k}`, `unknown searchlight key (allowed: ${[...SEARCHLIGHT_KEYS].join(', ')})`);
+    // The lamp stands on its tile: solid (nobody walks through it), never opaque (it must not shade its own beam).
+    const at = tile(so2.tile, `${p}.tile`);
+    if (grid.isSolid(at[0], at[1])) v.fail(`${p}.tile`, `tile [${at}] is already occupied (the lamp needs a free tile)`);
+    grid.setSolid(at[0], at[1]);
     return {
       id: v.str(so2.id, `${p}.id`),
-      tile: tile(so2.tile, `${p}.tile`),
+      tile: at,
       range: v.optNum(so2.range, `${p}.range`, 10, 1),
       angleDeg: v.optNum(so2.angleDeg, `${p}.angleDeg`, 32, 5, 120),
       baseDeg: v.optNum(so2.baseDeg, `${p}.baseDeg`, 0),

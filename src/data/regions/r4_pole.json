@@ -129,20 +129,8 @@
     ]
   },
   "searchlights": [
-    {
-      "id": "sl1",
-      "tile": [18, 19],
-      "sweepDeg": 100,
-      "speedDeg": 32,
-      "range": 7.5
-    },
-    {
-      "id": "sl2",
-      "tile": [22, 13],
-      "sweepDeg": 100,
-      "speedDeg": 32,
-      "range": 7.5
-    }
+    { "id": "sl1", "tile": [18, 19], "range": 7.5, "angleDeg": 32, "baseDeg": 90, "sweepDeg": 55, "speedHz": 0.09, "phase": 0, "wanted": 1 },
+    { "id": "sl2", "tile": [22, 13], "range": 7.5, "angleDeg": 32, "baseDeg": 270, "sweepDeg": 55, "speedHz": 0.09, "phase": 3.1416, "wanted": 1 }
   ],
   "wanted": {}
 }

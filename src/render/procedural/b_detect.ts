@@ -65,10 +65,12 @@ export const surveillanceDrone: Factory = (p) => {
   return root;
 };
 
+/** `bare`: only the mount and lamp head, on a pole (`height`), aimed at the ground `aimAt` m ahead; the game draws the light and turns `head`. */
 export const searchlight: Factory = (p) => {
   const range = pNum(p, 'range', 10);
   const ang = 0.35;
-  const H = 1.5;
+  const bare = p.bare === true;
+  const H = pNum(p, 'height', 1.5);
   const root = group('searchlight');
   const dark = mat(PAL.gastDark);
   for (let i = 0; i < 3; i++) {
@@ -78,14 +80,14 @@ export const searchlight: Factory = (p) => {
     leg.rotation.set(Math.cos(a) * 0.3, 0, -Math.sin(a) * 0.3);
     root.add(leg);
   }
-  root.add(cyl(0.12, 0.12, 0.35, mat(PAL.gastGrey), 8, 0, 1.05));
+  root.add(cyl(0.12, 0.12, H - 1.15, mat(PAL.gastGrey), 8, 0, 1.05));
   root.add(box(0.5, 0.06, 0.5, mat(PAL.gastYellow), 0, 0.02));
   const head = group('head');
   head.position.y = H;
   head.add(box(0.5, 0.08, 0.3, dark, 0, -0.26));
   head.add(box(0.06, 0.4, 0.3, dark, -0.27, -0.2));
   head.add(box(0.06, 0.4, 0.3, dark, 0.27, -0.2));
-  const pitch = Math.asin(Math.min(1, H / range));
+  const pitch = bare ? Math.atan2(H, pNum(p, 'aimAt', 3)) : Math.asin(Math.min(1, H / range));
   const aim = group('aim');
   aim.rotation.x = pitch;
   const drum = cyl(0.22, 0.26, 0.5, mat(PAL.gastGrey), 10);
@@ -104,13 +106,14 @@ export const searchlight: Factory = (p) => {
   const beam = mesh(bg, additive(PAL.dangerCyan, 0.16));
   beam.name = 'beam';
   beam.castShadow = false;
-  head.add(beam);
   head.add(aim);
+  root.add(head);
+  if (bare) return root;
+  head.add(beam);
   const spotR = Math.tan(ang) * range;
   const spot = groundZone(spotR, 'spot');
   spot.position.set(0, -H + 0.03, Math.sqrt(Math.max(0, range * range - H * H)));
   head.add(spot);
-  root.add(head);
   animate(root, (_dt, t) => { head.rotation.y = Math.sin(t * 0.5) * (40 * Math.PI) / 180; });
   return root;
 };

@@ -99,6 +99,11 @@ export class VisionConeMesh {
     this.fillMat.opacity = this.cfg.fillOpacity * (inside ? 1.25 : 1);
   }
 
+  /** Current tint (idle / building / spotted), so a lamp's beam can match the ground cone. */
+  get color(): THREE.Color {
+    return this.col;
+  }
+
   set visible(v: boolean) {
     this.root.visible = v;
   }

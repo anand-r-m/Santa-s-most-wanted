@@ -10,6 +10,7 @@ import { StreamerBrain } from '../../entities/enemies/youtuberKid';
 import { DroneBrain, findNearestAgent } from '../../entities/enemies/drone';
 import { createSearchlight, stepSearchlight, type SearchlightState } from '../../systems/searchlight';
 import { VisionConeMesh } from '../../render/visionCone';
+import { SearchlightMount } from '../../render/searchlightMount';
 import { enemyModels, enemyType, spawnLevelEnemies, type TrapLink } from '../../entities/enemies/spawn';
 import { pickSpawnPoint, rowsReached, WantedSystem } from '../../systems/wanted';
 import { reachFrom } from '../../world/pathfinding';
@@ -67,7 +68,7 @@ export class StealthLoop {
   carolNoiseMul: (x: number, z: number) => number = () => 1;
   /** Called when the Neighbourhood Aunty reaches Santa (forces a dialogue instead of arrest). */
   onAuntyCatch: ((e: Enemy) => void) | null = null;
-  readonly searchlights: { state: SearchlightState; cone: VisionConeMesh }[] = [];
+  readonly searchlights: { state: SearchlightState; cone: VisionConeMesh; mount: SearchlightMount }[] = [];
   /** Santa is inside a house: ignore indoor noise / dashes and hide the head marks. */
   private suspended = false;
 
@@ -90,9 +91,10 @@ export class StealthLoop {
     for (const def of level.searchlights) {
       const state = createSearchlight(def, mods);
       const cone = new VisionConeMesh(level.grid, cfg.cone);
-      this.scene.add(cone.root);
+      const mount = new SearchlightMount(state.watcher.pose.x, state.watcher.pose.z, state.def.angleDeg);
+      this.scene.add(cone.root, mount.root);
       this.detection.add(state.watcher);
-      this.searchlights.push({ state, cone });
+      this.searchlights.push({ state, cone, mount });
     }
     this.flashes = new Flashes(cfg.flash.seconds, cfg.flash.size, cfg.flash.color);
     scene.add(this.flashes.root);
@@ -252,6 +254,7 @@ export class StealthLoop {
         p.sees,
         t,
       );
+      sl.mount.update(s.facing, sl.cone.color);
     }
     for (const e of this.enemies) {
       e.updateCone(t);
@@ -371,7 +374,10 @@ export class StealthLoop {
     for (const c of this.cleanups) c();
     this.cleanups = [];
     for (const e of this.enemies) e.dispose();
-    for (const sl of this.searchlights) sl.cone.dispose();
+    for (const sl of this.searchlights) {
+      sl.cone.dispose();
+      sl.mount.dispose();
+    }
     this.searchlights.length = 0;
     this.flashes.dispose();
     this.marks.dispose();

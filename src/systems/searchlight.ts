@@ -11,9 +11,13 @@ export interface SearchlightState {
   watcher: Watcher;
   facing: number;
   elapsed: number;
+  /** Sweep speed multiplier 0..1: eases to a stop on freeze and back, so angular velocity never jumps. */
+  rate: number;
   lastSpotAt: number;
   wasSpotted: boolean;
 }
+
+const FREEZE_EASE_PER_SECOND = 4;
 
 /** Compute the searchlight yaw (radians) at time `elapsed`. */
 export function searchlightAngleRad(def: SearchlightDef, elapsed: number): number {
@@ -46,6 +50,7 @@ export function createSearchlight(raw: SearchlightDef, mods = new Modifiers()): 
     watcher,
     facing,
     elapsed: 0,
+    rate: 1,
     lastSpotAt: -Infinity,
     wasSpotted: false,
   };
@@ -62,10 +67,9 @@ export function stepSearchlight(
   frozen: boolean,
   cooldownSeconds: number,
 ): boolean {
-  if (!frozen) {
-    s.elapsed += dt;
-    s.facing = searchlightAngleRad(s.def, s.elapsed);
-  }
+  s.rate = Math.min(1, Math.max(0, s.rate + (frozen ? -dt : dt) * FREEZE_EASE_PER_SECOND));
+  s.elapsed += dt * s.rate;
+  s.facing = searchlightAngleRad(s.def, s.elapsed);
   s.watcher.pose.facing = s.facing;
   const spotted = s.watcher.perception.sees && s.watcher.perception.spotted;
   const edge = spotted && !s.wasSpotted && clock - s.lastSpotAt >= cooldownSeconds;
