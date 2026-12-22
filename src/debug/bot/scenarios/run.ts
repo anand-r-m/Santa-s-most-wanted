@@ -41,6 +41,8 @@ export const fullRun: Scenario = {
     await d.click('.arrest-retry');
     await d.until(() => d.on('duel') && d.duel!.phase === 'fight', 15000, 'the rematch');
     d.setup.god(true);
+    await d.wait(13000); // longer than the "0 cookies but still fighting" watchdog waits
+    d.expect(d.on('duel') && d.failures().length === 0, 'the rematch to go on undisturbed');
     d.setup.weakenDuelEnemy(1);
     await fightUntilOver(d);
     await d.until(() => d.flowName === 'summary' && d.on('summary'), 15000, 'the final summary');

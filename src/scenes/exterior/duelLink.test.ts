@@ -28,7 +28,7 @@ function setup() {
   const player = { x: 0, z: 0, root: { traverse: () => {} } };
   const link = new DuelLink({ bus, ui: {}, debug: null, progress: { mods } } as never, { id: 'r1_village', lighting: 'r1_night' } as never, player as never, stealth as never, 5, 1);
   const wipe = (link as unknown as { wipe: { covered: boolean } }).wipe;
-  return { link, stealth, enemy, other, pushes, wanted, wipe };
+  return { bus, link, stealth, enemy, other, pushes, wanted, wipe };
 }
 
 describe('duel results in the exterior', () => {
@@ -72,6 +72,18 @@ describe('duel results in the exterior', () => {
     s.link.onResult({ outcome: 'escape', enemyId: 'a1' });
     s.link.start(s.other as never);
     expect(s.pushes).toHaveLength(2);
+  });
+
+  it('a boss rematch refills the cookies and tells everyone (the HUD and the watchdog kept seeing 0)', () => {
+    const s = setup();
+    const seen: number[] = [];
+    s.link.startBoss();
+    s.link.health.hp = 0;
+    s.link.onResult({ outcome: 'lose', enemyId: 'krampus' });
+    s.bus.on('player:health', ({ hp }) => seen.push(hp));
+    expect(s.link.startBoss()).toBe(true);
+    expect(s.link.health.hp).toBe(5);
+    expect(seen.at(-1)).toBe(5);
   });
 
   it('the boss cannot start while an agent duel is starting, and says so (S14)', () => {

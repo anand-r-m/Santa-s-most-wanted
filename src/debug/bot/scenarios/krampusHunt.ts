@@ -4,7 +4,7 @@ import { playFromHome } from '../flows';
 
 export const krampusHunt: Scenario = {
   id: 'krampus-hunt',
-  name: 'Krampus: intro, taunts, the hunt ends in the boss fight',
+  name: 'Krampus: intro, taunts, the hunt ends in the boss fight, lose, rematch',
   async run(d) {
     d.step('play');
     await playFromHome(d);
@@ -40,5 +40,19 @@ export const krampusHunt: Scenario = {
     off();
     d.note = `caught after ${(t() / 1000).toFixed(0)} s`;
     d.expect(d.duel!.state.o.def.name === 'KRAMPUS' && arrests === 0, 'the boss, and no arrest on the way');
+    for (const round of [1, 2]) {
+      d.step(`lose to the boss (${round})`);
+      ext.duels.health.hp = 1;
+      await d.until(() => d.find('.arrest-screen'), 60000, 'the arrest screen after losing');
+      d.step(`boss rematch (${round})`);
+      await d.click('.arrest-retry');
+      await d.until(() => d.on('duel') && d.duel!.phase === 'fight', 15000, 'the rematch');
+      d.expect(ext.duels.health.hp === ext.duels.health.max, 'full cookies in the rematch');
+      d.expect(document.querySelectorAll('.hud-cookies .cookie:not(.lost)').length === ext.duels.health.max, 'the HUD to show full cookies');
+    }
+    // Longer than the "0 cookies but still fighting" watchdog waits.
+    d.setup.god(true);
+    await d.wait(13000);
+    d.expect(d.on('duel') && d.failures().length === 0, 'the rematch to go on undisturbed');
   },
 };

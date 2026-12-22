@@ -66,7 +66,8 @@ export class DuelLink {
     if (!this.lock.begin('krampus')) return false;
     this.stealth.holdForDuel();
     this.active = null;
-    this.health.heal(this.health.max);
+    this.health.refill();
+    this.announce();
     this.wipe.cover(() => {
       const params: DuelParams = {
         enemyId: 'krampus',
