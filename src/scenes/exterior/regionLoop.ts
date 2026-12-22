@@ -92,9 +92,10 @@ export class RegionLoop {
     return this.system.locked || this.trip.busy;
   }
 
-  /** Inside a house: hide the off-screen arrows. */
+  /** Another scene is on top: hide the off-screen arrows, ignore E. */
   setSuspended(on: boolean): void {
     this.arrows.setHidden(on);
+    this.system.setSuspended(on);
   }
 
   /** While the interior runs on top: only the dawn clock (and region failure at dawn) keeps going. */

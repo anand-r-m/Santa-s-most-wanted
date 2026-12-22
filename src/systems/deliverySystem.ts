@@ -25,6 +25,8 @@ export class DeliverySystem {
   /** The house whose lock is open right now. */
   private opening: string | null = null;
   private lastSecond = -1;
+  /** Another scene is on top: E belongs to it, only the dawn clock runs here. */
+  private suspended = false;
   private offs: (() => void)[] = [];
 
   constructor(private bus: EventBus, targets: TargetHouse[], private rules: DeliveryRules) {
@@ -67,16 +69,21 @@ export class DeliverySystem {
       this.bus.emit('region:failed', { reason: 'dawn' });
       return;
     }
-    const next = this.state.busy || this.opening ? null : nearestInteractable(this.state, px, pz, this.rules.range);
+    const next = this.suspended || this.state.busy || this.opening ? null : nearestInteractable(this.state, px, pz, this.rules.range);
     if (next?.id !== this.current?.id) {
       this.current = next;
       this.bus.emit('interact:prompt', next ? { ...this.rules.prompt } : null);
     }
   }
 
+  setSuspended(on: boolean): void {
+    this.suspended = on;
+    if (on) this.setPromptOff();
+  }
+
   /** Start delivering to the house in range (keyboard E / touch USE). */
   interact(): void {
-    if (this.status !== 'playing' || !this.current) return;
+    if (this.suspended || this.status !== 'playing' || !this.current) return;
     const id = this.current.id;
     if (this.opening) return;
     if (this.locks.has(id)) {

@@ -22,7 +22,7 @@ function setup() {
   bus.on('scene:push', ({ to }) => pushes.push(to));
   bus.on('wanted:add', ({ amount }) => wanted.push(amount));
   const mods = { get: (_: string, d: number) => d, getInt: (_: string, d: number) => d };
-  const stealth = { onCatch: null, graceLeft: 0, endDuel: vi.fn(), arrestResisting: vi.fn(), enemies: [] };
+  const stealth = { onCatch: null, graceLeft: 0, endDuel: vi.fn(), holdForDuel: vi.fn(), arrestResisting: vi.fn(), enemies: [] };
   const enemy = { id: 'a1', type: { duel: 'tax_agent' }, wrap: vi.fn(), stunLeft: 0 };
   const other = { id: 'a2', type: { duel: 'tax_agent' }, wrap: vi.fn(), stunLeft: 0 };
   const player = { x: 0, z: 0, root: { traverse: () => {} } };
@@ -72,5 +72,15 @@ describe('duel results in the exterior', () => {
     s.link.onResult({ outcome: 'escape', enemyId: 'a1' });
     s.link.start(s.other as never);
     expect(s.pushes).toHaveLength(2);
+  });
+
+  it('the boss cannot start while an agent duel is starting, and says so (S14)', () => {
+    const s = setup();
+    s.link.start(s.enemy as never);
+    expect(s.link.startBoss()).toBe(false);
+    s.link.onResult({ outcome: 'escape', enemyId: 'a1' });
+    expect(s.link.startBoss()).toBe(true);
+    expect(s.stealth.holdForDuel).toHaveBeenCalled();
+    expect(s.pushes).toEqual(['duel', 'duel']);
   });
 });

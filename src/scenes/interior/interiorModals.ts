@@ -143,6 +143,11 @@ export class InteriorModals {
   }
 
   update(dt: number): void {
+    // The parent caught Santa on the frame the kid woke: no talk over the BUSTED beat.
+    if (this.stealth.locked) {
+      this.pending = 0;
+      this.pendingDef = null;
+    }
     if (this.pending > 0) {
       this.pending -= dt;
       if (this.pending <= 0 && this.pendingDef) {

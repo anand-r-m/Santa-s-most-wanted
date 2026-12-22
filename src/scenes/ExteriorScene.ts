@@ -71,6 +71,10 @@ export class ExteriorScene implements Scene {
   private freeCam = false;
   /** The Krampus duel is on top: the dawn clock is frozen for the finale (owner decision, BUGS.md B02). */
   private bossActive = false;
+  /** Another scene is on top (or the boss wipe is closing). */
+  private suspended = false;
+  /** Caught (outside or by a parent indoors): the dawn clock stops, so "Dawn broke" can't stack on the arrest. */
+  private arrested = false;
   private cleanups: (() => void)[] = [];
 
   get camera(): THREE.Camera {
@@ -127,6 +131,8 @@ export class ExteriorScene implements Scene {
     // R4 has no locked houses: its riddle locks are the elf cages (BUGS.md B22).
     const riddleLocks = this.region.system.lockedCount + this.level.elves.filter((e) => e.lock === 'riddle').length;
     this.riddle = new RiddleLink(ctx, this.level, this.built, this.three, this.player, riddleLocks);
+    // One E press does one thing: a delivery wins over a jump or the ferry, and nothing reacts under another scene.
+    const eTaken = () => this.suspended || this.region.locked || this.riddle.active || this.stealth.locked;
     this.rooftops = new RooftopView(
       ctx,
       this.three,
@@ -134,8 +140,9 @@ export class ExteriorScene implements Scene {
       this.player,
       () => this.stealth.freezeSearchlights,
       () => { this.stealth.freezeSearchlights = !this.stealth.freezeSearchlights; },
+      eTaken,
     );
-    this.kerala = new KeralaView(ctx, this.three, this.level, this.player, this.stealth, dawn);
+    this.kerala = new KeralaView(ctx, this.three, this.level, this.player, this.stealth, dawn, eTaken);
     this.northPole = new NorthPoleView(
       ctx,
       this.three,
@@ -153,6 +160,7 @@ export class ExteriorScene implements Scene {
     this.cleanups.push(
       ctx.inputMode.onChange(() => this.mountControls()),
       ctx.bus.on('player:spotted', () => this.rig.pulseZoom(JUICE.spotZoom.amount, JUICE.spotZoom.inSec, JUICE.spotZoom.outSec)),
+      ctx.bus.on('player:arrested', () => (this.arrested = true)),
       ctx.bus.on('player:landed', () => this.rig.nudge(JUICE.landNudge)),
       ctx.bus.on('interior:enter', ({ houseId }) => {
         const house = this.level.houses.find((h) => h.id === houseId);
@@ -219,8 +227,13 @@ export class ExteriorScene implements Scene {
   }
 
   suspend(): void {
-    this.region.setSuspended(true);
-    this.stealth.setSuspended(true);
+    this.setSuspended(true);
+  }
+
+  private setSuspended(on: boolean): void {
+    this.suspended = on;
+    this.region.setSuspended(on);
+    this.stealth.setSuspended(on);
   }
 
   resume(result?: Record<string, unknown>): void {
@@ -280,13 +293,12 @@ export class ExteriorScene implements Scene {
       }
     }
     if (result && 'outcome' in result) this.duels.onResult(result);
-    this.region.setSuspended(false);
-    this.stealth.setSuspended(false);
+    this.setSuspended(false);
   }
 
   /** Inside a house: only the dawn clock runs (enemies, camera and Santa are frozen). */
   background(dt: number): void {
-    if (!this.bossActive) this.region.background(dt, this.player);
+    if (!this.bossActive && !this.arrested) this.region.background(dt, this.player);
   }
 
   update(dt: number, t: number): void {
@@ -329,7 +341,7 @@ export class ExteriorScene implements Scene {
     if (!this.riddle.active && !this.kerala.busy) {
       this.stealth.update(dt, t, this.player, this.rig.camera, !this.region.locked && !this.rooftops.busy);
       this.duels.update(dt, t, this.rig.camera);
-    } else if (this.kerala.ridingFerry) {
+    } else if (this.kerala.ridingFerry && !this.kerala.talking) {
       // During the ferry ride, Santa stays exposed on the water so watchers can spot him.
       this.stealth.update(dt, t, this.player, this.rig.camera, !this.region.locked && !this.rooftops.busy);
     }
@@ -344,11 +356,11 @@ export class ExteriorScene implements Scene {
     return !this.region.locked && !this.stealth.locked && !this.rooftops.busy && !this.kerala.busy && !this.northPole.busy;
   }
 
-  private startKrampusBoss(): void {
-    this.region.setSuspended(true);
-    this.stealth.setSuspended(true);
+  private startKrampusBoss(): boolean {
+    if (!this.duels.startBoss()) return false;
+    this.setSuspended(true);
     this.bossActive = true;
-    this.duels.startBoss();
+    return true;
   }
 
   exit(): void {

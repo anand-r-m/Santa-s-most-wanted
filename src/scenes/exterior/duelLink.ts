@@ -61,9 +61,10 @@ export class DuelLink {
     });
   }
 
-  /** Start the Krampus boss duel using this DuelLink's real swirl wipe and cookie pool. */
-  startBoss(): void {
-    if (!this.lock.begin('krampus')) return;
+  /** Start the Krampus boss duel using this DuelLink's real swirl wipe and cookie pool. False if a duel is already running. */
+  startBoss(): boolean {
+    if (!this.lock.begin('krampus')) return false;
+    this.stealth.holdForDuel();
     this.active = null;
     this.health.heal(this.health.max);
     this.wipe.cover(() => {
@@ -79,6 +80,7 @@ export class DuelLink {
       this.ctx.bus.emit('boss:music', { active: true, phase: 1 });
       this.ctx.bus.emit('scene:push', { to: 'duel', params: params as unknown as Record<string, unknown> });
     });
+    return true;
   }
 
   /** The duel scene popped. */

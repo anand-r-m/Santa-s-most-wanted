@@ -133,6 +133,11 @@ export class StealthLoop {
   /** Seconds Santa is invisible and cannot be caught (after a duel). */
   graceLeft = 0;
 
+  /** The boss wipe is closing: Santa stands still and nobody else can catch him. */
+  holdForDuel(): void {
+    this.duelPending = true;
+  }
+
   endDuel(): void {
     this.duelPending = false;
   }
@@ -156,7 +161,7 @@ export class StealthLoop {
       if (e.active && p.sees && p.spotted && e.type.kind !== 'aunty') seen = true;
       if (e.brain instanceof StreamerBrain && e.brain.filming && visible) this.wanted.add(e.type.filmWantedPerSecond * dt);
       // Neighbourhood Aunty walks up and forces a dialogue instead of arresting Santa.
-      if (e.active && e.type.kind === 'aunty' && e.state === 'chase' && visible && e.stunLeft <= 0) {
+      if (e.active && e.type.kind === 'aunty' && !this.duelPending && e.state === 'chase' && visible && e.stunLeft <= 0) {
         if (Math.hypot(e.x - player.x, e.z - player.z) <= Math.max(ENEMIES.catchRadius + 0.5, 1.15) && this.onAuntyCatch) {
           e.brain.standDown();
           e.watcher.awareness.reset();

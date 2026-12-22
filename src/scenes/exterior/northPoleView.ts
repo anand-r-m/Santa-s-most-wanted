@@ -35,7 +35,8 @@ export class NorthPoleView {
     private level: Level,
     private player: Player,
     private stealth: StealthLoop,
-    private onStartBoss: () => void,
+    /** Returns false when it can't start yet (another duel is starting): tried again next frame. */
+    private onStartBoss: () => boolean,
     private onOpenRiddle: (id: string) => void,
   ) {
     this.active = level.northPole;
@@ -217,8 +218,7 @@ export class NorthPoleView {
       const dx = yx + 0.5 - this.player.x;
       const dz = yz + 0.5 - this.player.z;
       if (dx * dx + dz * dz <= 4.0) {
-        this.bossTriggered = true;
-        this.onStartBoss();
+        this.bossTriggered = !this.stealth.locked && this.onStartBoss();
       }
     }
   }

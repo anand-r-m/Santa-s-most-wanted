@@ -73,6 +73,8 @@ export class KeralaView {
     private player: Player,
     private stealth: StealthLoop,
     private dawn: DawnTimer,
+    /** E belongs to something else right now (a delivery that just started, a riddle, another scene). */
+    private blocked: () => boolean = () => false,
   ) {
     this.active = level.kerala;
     this.pops = new WorldPops(ctx.ui);
@@ -124,6 +126,10 @@ export class KeralaView {
 
   get busy(): boolean {
     return this.activeFerry !== null || (this.dialogue?.active ?? false);
+  }
+
+  get talking(): boolean {
+    return this.dialogue?.active ?? false;
   }
 
   get ridingFerry(): boolean {
@@ -284,7 +290,7 @@ export class KeralaView {
   }
 
   private tryBoardNearestFerry(): void {
-    if (this.activeFerry || this.dialogue?.active) return;
+    if (this.activeFerry || this.dialogue?.active || this.blocked()) return;
     for (const fv of this.ferries) {
       const side = nearFerryJetty(fv.state, this.player.x, this.player.z);
       if (side) {

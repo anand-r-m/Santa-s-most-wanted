@@ -41,7 +41,7 @@ export class RooftopView {
   private roofIdx = 0;
   private showingPrompt = false;
 
-  constructor(private ctx: GameContext, private scene: THREE.Scene, private level: Level, private player: Player, freezeSearchlights: () => boolean, toggleFreeze: () => void) {
+  constructor(private ctx: GameContext, private scene: THREE.Scene, private level: Level, private player: Player, freezeSearchlights: () => boolean, toggleFreeze: () => void, blocked: () => boolean = () => false) {
     this.root.name = 'rooftop-view';
     this.jumps = new RooftopJumpSystem(level.jumps);
     if (!level.rooftops && level.jumps.length === 0) return;
@@ -55,7 +55,7 @@ export class RooftopView {
 
     this.cleanups.push(
       ctx.bus.on('input:interact', () => {
-        if (this.jumps.busy) return;
+        if (this.jumps.busy || blocked()) return;
         const p = this.jumps.nearestPrompt(player.x, player.z);
         if (p && this.jumps.tryStart(player.x, player.z)) ctx.bus.emit('player:jumped', { kind: p.kind });
       }),
